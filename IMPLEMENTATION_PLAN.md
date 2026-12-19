@@ -154,8 +154,10 @@ database, and can be driven from a terminal; integration section in
 
 Next, in this order:
 
-1. **Run the demonstration with a real model** (user-run; four investigations;
-   commands in `WALKTHROUGH.md` §9; budget $1).
+1. ~~Run the demonstration with a real model.~~ **Done by the user on
+   2026-12-19** (four investigations, $0.35 of a $1 budget, engine `d5fe2a9`):
+   one verified merge, three abstentions. A demonstration, not a benchmark
+   (`ENGINEERING_LOG.md` §46–47). Not reviewed: the same through the console.
 2. A fresh hold-out set by an independent author, then one live run of the
    current engine on it.
 3. What an integrator will ask for first: authentication, a change feed,

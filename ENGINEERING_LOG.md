@@ -1087,7 +1087,8 @@ stays apart.
   the committed frontend: the same sequence through the demo guide, the
   measured-results screen with the engine history, the budget strip showing
   "$0.0000 of $1.00"; no application errors in the console.
-  **Not verified: any of this with a real model.**
+  **Not verified: any of this with a real model.** *(Superseded later the
+  same day: the user ran it with a real model, §46.)*
 - While this session ran, a second session was restyling `frontend/` in the
   same working tree. This commit contains only this session's changes
   (`api.ts`, `DemoGuide.tsx`, the engine-history table in `MeasuredPage.tsx`,
@@ -1106,6 +1107,117 @@ stays apart.
 41. `document_conflict` means a corrected document must get a new id; there is
     no versioning of documents and no way to retract one.
 42. The integration client has no authentication because the API has none.
-43. The demonstration with a real model has still not been run; the counter-
+43. ~~The demonstration with a real model has still not been run; the counter-
     example's outcome with a real model is expected (the verifier cannot apply
-    a change there) but unobserved.
+    a change there) but unobserved.~~ *Superseded: run once by the user, §46.
+    What that run does not show is in §47.*
+
+### 46. Live demonstration with a real model (run by the user; not a benchmark)
+
+After commit `d5fe2a9` the user ran the demonstration with a real model, in
+their own terminal with their own credentials, using the commands of
+`WALKTHROUGH.md` §9 (isolated database `~/.cache/resolve/pgdata-demo`, port
+8790, budget $1.00):
+
+```bash
+.venv/bin/python -m demo.load --pgdata ~/.cache/resolve/pgdata-demo
+RESOLVE_INVESTIGATION_BUDGET_USD=1.00 .venv/bin/python -m demo.serve \
+    --pgdata ~/.cache/resolve/pgdata-demo --adapter live --port 8790
+.venv/bin/python -m demo.acts --base-url http://127.0.0.1:8790 --confirm-live \
+    --out evaluation/results/demo_live_2026-12-19_1524.json
+```
+
+**This is a demonstration, not an evaluation.** One hand-written scenario
+(`demo/scenario.py`), written by the same author as the engine, with intended
+outcomes known in advance. There is no truth file and nothing is scored: it
+yields no recall, precision or false-merge figure, and it is not added to, or
+compared with, any row of §35 / §41 or the live evaluation of session 3.
+
+What was recorded (model `claude-opus-5-5`, adapter `anthropic`, prompt `v1`,
+2026-12-19 15:24:07 – 15:24:57 local time):
+
+| # | step | question | outcome | turns | tool calls | quotes cited | latency | est. cost |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Act 1 — before the new filing | identity, entities 1 and 2 | **abstained** | 5 | 13 | 2 | 12.9 s | $0.111868 |
+| — | Act 2 — `POST /records`, the change-of-office filing | — | stored as record 13 | — | — | — | — | no model |
+| 2 | Act 3 — the same question again | identity, entities 1 and 2 | **applied** (merge; kept 1, absorbed 2) | 4 | 14 | 5 | 13.8 s | $0.097208 |
+| 3 | Counter-example — look-alike listing in another town | identity, entities 3 and 5 | **abstained** | 5 | 9 | 0 | 9.8 s | $0.087744 |
+| 4 | Counter-example — two tax transcripts that disagree | value, reconciliation 11 | **abstained** | 3 | 6 | 0 | 12.7 s | $0.051164 |
+
+- **Act 3, verifier:** 5 of 5 checks passed — `evidence` (5 accepted quotes),
+  `cannot_link` (at most one tax id across both sides), `names_compatible`
+  (similarity 1.00, needs 0.75), `cross_reference` (the filing's line naming
+  the old address), `evidence_authority` (the cross-reference comes from a
+  source trusted for relationships). Basis `third_party`. Only then did
+  `pipeline.merge_entities` run.
+- **Afterwards:** entity 1 holds 7 documents; 13 records, 4 entities; the
+  revenue fact of the counter-example is still `UNRESOLVED` (1 unresolved
+  fact); the runner's own check reports the counter-example entities and
+  facts unchanged; no question is left in the queue.
+- **Spend, as recorded by the server:** $0.347984 of the $1.00 budget, 4
+  investigations (mean $0.087); 68,281 input tokens, 3,743 output tokens,
+  28,103 cache-read and 3,728 cache-write tokens. The four per-run costs sum
+  to the total. These are list-price estimates from
+  `config.MODEL_PRICES_PER_MTOK`, not an invoice.
+- **In act 1 the model cited two quotes and still abstained** (both record
+  sets give the same formation date; it judged that not enough to tie them
+  together). In the two counter-example runs it cited nothing and abstained.
+  No proposal was rejected by the verifier in this run, so the rejection path
+  was not exercised by a real model here.
+
+Where each statement comes from:
+
+- `evaluation/results/demo_live_2026-12-19_1524.json` — written by
+  `demo/acts.py` during the run: outcomes, per-run cost, the usage record.
+- `evaluation/results/demo_live_2026-12-19_1524_detail.json` — captured
+  afterwards by the engineer from the still-running demo server with **GET
+  requests only** (`/investigations/availability`, `/investigations/usage`,
+  `/stats`, `/investigations/queue`, `/investigations/{1..4}` and their
+  `/events`, `/entities/1`): the proposals, verifier checks, turn and tool-call
+  counts, latencies, the full traces, and the 7 documents of entity 1. The
+  usage record was identical before and after the capture: no investigation
+  was started and no model was called by the engineer.
+- `.venv/bin/python -m evaluation.summary` puts both into
+  `frontend/public/measured.json` under `live_demonstrations`, separate from
+  the evaluation `sets`, marked `is_benchmark: false`.
+
+**Engine attribution.** Neither file records a commit. The basis for
+attributing the run to `d5fe2a9` is: the commit was made at 04:22:29 on
+2026-12-19; the server process that answered the run was started at 15:23:53
+the same day from this working tree; and `git status` showed no uncommitted
+change under `resolve/`, `demo/` or `integration/` when the detail was
+captured. `summary.ENGINES` now names the session 5 engine by its commit.
+
+No engine, prompt, verifier or scenario file was changed after this run. The
+changes in this step are documentation, `evaluation/summary.py`, the two
+result files and one test (`tests/test_demo.py`: the summary keeps a
+demonstration apart from the evaluation sets, gives it no quality score, and
+its per-run costs add up to the recorded total). `.venv/bin/python -m pytest`
+→ 206 passed (205 before). No model was called in this step.
+
+### 47. What the live demonstration does not show
+44. It is **one run of four investigations** on one scenario. The model is not
+    deterministic; a second run could differ, and no variance is known.
+45. **The outcomes were the designed ones**, and the scenario was written by
+    the engine's author to produce them. The rule-based SCRIPTED stand-in
+    reaches the same four outcomes in rehearsal (§44), so the outcomes alone
+    do not distinguish a model from a script; the difference is in the trace
+    (the model chose its own tool calls and wrote its own rationale).
+46. It says **nothing about recall, precision or false merges**. There is
+    still no model evaluation on the current engine, on the second fixture
+    set, or with prompt v2, and no clean hold-out (item 37 is unchanged).
+47. For the value conflict, the verifier would have refused a change anyway
+    (it requires new evidence), so that abstention does not test the model's
+    judgement against the verifier.
+48. Cost accounting, including cache tokens, has now been recorded on real
+    calls once, and stayed under the budget. The refusals (409
+    `budget_exhausted`, 429 `too_many_running`, 422 `unknown_model`) and the
+    non-default models are still tested with stand-ins only, and the
+    estimate has not been compared with an invoice.
+49. The run went through `demo/acts.py` over HTTP. **The engineer has not
+    reviewed the console with a real model**; the browser review of §44 was
+    done with the stand-in.
+50. `demo/acts.py --out` saves outcomes and costs only. The traces exist in a
+    file only because the server was still running and they were read out
+    afterwards; a later `demo.load` would have deleted them. The saved files
+    do not record the engine commit themselves.

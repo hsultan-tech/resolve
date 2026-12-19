@@ -17,7 +17,14 @@ the exact text that supports it — or that it cannot tell**.
 > other "hybrid" number comes from scripted stand-ins and is labelled as such.
 >
 > That run was measured on the engine at commit `d1e10ba`. The engine has
-> changed since (sessions 4 and 5) and **no model has been run on the current one**.
+> changed since (sessions 4 and 5) and **no model evaluation has been run on the current one**.
+>
+> **One live demonstration exists on the current engine** (commit `d5fe2a9`,
+> 2026-12-19, `claude-opus-5-5`, run by the user): four investigations on the
+> hand-written demo scenario — one merge accepted by the verifier on 5 of 5
+> checks, three abstentions — at an estimated $0.35. It is a demonstration,
+> not a benchmark: the scenario's intended outcomes were known in advance and
+> nothing is scored. See `WALKTHROUGH.md` §9 and `ENGINEERING_LOG.md` §46–47.
 >
 > **On a second, later-written fixture set the deterministic engine is much
 > weaker**: recall 0.302, precision 1.000, 2 of 16 cases exact (scripted arms

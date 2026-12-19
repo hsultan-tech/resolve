@@ -102,6 +102,10 @@ What it shows, and what it does not:
   set the deterministic engine reaches recall 0.302 and even a perfect
   proposer through the verifier reaches 0.517. No model has been run there.
 
+This is the only model **evaluation**. A real model has also been run once on
+the hand-written demonstration (§9), on the current engine; that run scores
+nothing and does not belong in the table below.
+
 **A number belongs to an engine version.** The model ran on the session 3
 engine only; do not put 0.684 next to a baseline from another row.
 Deterministic engine, scripted arms only (no model called), precision /
@@ -179,9 +183,14 @@ itself unavailable.
 2. Small evaluation sets (10–20 cases each); one live run; no variance estimate.
 3. No clean hold-out remains for the current engine (§4): the first test
    split was read; the second set has been measured four times.
-4. No model has run on the current engine, on the second set, or on prompt v2;
-   the demonstration has not been run with a real model.
-5. Budgets, model selection and cache accounting are tested with stand-ins only.
+4. No model evaluation has run on the current engine, on the second set, or
+   on prompt v2. The only live run on the current engine is the demonstration
+   (§9): four investigations, one run, intended outcomes known in advance,
+   nothing scored.
+5. Cost and cache accounting have been recorded on real calls once (the
+   demonstration, $0.35 under a $1 budget), as list-price estimates, not
+   checked against an invoice. The budget, concurrency and model-selection
+   refusals are tested with stand-ins only.
 6. Extraction is rules: a foreign table placed before the document's own name,
    or without a name column, is still read as the document's own; free prose
    is not read at all.
@@ -244,11 +253,36 @@ cd frontend && RESOLVE_API=http://127.0.0.1:8790 npm run dev -- --port 5190     
 starts nothing on a real model without `--confirm-live`; when the budget is
 used up the API answers 409 and nothing more is spent. To run it again, run
 `demo.load` again (it wipes that database, including the spend record).
-Expected cost, from the one live evaluation: about 7 cents per investigation —
-an estimate, not a promise. **Verified so far only with the stand-in**, which
-every screen labels "SCRIPTED — not AI". What a real model does in act 1 and
-act 3 is not known in advance: if it proposes a merge in act 1, the verifier
-decides, and the trace shows why.
+The rehearsal's stand-in is labelled "SCRIPTED — not AI" on every screen.
+What a real model does is not fixed in advance: if it proposes a merge in
+act 1, the verifier decides, and the trace shows why.
+
+**The one live run so far** (2026-12-19, run by the user with the commands
+above through `demo.acts`; `claude-opus-5-5`, prompt `v1`, engine at commit
+`d5fe2a9`):
+
+| step | outcome | tool calls | latency | estimated cost |
+|---|---|---|---|---|
+| Act 1 — identity question before the filing | abstained (cited 2 quotes, judged them not enough) | 13 | 12.9 s | $0.112 |
+| Act 2 — `POST /records` | stored as record 13 | — | — | no model |
+| Act 3 — the same question after the filing | **applied**: 5 of 5 verifier checks, entities 1 and 2 merged | 14 | 13.8 s | $0.097 |
+| Counter-example — look-alike listing | abstained | 9 | 9.8 s | $0.088 |
+| Counter-example — conflicting transcripts | abstained | 6 | 12.7 s | $0.051 |
+
+Afterwards the story entity holds 7 records, the counter-example is
+unchanged, and the server's record shows $0.347984 spent of the $1.00 budget
+(4 investigations; a list-price estimate, not an invoice). Saved in
+`evaluation/results/demo_live_2026-12-19_1524.json` (what the runner wrote)
+and `..._1524_detail.json` (the stored proposals, verifier checks and traces,
+read from the server afterwards with GET requests only).
+
+**Read this as a demonstration, not as a measurement.** It is one run of four
+investigations on a scenario written by the engine's author to have exactly
+these outcomes; the scripted stand-in reaches the same outcomes. It shows the
+path working end to end with a real model once — abstention without evidence,
+a merge only after the verifier's checks, spending recorded under a budget.
+It gives no recall or precision figure and is kept out of the tables in §4.
+The console itself has only been reviewed with the stand-in.
 
 ## 10. Integration — how another system consumes Resolve
 

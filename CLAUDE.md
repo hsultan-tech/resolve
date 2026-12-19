@@ -69,7 +69,7 @@ a throwaway server. Never point a test or an evaluation at the serving DB.
 | `evaluation/fixtures.py`, `compare.py` | fixture loader/scorer; baseline vs hybrid | reads results |
 | `evaluation/fixtures/hard2/cases/` | second held-out set by a later author; **held out as a whole** (`--fixtures hard2 --split all`) | no |
 | `evaluation/fixtures/dev2/cases/` | second **development** set (10 cases, varied layouts): read it, tune on it | no |
-| `evaluation/summary.py` | saved reports → `frontend/public/measured.json`; aggregates and provenance only; `ENGINES` maps each report to its engine version | no |
+| `evaluation/summary.py` | saved reports → `frontend/public/measured.json`; aggregates and provenance only; `ENGINES` maps each report to its engine version; `DEMONSTRATIONS` lists live demo runs, kept apart from the evaluation sets | no |
 | `demo/` | hand-written demo scenario (a reconciliation and a counter-example that must stay open), loader, server, terminal runner (`acts.py`), and a rule-based SCRIPTED stand-in; not an evaluation; `resolve/` must not import it | writes the serving DB, or its own with `--pgdata` (wipes it) |
 | `integration/` | an external system's view: a standard-library HTTP client and an example consumer service. **Imports nothing from `resolve/`** | HTTP only |
 | `evaluation/load_fixtures.py`, `show_run.py` | fill the **serving** DB for the UI: fixture documents, or a saved run restored exactly | writes the serving DB (wipes it) |
@@ -129,10 +129,14 @@ a throwaway server. Never point a test or an evaluation at the serving DB.
 16. **A number names its engine.** The live result (recall 0.544 → 0.684)
     was measured on commit `d1e10ba`. Do not put it next to a baseline from a
     later engine. Saved reports carry an engine tag in their file name
-    (`_scripted` = `d1e10ba`, `_s4b` = `890132b`, `_s5` = the commit after it);
+    (`_scripted` = `d1e10ba`, `_s4b` = `890132b`, `_s5` = `d5fe2a9`);
     a new engine gets a new tag and a new entry in `summary.ENGINES`. hard2 has
     been measured four times in aggregate; a fifth look after an engine change
-    must be disclosed the same way.
+    must be disclosed the same way. **A live demonstration is not an
+    evaluation.** `demo_live_*.json` (four investigations on `d5fe2a9`, one
+    hand-written scenario, nothing scored) lives under `live_demonstrations`
+    in the summary: never quote it as recall or precision, never put it in a
+    benchmark table, and never call it a model evaluation of the current engine.
 17. **Stored documents are immutable; one writer at a time.** The same
     `(source_system, external_id)` with other text is refused (409), because
     evidence spans point into the stored text. Every function that changes

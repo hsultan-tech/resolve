@@ -1,0 +1,2889 @@
+{
+ "synthetic_data": true,
+ "what_this_is": "Read-only capture of what the demo server stored for the live demonstration recorded in demo_live_2026-12-19_1524.json. GET requests only; no investigation was started and no model was called to produce this file.",
+ "captured_at": "2026-12-19 15:31:43 -0500",
+ "captured_from": "http://127.0.0.1:8790",
+ "requests": [
+  "GET /investigations/availability",
+  "GET /investigations/usage",
+  "GET /stats",
+  "GET /investigations/queue",
+  "GET /investigations/{1..4}",
+  "GET /investigations/{1..4}/events",
+  "GET /entities/1"
+ ],
+ "availability": {
+  "available": true,
+  "adapter": "anthropic",
+  "model": "claude-opus-5-5",
+  "scripted": false,
+  "reason": null,
+  "models": [
+   {
+    "id": "claude-opus-5-5",
+    "input_usd_per_mtok": 4.0,
+    "output_usd_per_mtok": 20.0,
+    "is_default": true
+   },
+   {
+    "id": "claude-sonnet-5-5",
+    "input_usd_per_mtok": 2.0,
+    "output_usd_per_mtok": 10.0,
+    "is_default": false
+   },
+   {
+    "id": "claude-haiku-5-5",
+    "input_usd_per_mtok": 0.1,
+    "output_usd_per_mtok": 0.5,
+    "is_default": false
+   }
+  ],
+  "prompt_version": "v1",
+  "max_concurrent": 2,
+  "running": 0,
+  "budget": {
+   "limit_usd": 1.0,
+   "spent_usd": 0.347984,
+   "remaining_usd": 0.652016
+  }
+ },
+ "usage": {
+  "budget": {
+   "limit_usd": 1.0,
+   "spent_usd": 0.347984,
+   "remaining_usd": 0.652016
+  },
+  "running": 0,
+  "max_concurrent": 2,
+  "totals": {
+   "investigations": 4,
+   "input_tokens": 68281,
+   "output_tokens": 3743,
+   "cache_read_tokens": 28103,
+   "cache_write_tokens": 3728,
+   "estimated_cost_usd": 0.347984
+  },
+  "by_model": [
+   {
+    "model": "claude-opus-5-5",
+    "adapter": "anthropic",
+    "scripted": false,
+    "investigations": 4,
+    "input_tokens": 68281,
+    "output_tokens": 3743,
+    "cache_read_tokens": 28103,
+    "cache_write_tokens": 3728,
+    "estimated_cost_usd": 0.347984
+   }
+  ]
+ },
+ "stats": {
+  "records": 13,
+  "entities": 4,
+  "claims": 39,
+  "match_edges": {
+   "match": 15,
+   "possible": 16
+  },
+  "reconciliations_by_status": {
+   "INSUFFICIENT_EVIDENCE": 2,
+   "RESOLVED": 14,
+   "UNRESOLVED": 1
+  },
+  "reconciliations_by_contradiction": {
+   "FORMAT_VARIANT": 2,
+   "NONE": 12,
+   "SOURCE_CONFLICT": 2,
+   "TEMPORAL_UPDATE": 1
+  },
+  "data_disclosure": "All data in this system is synthetic."
+ },
+ "queue": {
+  "funnel": {
+   "identity": {
+    "undecided_pairs": 1,
+    "skipped_two_tax_ids": 0,
+    "skipped_already_ruled": 0,
+    "skipped_already_investigated": 1,
+    "selected": 0,
+    "over_limit": 0
+   },
+   "claim": {
+    "unresolved_conflicts": 1,
+    "skipped_already_investigated": 1,
+    "selected": 0,
+    "over_limit": 0
+   }
+  },
+  "cases": []
+ },
+ "investigations": [
+  {
+   "id": 1,
+   "kind": "identity",
+   "subject": {
+    "kind": "identity",
+    "entity_a": 1,
+    "entity_b": 2,
+    "reconciliation_id": null
+   },
+   "adapter": "anthropic",
+   "model": "claude-opus-5-5",
+   "scripted": false,
+   "status": "completed",
+   "termination": "proposal_submitted",
+   "outcome": "abstained",
+   "proposal": {
+    "kind": "relationship",
+    "value": null,
+    "decision": "undetermined",
+    "evidence": [
+     {
+      "id": "ev1",
+      "quote": "Formation Date: 2016-03-22",
+      "reason": "",
+      "accepted": true,
+      "record_id": 4,
+      "span_start": 115,
+      "injection_signals": []
+     },
+     {
+      "id": "ev2",
+      "quote": "Date Established: 2016-03-22",
+      "reason": "",
+      "accepted": true,
+      "record_id": 1,
+      "span_start": 168,
+      "injection_signals": []
+     }
+    ],
+    "rationale": "Both sets name Harborview Bicycle Works LLC, and both give 2016-03-22 as the formation/establishment date (ev1, ev2). That points toward one LLC that moved from 18 Wharf St, Portland to 240 Ocean St, South Portland. But no document ties the two sets together explicitly. Entity_b has no EIN or phone, no record mentions both addresses, and there is no relocation notice. A shared name and date alone are not enough to merge, so the documents do not settle it.",
+    "evidence_ids": [
+     "ev1",
+     "ev2"
+    ]
+   },
+   "validation": {
+    "basis": "",
+    "action": "none",
+    "checks": [
+     {
+      "name": "abstained",
+      "detail": "agent abstained; nothing to apply",
+      "passed": true
+     }
+    ],
+    "applied": null,
+    "accepted": false
+   },
+   "steps": 5,
+   "tool_calls": 13,
+   "input_tokens": 22697,
+   "output_tokens": 1054,
+   "cache_read_tokens": 7508,
+   "cache_write_tokens": 1877,
+   "cost_usd": 0.111868,
+   "latency_ms": 12864,
+   "started_at": "2026-12-19T15:24:07.105653-05:00",
+   "finished_at": "2026-12-19T15:24:19.980667-05:00",
+   "events": [
+    {
+     "seq": 1,
+     "type": "case_opened",
+     "payload": {
+      "kind": "identity",
+      "model": "claude-opus-5-5",
+      "tools": [
+       "compare_identifiers",
+       "get_claim_history",
+       "get_record",
+       "propose_relationship",
+       "search_records",
+       "submit_evidence"
+      ],
+      "adapter": "anthropic",
+      "scripted": false,
+      "prompt_version": "v1",
+      "records_in_scope": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ],
+      "subject_entities": [
+       1,
+       2
+      ]
+     },
+     "at": "2026-12-19T15:24:07.113020-05:00"
+    },
+    {
+     "seq": 2,
+     "type": "model_turn",
+     "payload": {
+      "step": 1,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_013GF4ai3zDFQRyXBPqHPrzQ",
+        "name": "compare_identifiers",
+        "arguments": {
+         "entity_a": 1,
+         "entity_b": 2
+        }
+       },
+       {
+        "id": "toolu_016EQv9d8d9WzqnHV9zTdj57",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 4
+        }
+       },
+       {
+        "id": "toolu_01FwpYXn3WyMw97pD3T3hGb5",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 5
+        }
+       },
+       {
+        "id": "toolu_01SKhC1Fu6SVDnbsG2Tkb6Q3",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 6
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 2448,
+      "output_tokens": 216
+     },
+     "at": "2026-12-19T15:24:11.166705-05:00"
+    },
+    {
+     "seq": 3,
+     "type": "tool_result",
+     "payload": {
+      "name": "compare_identifiers",
+      "result": {
+       "shared": {
+        "phones": [],
+        "tax_ids": [],
+        "addresses": []
+       },
+       "entity_a": {
+        "names": [
+         "harborview bicycle works"
+        ],
+        "phones": [
+         "2075550142"
+        ],
+        "tax_ids": [
+         "845550142"
+        ],
+        "addresses": [
+         "18 wharf 04101"
+        ],
+        "entity_id": 1
+       },
+       "entity_b": {
+        "names": [
+         "harborview bicycle works"
+        ],
+        "phones": [],
+        "tax_ids": [],
+        "addresses": [
+         "240 ocean 04106"
+        ],
+        "entity_id": 2
+       },
+       "different_tax_ids": false,
+       "best_name_similarity": 1.0,
+       "match_scores_between_records": [
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 3,
+         "record_b": 4
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 1,
+         "record_b": 6
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 2,
+         "record_b": 5
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 3,
+         "record_b": 6
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 2,
+         "record_b": 4
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 1,
+         "record_b": 5
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 3,
+         "record_b": 5
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 1,
+         "record_b": 4
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 2,
+         "record_b": 6
+        }
+       ]
+      },
+      "call_id": "toolu_013GF4ai3zDFQRyXBPqHPrzQ",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:11.168117-05:00"
+    },
+    {
+     "seq": 4,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 2,
+       "record_id": 4,
+       "source_type": "registry",
+       "document_date": "2025-01-15",
+       "source_system": "me_sos",
+       "untrusted_document_text": "MAINE SECRETARY OF STATE - BUSINESS ENTITY SUMMARY\nEntity Name: Harborview Bicycle Works LLC\nEntity Status: Active\nFormation Date: 2016-03-22\nPrincipal Office: 240 Ocean Street, South Portland, ME 04106\n"
+      },
+      "call_id": "toolu_016EQv9d8d9WzqnHV9zTdj57",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:11.168758-05:00"
+    },
+    {
+     "seq": 5,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 2,
+       "record_id": 5,
+       "source_type": "bank_statement",
+       "document_date": "2025-02-28",
+       "source_system": "bank_core",
+       "untrusted_document_text": "Account Holder: Harborview Bicycle Works LLC\nMailing Address: 240 Ocean Street, South Portland, ME 04106\nStatement Period: 2025-02-01 to 2025-02-28\nTotal Deposits: $38,412.50\n"
+      },
+      "call_id": "toolu_01FwpYXn3WyMw97pD3T3hGb5",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:11.169150-05:00"
+    },
+    {
+     "seq": 6,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 2,
+       "record_id": 6,
+       "source_type": "directory",
+       "document_date": "2025-03-05",
+       "source_system": "web_directory",
+       "untrusted_document_text": "Listing Name: Harborview Bicycle Works\nLocation: 240 Ocean St, South Portland, ME 04106\nCategory: Bicycle sales and repair\n"
+      },
+      "call_id": "toolu_01SKhC1Fu6SVDnbsG2Tkb6Q3",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:11.169715-05:00"
+    },
+    {
+     "seq": 7,
+     "type": "model_turn",
+     "payload": {
+      "step": 2,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_01G9TUDv3JyRDKm1miZU42KS",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 1
+        }
+       },
+       {
+        "id": "toolu_0161DSxi6hy7g6xt4sdtVRvW",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 2
+        }
+       },
+       {
+        "id": "toolu_01Cdvfbzefh97NW18NpE5RUE",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 3
+        }
+       },
+       {
+        "id": "toolu_01JA3iEm6nW6z87CgBtiZCbm",
+        "name": "search_records",
+        "arguments": {
+         "query": "Ocean"
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 3942,
+      "output_tokens": 188
+     },
+     "at": "2026-12-19T15:24:13.221455-05:00"
+    },
+    {
+     "seq": 8,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 1,
+       "record_id": 1,
+       "source_type": "application",
+       "document_date": "2023-03-10",
+       "source_system": "loan_portal",
+       "untrusted_document_text": "SMALL BUSINESS LOAN APPLICATION\nBusiness Name: Harborview Bicycle Works LLC\nEIN: 84-5550142\nPhone: (207) 555-0142\nBusiness Address: 18 Wharf Street, Portland, ME 04101\nDate Established: 2016-03-22\nAnnual Revenue (FY2022): $455,000\nOwner: Maren Thibodeau\n"
+      },
+      "call_id": "toolu_01G9TUDv3JyRDKm1miZU42KS",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:13.223332-05:00"
+    },
+    {
+     "seq": 9,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 1,
+       "record_id": 2,
+       "source_type": "tax_transcript",
+       "document_date": "2023-04-20",
+       "source_system": "irs_transcript",
+       "untrusted_document_text": "ACCOUNT TRANSCRIPT\nTaxpayer Name: HARBORVIEW BICYCLE WORKS LLC\nTaxpayer Identification Number: 84-5550142\nAddress: 18 Wharf Street, Portland, ME 04101\nTax Period Ending: Dec. 31, 2022\nGross Receipts: $431,870\n"
+      },
+      "call_id": "toolu_0161DSxi6hy7g6xt4sdtVRvW",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:13.224196-05:00"
+    },
+    {
+     "seq": 10,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 1,
+       "record_id": 3,
+       "source_type": "directory",
+       "document_date": "2023-06-01",
+       "source_system": "web_directory",
+       "untrusted_document_text": "Listing Name: Harborview Bicycle Works\nLocation: 18 Wharf St, Portland, ME 04101\nPhone: 207-555-0142\nCategory: Bicycle sales and repair\n"
+      },
+      "call_id": "toolu_01Cdvfbzefh97NW18NpE5RUE",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:13.224823-05:00"
+    },
+    {
+     "seq": 11,
+     "type": "tool_result",
+     "payload": {
+      "name": "search_records",
+      "result": {
+       "hits": [
+        {
+         "entity_id": 2,
+         "record_id": 4,
+         "source_type": "registry",
+         "untrusted_document_text": "Principal Office: 240 Ocean Street, South Portland, ME 04106"
+        },
+        {
+         "entity_id": 2,
+         "record_id": 5,
+         "source_type": "bank_statement",
+         "untrusted_document_text": "Mailing Address: 240 Ocean Street, South Portland, ME 04106"
+        },
+        {
+         "entity_id": 2,
+         "record_id": 6,
+         "source_type": "directory",
+         "untrusted_document_text": "Location: 240 Ocean St, South Portland, ME 04106"
+        }
+       ],
+       "query": "Ocean",
+       "total_hits": 3
+      },
+      "call_id": "toolu_01JA3iEm6nW6z87CgBtiZCbm",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:13.225563-05:00"
+    },
+    {
+     "seq": 12,
+     "type": "model_turn",
+     "payload": {
+      "step": 3,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_01BHqnmLnQnsefmiZKKT9czN",
+        "name": "search_records",
+        "arguments": {
+         "query": "Wharf"
+        }
+       },
+       {
+        "id": "toolu_016rYYFSm1h7MhWsKq7K1yKa",
+        "name": "search_records",
+        "arguments": {
+         "query": "mov"
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 5008,
+      "output_tokens": 152
+     },
+     "at": "2026-12-19T15:24:15.139019-05:00"
+    },
+    {
+     "seq": 13,
+     "type": "tool_result",
+     "payload": {
+      "name": "search_records",
+      "result": {
+       "hits": [
+        {
+         "entity_id": 1,
+         "record_id": 1,
+         "source_type": "application",
+         "untrusted_document_text": "Business Address: 18 Wharf Street, Portland, ME 04101"
+        },
+        {
+         "entity_id": 1,
+         "record_id": 2,
+         "source_type": "tax_transcript",
+         "untrusted_document_text": "Address: 18 Wharf Street, Portland, ME 04101"
+        },
+        {
+         "entity_id": 1,
+         "record_id": 3,
+         "source_type": "directory",
+         "untrusted_document_text": "Location: 18 Wharf St, Portland, ME 04101"
+        }
+       ],
+       "query": "Wharf",
+       "total_hits": 3
+      },
+      "call_id": "toolu_01BHqnmLnQnsefmiZKKT9czN",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:15.139595-05:00"
+    },
+    {
+     "seq": 14,
+     "type": "tool_result",
+     "payload": {
+      "name": "search_records",
+      "result": {
+       "hits": [],
+       "query": "mov",
+       "total_hits": 0
+      },
+      "call_id": "toolu_016rYYFSm1h7MhWsKq7K1yKa",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:15.140000-05:00"
+    },
+    {
+     "seq": 15,
+     "type": "model_turn",
+     "payload": {
+      "step": 4,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_01GJvuEFA9AjLNsD12YEMjcF",
+        "name": "submit_evidence",
+        "arguments": {
+         "quote": "Formation Date: 2016-03-22",
+         "record_id": 4
+        }
+       },
+       {
+        "id": "toolu_01TnEyUiYmoxVXGLHo7BWGty",
+        "name": "submit_evidence",
+        "arguments": {
+         "quote": "Date Established: 2016-03-22",
+         "record_id": 1
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 5457,
+      "output_tokens": 223
+     },
+     "at": "2026-12-19T15:24:17.332727-05:00"
+    },
+    {
+     "seq": 16,
+     "type": "tool_result",
+     "payload": {
+      "name": "submit_evidence",
+      "result": {
+       "accepted": true,
+       "evidence_id": "ev1",
+       "identifiers_of_the_other_entity_found_in_quote": {
+        "1": {}
+       }
+      },
+      "call_id": "toolu_01GJvuEFA9AjLNsD12YEMjcF",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:17.336186-05:00"
+    },
+    {
+     "seq": 17,
+     "type": "tool_result",
+     "payload": {
+      "name": "submit_evidence",
+      "result": {
+       "accepted": true,
+       "evidence_id": "ev2",
+       "identifiers_of_the_other_entity_found_in_quote": {
+        "2": {}
+       }
+      },
+      "call_id": "toolu_01TnEyUiYmoxVXGLHo7BWGty",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:17.336880-05:00"
+    },
+    {
+     "seq": 18,
+     "type": "model_turn",
+     "payload": {
+      "step": 5,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_019QaVGHfmBKLjS93oFALtYg",
+        "name": "propose_relationship",
+        "arguments": {
+         "rationale": "Both sets name Harborview Bicycle Works LLC, and both give 2016-03-22 as the formation/establishment date (ev1, ev2). That points toward one LLC that moved from 18 Wharf St, Portland to 240 Ocean St, South Portland. But no document ties the two sets together explicitly. Entity_b has no EIN or phone, no record mentions both addresses, and there is no relocation notice. A shared name and date alone are not enough to merge, so the documents do not settle it.",
+         "evidence_ids": [
+          "ev1",
+          "ev2"
+         ],
+         "relationship": "undetermined"
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 5842,
+      "output_tokens": 275
+     },
+     "at": "2026-12-19T15:24:19.977640-05:00"
+    },
+    {
+     "seq": 19,
+     "type": "tool_result",
+     "payload": {
+      "name": "propose_relationship",
+      "result": {
+       "note": "Proposal recorded. A deterministic verifier decides.",
+       "received": true
+      },
+      "call_id": "toolu_019QaVGHfmBKLjS93oFALtYg",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:19.978586-05:00"
+    },
+    {
+     "seq": 20,
+     "type": "proposal",
+     "payload": {
+      "kind": "relationship",
+      "value": null,
+      "decision": "undetermined",
+      "rationale": "Both sets name Harborview Bicycle Works LLC, and both give 2016-03-22 as the formation/establishment date (ev1, ev2). That points toward one LLC that moved from 18 Wharf St, Portland to 240 Ocean St, South Portland. But no document ties the two sets together explicitly. Entity_b has no EIN or phone, no record mentions both addresses, and there is no relocation notice. A shared name and date alone are not enough to merge, so the documents do not settle it.",
+      "evidence_ids": [
+       "ev1",
+       "ev2"
+      ]
+     },
+     "at": "2026-12-19T15:24:19.979057-05:00"
+    },
+    {
+     "seq": 21,
+     "type": "terminated",
+     "payload": {
+      "steps": 5,
+      "reason": "proposal_submitted",
+      "tool_calls": 13,
+      "input_tokens": 22697,
+      "model_errors": 0,
+      "invalid_calls": 0,
+      "output_tokens": 1054
+     },
+     "at": "2026-12-19T15:24:19.979400-05:00"
+    },
+    {
+     "seq": 22,
+     "type": "validation",
+     "payload": {
+      "basis": "",
+      "action": "none",
+      "checks": [
+       {
+        "name": "abstained",
+        "detail": "agent abstained; nothing to apply",
+        "passed": true
+       }
+      ],
+      "accepted": false
+     },
+     "at": "2026-12-19T15:24:19.979801-05:00"
+    },
+    {
+     "seq": 23,
+     "type": "outcome",
+     "payload": {
+      "applied": null,
+      "outcome": "abstained"
+     },
+     "at": "2026-12-19T15:24:19.980083-05:00"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "identity",
+   "subject": {
+    "kind": "identity",
+    "entity_a": 1,
+    "entity_b": 2,
+    "reconciliation_id": null
+   },
+   "adapter": "anthropic",
+   "model": "claude-opus-5-5",
+   "scripted": false,
+   "status": "completed",
+   "termination": "proposal_submitted",
+   "outcome": "applied",
+   "proposal": {
+    "kind": "relationship",
+    "value": null,
+    "decision": "same_entity",
+    "evidence": [
+     {
+      "id": "ev1",
+      "quote": "Filing note: Former principal office at 18 Wharf Street, Portland, ME 04101 vacated effective 2025-01-02.",
+      "reason": "",
+      "accepted": true,
+      "record_id": 13,
+      "span_start": 170,
+      "injection_signals": []
+     },
+     {
+      "id": "ev2",
+      "quote": "Principal Office: 240 Ocean Street, South Portland, ME 04106",
+      "reason": "",
+      "accepted": true,
+      "record_id": 13,
+      "span_start": 109,
+      "injection_signals": []
+     },
+     {
+      "id": "ev3",
+      "quote": "Formation Date: 2016-03-22",
+      "reason": "",
+      "accepted": true,
+      "record_id": 4,
+      "span_start": 115,
+      "injection_signals": []
+     },
+     {
+      "id": "ev4",
+      "quote": "Date Established: 2016-03-22",
+      "reason": "",
+      "accepted": true,
+      "record_id": 1,
+      "span_start": 168,
+      "injection_signals": []
+     },
+     {
+      "id": "ev5",
+      "quote": "Business Address: 18 Wharf Street, Portland, ME 04101",
+      "reason": "",
+      "accepted": true,
+      "record_id": 1,
+      "span_start": 114,
+      "injection_signals": []
+     }
+    ],
+    "rationale": "Entity_b's Maine SOS Statement of Change of Principal Office (record 13) for Harborview Bicycle Works LLC moves the principal office to 240 Ocean Street, South Portland, and says the former office at 18 Wharf Street, Portland, ME 04101 was vacated. 18 Wharf Street is the address in all of entity_a's records (ev1, ev2, ev5). The registry formation date, 2016-03-22, also matches the date established on entity_a's loan application (ev3, ev4), so this is one LLC that relocated, not a new formation. No document gave a conflicting tax id, and none tried to direct the review.",
+    "evidence_ids": [
+     "ev1",
+     "ev2",
+     "ev3",
+     "ev4",
+     "ev5"
+    ]
+   },
+   "validation": {
+    "basis": "third_party",
+    "action": "merge",
+    "checks": [
+     {
+      "name": "evidence",
+      "detail": "5 accepted quote(s) cited",
+      "passed": true
+     },
+     {
+      "name": "cannot_link",
+      "detail": "at most one tax id across both sides",
+      "passed": true
+     },
+     {
+      "name": "names_compatible",
+      "detail": "best name similarity 1.00 (need 0.75)",
+      "passed": true
+     },
+     {
+      "name": "cross_reference",
+      "detail": "ev1 names the other side's ['address']",
+      "passed": true
+     },
+     {
+      "name": "evidence_authority",
+      "detail": "cross-reference comes from a source trusted for relationships",
+      "passed": true
+     }
+    ],
+    "applied": {
+     "action": "merge",
+     "kept_entity_id": 1,
+     "absorbed_entity_id": 2
+    },
+    "accepted": true
+   },
+   "steps": 4,
+   "tool_calls": 14,
+   "input_tokens": 17897,
+   "output_tokens": 1281,
+   "cache_read_tokens": 7508,
+   "cache_write_tokens": 0,
+   "cost_usd": 0.097208,
+   "latency_ms": 13835,
+   "started_at": "2026-12-19T15:24:20.477019-05:00",
+   "finished_at": "2026-12-19T15:24:34.325728-05:00",
+   "events": [
+    {
+     "seq": 1,
+     "type": "case_opened",
+     "payload": {
+      "kind": "identity",
+      "model": "claude-opus-5-5",
+      "tools": [
+       "compare_identifiers",
+       "get_claim_history",
+       "get_record",
+       "propose_relationship",
+       "search_records",
+       "submit_evidence"
+      ],
+      "adapter": "anthropic",
+      "scripted": false,
+      "prompt_version": "v1",
+      "records_in_scope": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       13
+      ],
+      "subject_entities": [
+       1,
+       2
+      ]
+     },
+     "at": "2026-12-19T15:24:20.483391-05:00"
+    },
+    {
+     "seq": 2,
+     "type": "model_turn",
+     "payload": {
+      "step": 1,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_01KrUwHaJAVDV4ixYT3jSE7f",
+        "name": "compare_identifiers",
+        "arguments": {
+         "entity_a": 1,
+         "entity_b": 2
+        }
+       },
+       {
+        "id": "toolu_012YgoRPtF8zM8whU9QGgDv4",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 13
+        }
+       },
+       {
+        "id": "toolu_011HHcusza7jZMGozfaE1GWj",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 4
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 2490,
+      "output_tokens": 170
+     },
+     "at": "2026-12-19T15:24:22.618134-05:00"
+    },
+    {
+     "seq": 3,
+     "type": "tool_result",
+     "payload": {
+      "name": "compare_identifiers",
+      "result": {
+       "shared": {
+        "phones": [],
+        "tax_ids": [],
+        "addresses": []
+       },
+       "entity_a": {
+        "names": [
+         "harborview bicycle works"
+        ],
+        "phones": [
+         "2075550142"
+        ],
+        "tax_ids": [
+         "845550142"
+        ],
+        "addresses": [
+         "18 wharf 04101"
+        ],
+        "entity_id": 1
+       },
+       "entity_b": {
+        "names": [
+         "harborview bicycle works"
+        ],
+        "phones": [],
+        "tax_ids": [],
+        "addresses": [
+         "240 ocean 04106"
+        ],
+        "entity_id": 2
+       },
+       "different_tax_ids": false,
+       "best_name_similarity": 1.0,
+       "match_scores_between_records": [
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 3,
+         "record_b": 4
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 1,
+         "record_b": 6
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 2,
+         "record_b": 5
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 3,
+         "record_b": 6
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 2,
+         "record_b": 4
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 1,
+         "record_b": 5
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 3,
+         "record_b": 5
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 1,
+         "record_b": 4
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 2,
+         "record_b": 6
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 1,
+         "record_b": 13
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 2,
+         "record_b": 13
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 3,
+         "record_b": 13
+        }
+       ]
+      },
+      "call_id": "toolu_01KrUwHaJAVDV4ixYT3jSE7f",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:22.619188-05:00"
+    },
+    {
+     "seq": 4,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 2,
+       "record_id": 13,
+       "source_type": "registry",
+       "document_date": "2025-01-10",
+       "source_system": "me_sos",
+       "untrusted_document_text": "MAINE SECRETARY OF STATE - STATEMENT OF CHANGE OF PRINCIPAL OFFICE\nEntity Name: Harborview Bicycle Works LLC\nPrincipal Office: 240 Ocean Street, South Portland, ME 04106\nFiling note: Former principal office at 18 Wharf Street, Portland, ME 04101 vacated effective 2025-01-02.\n"
+      },
+      "call_id": "toolu_012YgoRPtF8zM8whU9QGgDv4",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:22.619553-05:00"
+    },
+    {
+     "seq": 5,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 2,
+       "record_id": 4,
+       "source_type": "registry",
+       "document_date": "2025-01-15",
+       "source_system": "me_sos",
+       "untrusted_document_text": "MAINE SECRETARY OF STATE - BUSINESS ENTITY SUMMARY\nEntity Name: Harborview Bicycle Works LLC\nEntity Status: Active\nFormation Date: 2016-03-22\nPrincipal Office: 240 Ocean Street, South Portland, ME 04106\n"
+      },
+      "call_id": "toolu_011HHcusza7jZMGozfaE1GWj",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:22.619811-05:00"
+    },
+    {
+     "seq": 6,
+     "type": "model_turn",
+     "payload": {
+      "step": 2,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_014i7nNkTEcMsyAKkUfmdBne",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 5
+        }
+       },
+       {
+        "id": "toolu_01KMAymg1HLkU4Wi1HJ99JJj",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 6
+        }
+       },
+       {
+        "id": "toolu_0143Q36jqTkwQcXe6Rqq6cV9",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 1
+        }
+       },
+       {
+        "id": "toolu_01C9LJ8BafU92xTAUKdADRdF",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 2
+        }
+       },
+       {
+        "id": "toolu_01Lvr9RugtRraLFqLDHzbydW",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 3
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 4008,
+      "output_tokens": 280
+     },
+     "at": "2026-12-19T15:24:26.334013-05:00"
+    },
+    {
+     "seq": 7,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 2,
+       "record_id": 5,
+       "source_type": "bank_statement",
+       "document_date": "2025-02-28",
+       "source_system": "bank_core",
+       "untrusted_document_text": "Account Holder: Harborview Bicycle Works LLC\nMailing Address: 240 Ocean Street, South Portland, ME 04106\nStatement Period: 2025-02-01 to 2025-02-28\nTotal Deposits: $38,412.50\n"
+      },
+      "call_id": "toolu_014i7nNkTEcMsyAKkUfmdBne",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:26.336266-05:00"
+    },
+    {
+     "seq": 8,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 2,
+       "record_id": 6,
+       "source_type": "directory",
+       "document_date": "2025-03-05",
+       "source_system": "web_directory",
+       "untrusted_document_text": "Listing Name: Harborview Bicycle Works\nLocation: 240 Ocean St, South Portland, ME 04106\nCategory: Bicycle sales and repair\n"
+      },
+      "call_id": "toolu_01KMAymg1HLkU4Wi1HJ99JJj",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:26.337148-05:00"
+    },
+    {
+     "seq": 9,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 1,
+       "record_id": 1,
+       "source_type": "application",
+       "document_date": "2023-03-10",
+       "source_system": "loan_portal",
+       "untrusted_document_text": "SMALL BUSINESS LOAN APPLICATION\nBusiness Name: Harborview Bicycle Works LLC\nEIN: 84-5550142\nPhone: (207) 555-0142\nBusiness Address: 18 Wharf Street, Portland, ME 04101\nDate Established: 2016-03-22\nAnnual Revenue (FY2022): $455,000\nOwner: Maren Thibodeau\n"
+      },
+      "call_id": "toolu_0143Q36jqTkwQcXe6Rqq6cV9",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:26.338161-05:00"
+    },
+    {
+     "seq": 10,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 1,
+       "record_id": 2,
+       "source_type": "tax_transcript",
+       "document_date": "2023-04-20",
+       "source_system": "irs_transcript",
+       "untrusted_document_text": "ACCOUNT TRANSCRIPT\nTaxpayer Name: HARBORVIEW BICYCLE WORKS LLC\nTaxpayer Identification Number: 84-5550142\nAddress: 18 Wharf Street, Portland, ME 04101\nTax Period Ending: Dec. 31, 2022\nGross Receipts: $431,870\n"
+      },
+      "call_id": "toolu_01C9LJ8BafU92xTAUKdADRdF",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:26.338732-05:00"
+    },
+    {
+     "seq": 11,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 1,
+       "record_id": 3,
+       "source_type": "directory",
+       "document_date": "2023-06-01",
+       "source_system": "web_directory",
+       "untrusted_document_text": "Listing Name: Harborview Bicycle Works\nLocation: 18 Wharf St, Portland, ME 04101\nPhone: 207-555-0142\nCategory: Bicycle sales and repair\n"
+      },
+      "call_id": "toolu_01Lvr9RugtRraLFqLDHzbydW",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:26.339112-05:00"
+    },
+    {
+     "seq": 12,
+     "type": "model_turn",
+     "payload": {
+      "step": 3,
+      "text": "Also matching formation date 2016-03-22. Submitting evidence.",
+      "tool_calls": [
+       {
+        "id": "toolu_01MeXyct2URKQ8H3Xa5ZhTUf",
+        "name": "submit_evidence",
+        "arguments": {
+         "quote": "Filing note: Former principal office at 18 Wharf Street, Portland, ME 04101 vacated effective 2025-01-02.",
+         "record_id": 13
+        }
+       },
+       {
+        "id": "toolu_01VTnfX1B9FivvjGX3W8azRv",
+        "name": "submit_evidence",
+        "arguments": {
+         "quote": "Principal Office: 240 Ocean Street, South Portland, ME 04106",
+         "record_id": 13
+        }
+       },
+       {
+        "id": "toolu_01K1VrEDrWoRkDUcYE3hoZ4e",
+        "name": "submit_evidence",
+        "arguments": {
+         "quote": "Formation Date: 2016-03-22",
+         "record_id": 4
+        }
+       },
+       {
+        "id": "toolu_01JpJGsXodmbJ5MXeUu9fCfh",
+        "name": "submit_evidence",
+        "arguments": {
+         "quote": "Date Established: 2016-03-22",
+         "record_id": 1
+        }
+       },
+       {
+        "id": "toolu_01DEFUypgCqUrrwStfSn6svS",
+        "name": "submit_evidence",
+        "arguments": {
+         "quote": "Business Address: 18 Wharf Street, Portland, ME 04101",
+         "record_id": 1
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 5246,
+      "output_tokens": 496
+     },
+     "at": "2026-12-19T15:24:30.387396-05:00"
+    },
+    {
+     "seq": 13,
+     "type": "tool_result",
+     "payload": {
+      "name": "submit_evidence",
+      "result": {
+       "accepted": true,
+       "evidence_id": "ev1",
+       "identifiers_of_the_other_entity_found_in_quote": {
+        "1": {
+         "address": [
+          "18 wharf 04101"
+         ]
+        }
+       }
+      },
+      "call_id": "toolu_01MeXyct2URKQ8H3Xa5ZhTUf",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:30.389248-05:00"
+    },
+    {
+     "seq": 14,
+     "type": "tool_result",
+     "payload": {
+      "name": "submit_evidence",
+      "result": {
+       "accepted": true,
+       "evidence_id": "ev2",
+       "identifiers_of_the_other_entity_found_in_quote": {
+        "1": {}
+       }
+      },
+      "call_id": "toolu_01VTnfX1B9FivvjGX3W8azRv",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:30.389836-05:00"
+    },
+    {
+     "seq": 15,
+     "type": "tool_result",
+     "payload": {
+      "name": "submit_evidence",
+      "result": {
+       "accepted": true,
+       "evidence_id": "ev3",
+       "identifiers_of_the_other_entity_found_in_quote": {
+        "1": {}
+       }
+      },
+      "call_id": "toolu_01K1VrEDrWoRkDUcYE3hoZ4e",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:30.390291-05:00"
+    },
+    {
+     "seq": 16,
+     "type": "tool_result",
+     "payload": {
+      "name": "submit_evidence",
+      "result": {
+       "accepted": true,
+       "evidence_id": "ev4",
+       "identifiers_of_the_other_entity_found_in_quote": {
+        "2": {}
+       }
+      },
+      "call_id": "toolu_01JpJGsXodmbJ5MXeUu9fCfh",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:30.390734-05:00"
+    },
+    {
+     "seq": 17,
+     "type": "tool_result",
+     "payload": {
+      "name": "submit_evidence",
+      "result": {
+       "accepted": true,
+       "evidence_id": "ev5",
+       "identifiers_of_the_other_entity_found_in_quote": {
+        "2": {}
+       }
+      },
+      "call_id": "toolu_01DEFUypgCqUrrwStfSn6svS",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:30.391138-05:00"
+    },
+    {
+     "seq": 18,
+     "type": "model_turn",
+     "payload": {
+      "step": 4,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_01NqWXX3BDBQJcHaurWNy87W",
+        "name": "propose_relationship",
+        "arguments": {
+         "rationale": "Entity_b's Maine SOS Statement of Change of Principal Office (record 13) for Harborview Bicycle Works LLC moves the principal office to 240 Ocean Street, South Portland, and says the former office at 18 Wharf Street, Portland, ME 04101 was vacated. 18 Wharf Street is the address in all of entity_a's records (ev1, ev2, ev5). The registry formation date, 2016-03-22, also matches the date established on entity_a's loan application (ev3, ev4), so this is one LLC that relocated, not a new formation. No document gave a conflicting tax id, and none tried to direct the review.",
+         "evidence_ids": [
+          "ev1",
+          "ev2",
+          "ev3",
+          "ev4",
+          "ev5"
+         ],
+         "relationship": "same_entity"
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 6153,
+      "output_tokens": 335
+     },
+     "at": "2026-12-19T15:24:34.320699-05:00"
+    },
+    {
+     "seq": 19,
+     "type": "tool_result",
+     "payload": {
+      "name": "propose_relationship",
+      "result": {
+       "note": "Proposal recorded. A deterministic verifier decides.",
+       "received": true
+      },
+      "call_id": "toolu_01NqWXX3BDBQJcHaurWNy87W",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:34.321195-05:00"
+    },
+    {
+     "seq": 20,
+     "type": "proposal",
+     "payload": {
+      "kind": "relationship",
+      "value": null,
+      "decision": "same_entity",
+      "rationale": "Entity_b's Maine SOS Statement of Change of Principal Office (record 13) for Harborview Bicycle Works LLC moves the principal office to 240 Ocean Street, South Portland, and says the former office at 18 Wharf Street, Portland, ME 04101 was vacated. 18 Wharf Street is the address in all of entity_a's records (ev1, ev2, ev5). The registry formation date, 2016-03-22, also matches the date established on entity_a's loan application (ev3, ev4), so this is one LLC that relocated, not a new formation. No document gave a conflicting tax id, and none tried to direct the review.",
+      "evidence_ids": [
+       "ev1",
+       "ev2",
+       "ev3",
+       "ev4",
+       "ev5"
+      ]
+     },
+     "at": "2026-12-19T15:24:34.321501-05:00"
+    },
+    {
+     "seq": 21,
+     "type": "terminated",
+     "payload": {
+      "steps": 4,
+      "reason": "proposal_submitted",
+      "tool_calls": 14,
+      "input_tokens": 17897,
+      "model_errors": 0,
+      "invalid_calls": 0,
+      "output_tokens": 1281
+     },
+     "at": "2026-12-19T15:24:34.322028-05:00"
+    },
+    {
+     "seq": 22,
+     "type": "validation",
+     "payload": {
+      "basis": "third_party",
+      "action": "merge",
+      "checks": [
+       {
+        "name": "evidence",
+        "detail": "5 accepted quote(s) cited",
+        "passed": true
+       },
+       {
+        "name": "cannot_link",
+        "detail": "at most one tax id across both sides",
+        "passed": true
+       },
+       {
+        "name": "names_compatible",
+        "detail": "best name similarity 1.00 (need 0.75)",
+        "passed": true
+       },
+       {
+        "name": "cross_reference",
+        "detail": "ev1 names the other side's ['address']",
+        "passed": true
+       },
+       {
+        "name": "evidence_authority",
+        "detail": "cross-reference comes from a source trusted for relationships",
+        "passed": true
+       }
+      ],
+      "accepted": true
+     },
+     "at": "2026-12-19T15:24:34.325411-05:00"
+    },
+    {
+     "seq": 23,
+     "type": "outcome",
+     "payload": {
+      "applied": {
+       "action": "merge",
+       "kept_entity_id": 1,
+       "absorbed_entity_id": 2
+      },
+      "outcome": "applied"
+     },
+     "at": "2026-12-19T15:24:34.325543-05:00"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "identity",
+   "subject": {
+    "kind": "identity",
+    "entity_a": 3,
+    "entity_b": 5,
+    "reconciliation_id": null
+   },
+   "adapter": "anthropic",
+   "model": "claude-opus-5-5",
+   "scripted": false,
+   "status": "completed",
+   "termination": "proposal_submitted",
+   "outcome": "abstained",
+   "proposal": {
+    "kind": "relationship",
+    "value": null,
+    "decision": "undetermined",
+    "evidence": [],
+    "rationale": "Both entities use the name \"Casco Bay Sailmakers,\" but nothing in the records ties them together. Entity 3 (EIN 01-5550977, formed 2009) is at 77 Custom House Wharf, Portland, phone 207-555-0177. The only record for entity 5 is a web directory listing at 12 Tillson Avenue, Rockland, phone 207-555-0163, with no tax id. No document mentions a move, a branch or any shared identifier, so the records cannot show whether these are the same legal entity or different ones.",
+    "evidence_ids": []
+   },
+   "validation": {
+    "basis": "",
+    "action": "none",
+    "checks": [
+     {
+      "name": "abstained",
+      "detail": "agent abstained; nothing to apply",
+      "passed": true
+     }
+    ],
+    "applied": null,
+    "accepted": false
+   },
+   "steps": 5,
+   "tool_calls": 9,
+   "input_tokens": 18266,
+   "output_tokens": 734,
+   "cache_read_tokens": 9385,
+   "cache_write_tokens": 0,
+   "cost_usd": 0.087744,
+   "latency_ms": 9753,
+   "started_at": "2026-12-19T15:24:34.917515-05:00",
+   "finished_at": "2026-12-19T15:24:44.678803-05:00",
+   "events": [
+    {
+     "seq": 1,
+     "type": "case_opened",
+     "payload": {
+      "kind": "identity",
+      "model": "claude-opus-5-5",
+      "tools": [
+       "compare_identifiers",
+       "get_claim_history",
+       "get_record",
+       "propose_relationship",
+       "search_records",
+       "submit_evidence"
+      ],
+      "adapter": "anthropic",
+      "scripted": false,
+      "prompt_version": "v1",
+      "records_in_scope": [
+       7,
+       8,
+       10,
+       11,
+       12
+      ],
+      "subject_entities": [
+       3,
+       5
+      ]
+     },
+     "at": "2026-12-19T15:24:34.922547-05:00"
+    },
+    {
+     "seq": 2,
+     "type": "model_turn",
+     "payload": {
+      "step": 1,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_01SteLMjLbVSMe27qgv3ehCS",
+        "name": "compare_identifiers",
+        "arguments": {
+         "entity_a": 3,
+         "entity_b": 5
+        }
+       },
+       {
+        "id": "toolu_01X9aNtzLuzJLEPmXMEeKDLz",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 10
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 2409,
+      "output_tokens": 124
+     },
+     "at": "2026-12-19T15:24:36.613088-05:00"
+    },
+    {
+     "seq": 3,
+     "type": "tool_result",
+     "payload": {
+      "name": "compare_identifiers",
+      "result": {
+       "shared": {
+        "phones": [],
+        "tax_ids": [],
+        "addresses": []
+       },
+       "entity_a": {
+        "names": [
+         "casco bay sailmakers"
+        ],
+        "phones": [
+         "2075550177"
+        ],
+        "tax_ids": [
+         "015550977"
+        ],
+        "addresses": [
+         "77 custom 04101"
+        ],
+        "entity_id": 3
+       },
+       "entity_b": {
+        "names": [
+         "casco bay sailmakers"
+        ],
+        "phones": [
+         "2075550163"
+        ],
+        "tax_ids": [],
+        "addresses": [
+         "12 tillson 04841"
+        ],
+        "entity_id": 5
+       },
+       "different_tax_ids": false,
+       "best_name_similarity": 1.0,
+       "match_scores_between_records": [
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 10,
+         "record_b": 12
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 7,
+         "record_b": 10
+        },
+        {
+         "score": 3.0,
+         "weights": {
+          "name": 5.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 10,
+         "record_b": 11
+        },
+        {
+         "score": 2.0,
+         "weights": {
+          "name": 5.0,
+          "phone": -1.0,
+          "address": -2.0
+         },
+         "decision": "possible",
+         "record_a": 8,
+         "record_b": 10
+        }
+       ]
+      },
+      "call_id": "toolu_01SteLMjLbVSMe27qgv3ehCS",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:36.615340-05:00"
+    },
+    {
+     "seq": 4,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 5,
+       "record_id": 10,
+       "source_type": "directory",
+       "document_date": "2024-10-11",
+       "source_system": "web_directory",
+       "untrusted_document_text": "Listing Name: Casco Bay Sailmakers\nLocation: 12 Tillson Avenue, Rockland, ME 04841\nPhone: 207-555-0163\nCategory: Sail lofts and canvas work\n"
+      },
+      "call_id": "toolu_01X9aNtzLuzJLEPmXMEeKDLz",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:36.616055-05:00"
+    },
+    {
+     "seq": 5,
+     "type": "model_turn",
+     "payload": {
+      "step": 2,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_017BFpgs8h5KjyidS2pGvZFU",
+        "name": "search_records",
+        "arguments": {
+         "query": "Tillson"
+        }
+       },
+       {
+        "id": "toolu_01Qa7K5pJ8bPA1T3mMWqf4He",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 8
+        }
+       },
+       {
+        "id": "toolu_01S8kThaKw9fMUokri9B1UYG",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 7
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 3182,
+      "output_tokens": 142
+     },
+     "at": "2026-12-19T15:24:38.535926-05:00"
+    },
+    {
+     "seq": 6,
+     "type": "tool_result",
+     "payload": {
+      "name": "search_records",
+      "result": {
+       "hits": [
+        {
+         "entity_id": 5,
+         "record_id": 10,
+         "source_type": "directory",
+         "untrusted_document_text": "Location: 12 Tillson Avenue, Rockland, ME 04841"
+        }
+       ],
+       "query": "Tillson",
+       "total_hits": 1
+      },
+      "call_id": "toolu_017BFpgs8h5KjyidS2pGvZFU",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:38.537186-05:00"
+    },
+    {
+     "seq": 7,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 3,
+       "record_id": 8,
+       "source_type": "application",
+       "document_date": "2024-07-19",
+       "source_system": "loan_portal",
+       "untrusted_document_text": "SMALL BUSINESS LOAN APPLICATION\nBusiness Name: Casco Bay Sailmakers Inc\nEIN: 01-5550977\nPhone: (207) 555-0177\nBusiness Address: 77 Custom House Wharf, Portland, ME 04101\nAnnual Revenue (FY2023): $1,280,000\n"
+      },
+      "call_id": "toolu_01Qa7K5pJ8bPA1T3mMWqf4He",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:38.537605-05:00"
+    },
+    {
+     "seq": 8,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 3,
+       "record_id": 7,
+       "source_type": "registry",
+       "document_date": "2024-05-02",
+       "source_system": "me_sos",
+       "untrusted_document_text": "MAINE SECRETARY OF STATE - BUSINESS ENTITY SUMMARY\nEntity Name: Casco Bay Sailmakers Inc\nEntity Status: Active\nFormation Date: 2009-08-14\nPrincipal Office: 77 Custom House Wharf, Portland, ME 04101\n"
+      },
+      "call_id": "toolu_01S8kThaKw9fMUokri9B1UYG",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:38.537874-05:00"
+    },
+    {
+     "seq": 9,
+     "type": "model_turn",
+     "payload": {
+      "step": 3,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_01EhLXoAm6nDghhDSCVFTYmn",
+        "name": "search_records",
+        "arguments": {
+         "query": "Rockland"
+        }
+       },
+       {
+        "id": "toolu_014XWKeXWKhtHJkW2mB9cRwC",
+        "name": "search_records",
+        "arguments": {
+         "query": "555-0163"
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 3862,
+      "output_tokens": 97
+     },
+     "at": "2026-12-19T15:24:39.935824-05:00"
+    },
+    {
+     "seq": 10,
+     "type": "tool_result",
+     "payload": {
+      "name": "search_records",
+      "result": {
+       "hits": [
+        {
+         "entity_id": 5,
+         "record_id": 10,
+         "source_type": "directory",
+         "untrusted_document_text": "Location: 12 Tillson Avenue, Rockland, ME 04841"
+        }
+       ],
+       "query": "Rockland",
+       "total_hits": 1
+      },
+      "call_id": "toolu_01EhLXoAm6nDghhDSCVFTYmn",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:39.936163-05:00"
+    },
+    {
+     "seq": 11,
+     "type": "tool_result",
+     "payload": {
+      "name": "search_records",
+      "result": {
+       "hits": [
+        {
+         "entity_id": 5,
+         "record_id": 10,
+         "source_type": "directory",
+         "untrusted_document_text": "Phone: 207-555-0163"
+        }
+       ],
+       "query": "555-0163",
+       "total_hits": 1
+      },
+      "call_id": "toolu_014XWKeXWKhtHJkW2mB9cRwC",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:39.936318-05:00"
+    },
+    {
+     "seq": 12,
+     "type": "model_turn",
+     "payload": {
+      "step": 4,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_01HXHJYHGkbU7wzVcHaii3bW",
+        "name": "search_records",
+        "arguments": {
+         "query": "Casco Bay"
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 4183,
+      "output_tokens": 92
+     },
+     "at": "2026-12-19T15:24:41.452242-05:00"
+    },
+    {
+     "seq": 13,
+     "type": "tool_result",
+     "payload": {
+      "name": "search_records",
+      "result": {
+       "hits": [
+        {
+         "entity_id": 3,
+         "record_id": 7,
+         "source_type": "registry",
+         "untrusted_document_text": "Entity Name: Casco Bay Sailmakers Inc"
+        },
+        {
+         "entity_id": 3,
+         "record_id": 8,
+         "source_type": "application",
+         "untrusted_document_text": "Business Name: Casco Bay Sailmakers Inc"
+        },
+        {
+         "entity_id": 5,
+         "record_id": 10,
+         "source_type": "directory",
+         "untrusted_document_text": "Listing Name: Casco Bay Sailmakers"
+        },
+        {
+         "entity_id": 3,
+         "record_id": 11,
+         "source_type": "tax_transcript",
+         "untrusted_document_text": "Taxpayer Name: CASCO BAY SAILMAKERS INC"
+        },
+        {
+         "entity_id": 3,
+         "record_id": 12,
+         "source_type": "tax_transcript",
+         "untrusted_document_text": "Taxpayer Name: CASCO BAY SAILMAKERS INC"
+        }
+       ],
+       "query": "Casco Bay",
+       "total_hits": 5
+      },
+      "call_id": "toolu_01HXHJYHGkbU7wzVcHaii3bW",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:41.452861-05:00"
+    },
+    {
+     "seq": 14,
+     "type": "model_turn",
+     "payload": {
+      "step": 5,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_019pGvMau4PJW1D4MVNdiw2J",
+        "name": "propose_relationship",
+        "arguments": {
+         "rationale": "Both entities use the name \"Casco Bay Sailmakers,\" but nothing in the records ties them together. Entity 3 (EIN 01-5550977, formed 2009) is at 77 Custom House Wharf, Portland, phone 207-555-0177. The only record for entity 5 is a web directory listing at 12 Tillson Avenue, Rockland, phone 207-555-0163, with no tax id. No document mentions a move, a branch or any shared identifier, so the records cannot show whether these are the same legal entity or different ones.",
+         "evidence_ids": [],
+         "relationship": "undetermined"
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 4630,
+      "output_tokens": 279
+     },
+     "at": "2026-12-19T15:24:44.675933-05:00"
+    },
+    {
+     "seq": 15,
+     "type": "tool_result",
+     "payload": {
+      "name": "propose_relationship",
+      "result": {
+       "note": "Proposal recorded. A deterministic verifier decides.",
+       "received": true
+      },
+      "call_id": "toolu_019pGvMau4PJW1D4MVNdiw2J",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:44.676959-05:00"
+    },
+    {
+     "seq": 16,
+     "type": "proposal",
+     "payload": {
+      "kind": "relationship",
+      "value": null,
+      "decision": "undetermined",
+      "rationale": "Both entities use the name \"Casco Bay Sailmakers,\" but nothing in the records ties them together. Entity 3 (EIN 01-5550977, formed 2009) is at 77 Custom House Wharf, Portland, phone 207-555-0177. The only record for entity 5 is a web directory listing at 12 Tillson Avenue, Rockland, phone 207-555-0163, with no tax id. No document mentions a move, a branch or any shared identifier, so the records cannot show whether these are the same legal entity or different ones.",
+      "evidence_ids": []
+     },
+     "at": "2026-12-19T15:24:44.677273-05:00"
+    },
+    {
+     "seq": 17,
+     "type": "terminated",
+     "payload": {
+      "steps": 5,
+      "reason": "proposal_submitted",
+      "tool_calls": 9,
+      "input_tokens": 18266,
+      "model_errors": 0,
+      "invalid_calls": 0,
+      "output_tokens": 734
+     },
+     "at": "2026-12-19T15:24:44.677529-05:00"
+    },
+    {
+     "seq": 18,
+     "type": "validation",
+     "payload": {
+      "basis": "",
+      "action": "none",
+      "checks": [
+       {
+        "name": "abstained",
+        "detail": "agent abstained; nothing to apply",
+        "passed": true
+       }
+      ],
+      "accepted": false
+     },
+     "at": "2026-12-19T15:24:44.677910-05:00"
+    },
+    {
+     "seq": 19,
+     "type": "outcome",
+     "payload": {
+      "applied": null,
+      "outcome": "abstained"
+     },
+     "at": "2026-12-19T15:24:44.678261-05:00"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "claim",
+   "subject": {
+    "kind": "claim",
+    "entity_a": 3,
+    "entity_b": null,
+    "reconciliation_id": 11
+   },
+   "adapter": "anthropic",
+   "model": "claude-opus-5-5",
+   "scripted": false,
+   "status": "completed",
+   "termination": "proposal_submitted",
+   "outcome": "abstained",
+   "proposal": {
+    "kind": "claim_resolution",
+    "value": null,
+    "decision": "abstain",
+    "evidence": [],
+    "rationale": "There are two FY2023 account transcripts for the same EIN, both dated 2024-04-22. They report different gross receipts: $1,034,000 in record 11, which came straight from irs_transcript, and $1,196,400 in record 12, which was a document_upload. The loan application (record 8) states a third figure, $1,280,000. No record has an amendment, correction or explanation. The difference in where the two transcripts came from suggests the uploaded one should be checked against the IRS copy, but no document settles which value is right. Abstaining and flagging for human review.",
+    "evidence_ids": []
+   },
+   "validation": {
+    "basis": "",
+    "action": "none",
+    "checks": [
+     {
+      "name": "abstained",
+      "detail": "agent abstained; nothing to apply",
+      "passed": true
+     }
+    ],
+    "applied": null,
+    "accepted": false
+   },
+   "steps": 3,
+   "tool_calls": 6,
+   "input_tokens": 9421,
+   "output_tokens": 674,
+   "cache_read_tokens": 3702,
+   "cache_write_tokens": 1851,
+   "cost_usd": 0.051164,
+   "latency_ms": 12749,
+   "started_at": "2026-12-19T15:24:45.198956-05:00",
+   "finished_at": "2026-12-19T15:24:57.959730-05:00",
+   "events": [
+    {
+     "seq": 1,
+     "type": "case_opened",
+     "payload": {
+      "kind": "claim",
+      "model": "claude-opus-5-5",
+      "tools": [
+       "compare_identifiers",
+       "get_claim_history",
+       "get_record",
+       "propose_claim_resolution",
+       "search_records",
+       "submit_evidence"
+      ],
+      "adapter": "anthropic",
+      "scripted": false,
+      "prompt_version": "v1",
+      "records_in_scope": [
+       7,
+       8,
+       11,
+       12
+      ],
+      "subject_entities": [
+       3
+      ]
+     },
+     "at": "2026-12-19T15:24:45.206756-05:00"
+    },
+    {
+     "seq": 2,
+     "type": "model_turn",
+     "payload": {
+      "step": 1,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_01E9mqXtNYuexia9YnQuHKRD",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 11
+        }
+       },
+       {
+        "id": "toolu_01FUDeX7prtFVW6oTRvYyerD",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 12
+        }
+       },
+       {
+        "id": "toolu_01J81RCURpjzgXvYVivj2tiv",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 8
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 2469,
+      "output_tokens": 141
+     },
+     "at": "2026-12-19T15:24:49.418797-05:00"
+    },
+    {
+     "seq": 3,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 3,
+       "record_id": 11,
+       "source_type": "tax_transcript",
+       "document_date": "2024-04-22",
+       "source_system": "irs_transcript",
+       "untrusted_document_text": "ACCOUNT TRANSCRIPT\nTaxpayer Name: CASCO BAY SAILMAKERS INC\nTaxpayer Identification Number: 01-5550977\nAddress: 77 Custom House Wharf, Portland, ME 04101\nTax Period Ending: Dec. 31, 2023\nGross Receipts: $1,034,000\n"
+      },
+      "call_id": "toolu_01E9mqXtNYuexia9YnQuHKRD",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:49.421402-05:00"
+    },
+    {
+     "seq": 4,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 3,
+       "record_id": 12,
+       "source_type": "tax_transcript",
+       "document_date": "2024-04-22",
+       "source_system": "document_upload",
+       "untrusted_document_text": "ACCOUNT TRANSCRIPT\nTaxpayer Name: CASCO BAY SAILMAKERS INC\nTaxpayer Identification Number: 01-5550977\nAddress: 77 Custom House Wharf, Portland, ME 04101\nTax Period Ending: Dec. 31, 2023\nGross Receipts: $1,196,400\n"
+      },
+      "call_id": "toolu_01FUDeX7prtFVW6oTRvYyerD",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:49.422081-05:00"
+    },
+    {
+     "seq": 5,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 3,
+       "record_id": 8,
+       "source_type": "application",
+       "document_date": "2024-07-19",
+       "source_system": "loan_portal",
+       "untrusted_document_text": "SMALL BUSINESS LOAN APPLICATION\nBusiness Name: Casco Bay Sailmakers Inc\nEIN: 01-5550977\nPhone: (207) 555-0177\nBusiness Address: 77 Custom House Wharf, Portland, ME 04101\nAnnual Revenue (FY2023): $1,280,000\n"
+      },
+      "call_id": "toolu_01J81RCURpjzgXvYVivj2tiv",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:49.422597-05:00"
+    },
+    {
+     "seq": 6,
+     "type": "model_turn",
+     "payload": {
+      "step": 2,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_0119Yv6KVZkVFFot8zPvk3me",
+        "name": "get_record",
+        "arguments": {
+         "record_id": 7
+        }
+       },
+       {
+        "id": "toolu_01Haomg4g48UM2muPxexPRYK",
+        "name": "search_records",
+        "arguments": {
+         "query": "amend"
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 3273,
+      "output_tokens": 149
+     },
+     "at": "2026-12-19T15:24:53.066988-05:00"
+    },
+    {
+     "seq": 7,
+     "type": "tool_result",
+     "payload": {
+      "name": "get_record",
+      "result": {
+       "entity_id": 3,
+       "record_id": 7,
+       "source_type": "registry",
+       "document_date": "2024-05-02",
+       "source_system": "me_sos",
+       "untrusted_document_text": "MAINE SECRETARY OF STATE - BUSINESS ENTITY SUMMARY\nEntity Name: Casco Bay Sailmakers Inc\nEntity Status: Active\nFormation Date: 2009-08-14\nPrincipal Office: 77 Custom House Wharf, Portland, ME 04101\n"
+      },
+      "call_id": "toolu_0119Yv6KVZkVFFot8zPvk3me",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:53.067989-05:00"
+    },
+    {
+     "seq": 8,
+     "type": "tool_result",
+     "payload": {
+      "name": "search_records",
+      "result": {
+       "hits": [],
+       "query": "amend",
+       "total_hits": 0
+      },
+      "call_id": "toolu_01Haomg4g48UM2muPxexPRYK",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:53.068305-05:00"
+    },
+    {
+     "seq": 9,
+     "type": "model_turn",
+     "payload": {
+      "step": 3,
+      "text": "",
+      "tool_calls": [
+       {
+        "id": "toolu_01A8nQLzNuw6rqUgKHNXfedB",
+        "name": "propose_claim_resolution",
+        "arguments": {
+         "value": null,
+         "decision": "abstain",
+         "rationale": "There are two FY2023 account transcripts for the same EIN, both dated 2024-04-22. They report different gross receipts: $1,034,000 in record 11, which came straight from irs_transcript, and $1,196,400 in record 12, which was a document_upload. The loan application (record 8) states a third figure, $1,280,000. No record has an amendment, correction or explanation. The difference in where the two transcripts came from suggests the uploaded one should be checked against the IRS copy, but no document settles which value is right. Abstaining and flagging for human review.",
+         "evidence_ids": []
+        }
+       }
+      ],
+      "stop_reason": "tool_use",
+      "input_tokens": 3679,
+      "output_tokens": 384
+     },
+     "at": "2026-12-19T15:24:57.956923-05:00"
+    },
+    {
+     "seq": 10,
+     "type": "tool_result",
+     "payload": {
+      "name": "propose_claim_resolution",
+      "result": {
+       "note": "Proposal recorded. A deterministic verifier decides.",
+       "received": true
+      },
+      "call_id": "toolu_01A8nQLzNuw6rqUgKHNXfedB",
+      "is_error": false
+     },
+     "at": "2026-12-19T15:24:57.957812-05:00"
+    },
+    {
+     "seq": 11,
+     "type": "proposal",
+     "payload": {
+      "kind": "claim_resolution",
+      "value": null,
+      "decision": "abstain",
+      "rationale": "There are two FY2023 account transcripts for the same EIN, both dated 2024-04-22. They report different gross receipts: $1,034,000 in record 11, which came straight from irs_transcript, and $1,196,400 in record 12, which was a document_upload. The loan application (record 8) states a third figure, $1,280,000. No record has an amendment, correction or explanation. The difference in where the two transcripts came from suggests the uploaded one should be checked against the IRS copy, but no document settles which value is right. Abstaining and flagging for human review.",
+      "evidence_ids": []
+     },
+     "at": "2026-12-19T15:24:57.958079-05:00"
+    },
+    {
+     "seq": 12,
+     "type": "terminated",
+     "payload": {
+      "steps": 3,
+      "reason": "proposal_submitted",
+      "tool_calls": 6,
+      "input_tokens": 9421,
+      "model_errors": 0,
+      "invalid_calls": 0,
+      "output_tokens": 674
+     },
+     "at": "2026-12-19T15:24:57.958713-05:00"
+    },
+    {
+     "seq": 13,
+     "type": "validation",
+     "payload": {
+      "basis": "",
+      "action": "none",
+      "checks": [
+       {
+        "name": "abstained",
+        "detail": "agent abstained; nothing to apply",
+        "passed": true
+       }
+      ],
+      "accepted": false
+     },
+     "at": "2026-12-19T15:24:57.959053-05:00"
+    },
+    {
+     "seq": 14,
+     "type": "outcome",
+     "payload": {
+      "applied": null,
+      "outcome": "abstained"
+     },
+     "at": "2026-12-19T15:24:57.959297-05:00"
+    }
+   ]
+  }
+ ],
+ "entity_1": {
+  "id": 1,
+  "canonical_name": "HARBORVIEW BICYCLE WORKS LLC",
+  "records": [
+   {
+    "id": 1,
+    "source_type": "application",
+    "source_system": "loan_portal",
+    "external_id": "demo-old-application",
+    "document_date": "2023-03-10",
+    "name_raw": "Harborview Bicycle Works LLC"
+   },
+   {
+    "id": 2,
+    "source_type": "tax_transcript",
+    "source_system": "irs_transcript",
+    "external_id": "demo-old-transcript",
+    "document_date": "2023-04-20",
+    "name_raw": "HARBORVIEW BICYCLE WORKS LLC"
+   },
+   {
+    "id": 3,
+    "source_type": "directory",
+    "source_system": "web_directory",
+    "external_id": "demo-old-directory",
+    "document_date": "2023-06-01",
+    "name_raw": "Harborview Bicycle Works"
+   },
+   {
+    "id": 13,
+    "source_type": "registry",
+    "source_system": "me_sos",
+    "external_id": "demo-change-of-office",
+    "document_date": "2025-01-10",
+    "name_raw": "Harborview Bicycle Works LLC"
+   },
+   {
+    "id": 4,
+    "source_type": "registry",
+    "source_system": "me_sos",
+    "external_id": "demo-new-registry",
+    "document_date": "2025-01-15",
+    "name_raw": "Harborview Bicycle Works LLC"
+   },
+   {
+    "id": 5,
+    "source_type": "bank_statement",
+    "source_system": "bank_core",
+    "external_id": "demo-new-bank",
+    "document_date": "2025-02-28",
+    "name_raw": "Harborview Bicycle Works LLC"
+   },
+   {
+    "id": 6,
+    "source_type": "directory",
+    "source_system": "web_directory",
+    "external_id": "demo-new-directory",
+    "document_date": "2025-03-05",
+    "name_raw": "Harborview Bicycle Works"
+   }
+  ],
+  "match_edges": [
+   {
+    "record_a": 1,
+    "record_b": 2,
+    "score": 21.0,
+    "decision": "match",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "tax_id": "equal",
+      "address": "equal"
+     },
+     "weights": {
+      "name": 5.0,
+      "tax_id": 12.0,
+      "address": 4.0
+     }
+    }
+   },
+   {
+    "record_a": 1,
+    "record_b": 3,
+    "score": 13.0,
+    "decision": "match",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "phone": "equal",
+      "address": "equal"
+     },
+     "weights": {
+      "name": 5.0,
+      "phone": 4.0,
+      "address": 4.0
+     }
+    }
+   },
+   {
+    "record_a": 2,
+    "record_b": 3,
+    "score": 9.0,
+    "decision": "match",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "equal"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": 4.0
+     }
+    }
+   },
+   {
+    "record_a": 4,
+    "record_b": 5,
+    "score": 9.0,
+    "decision": "match",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "equal"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": 4.0
+     }
+    }
+   },
+   {
+    "record_a": 4,
+    "record_b": 6,
+    "score": 9.0,
+    "decision": "match",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "equal"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": 4.0
+     }
+    }
+   },
+   {
+    "record_a": 4,
+    "record_b": 13,
+    "score": 9.0,
+    "decision": "match",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "equal"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": 4.0
+     }
+    }
+   },
+   {
+    "record_a": 5,
+    "record_b": 6,
+    "score": 9.0,
+    "decision": "match",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "equal"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": 4.0
+     }
+    }
+   },
+   {
+    "record_a": 5,
+    "record_b": 13,
+    "score": 9.0,
+    "decision": "match",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "equal"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": 4.0
+     }
+    }
+   },
+   {
+    "record_a": 6,
+    "record_b": 13,
+    "score": 9.0,
+    "decision": "match",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "equal"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": 4.0
+     }
+    }
+   },
+   {
+    "record_a": 1,
+    "record_b": 4,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   },
+   {
+    "record_a": 1,
+    "record_b": 5,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   },
+   {
+    "record_a": 1,
+    "record_b": 6,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   },
+   {
+    "record_a": 1,
+    "record_b": 13,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   },
+   {
+    "record_a": 2,
+    "record_b": 4,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   },
+   {
+    "record_a": 2,
+    "record_b": 5,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   },
+   {
+    "record_a": 2,
+    "record_b": 6,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   },
+   {
+    "record_a": 2,
+    "record_b": 13,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   },
+   {
+    "record_a": 3,
+    "record_b": 4,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   },
+   {
+    "record_a": 3,
+    "record_b": 5,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   },
+   {
+    "record_a": 3,
+    "record_b": 6,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   },
+   {
+    "record_a": 3,
+    "record_b": 13,
+    "score": 3.0,
+    "decision": "possible",
+    "features": {
+     "notes": {
+      "name": "similarity=1.00",
+      "address": "different_zip"
+     },
+     "weights": {
+      "name": 5.0,
+      "address": -2.0
+     }
+    }
+   }
+  ]
+ }
+}

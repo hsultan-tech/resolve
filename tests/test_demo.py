@@ -104,3 +104,33 @@ def test_the_counter_example_stays_open_however_often_it_is_asked(conn):
         "AND c.attribute = 'annual_revenue' AND s.source_type = 'tax_transcript' ORDER BY 1",
         (sailmaker,)).fetchall()
     assert [value for (value,) in shown] == ["1034000.00", "1196400.00"]
+
+
+def test_the_summary_keeps_a_live_demonstration_apart_from_the_evaluations():
+    """A real model on the demo scenario is a demonstration: it must be labelled
+    as one, carry no quality score, name its engine, and never appear as a row
+    of an evaluation set."""
+    from evaluation import summary
+
+    built = summary.build()
+    demos = built["live_demonstrations"]
+    assert demos, "the saved live demonstration is listed"
+    for demo in demos:
+        assert demo["kind"] == "demonstration" and demo["is_benchmark"] is False
+        assert demo["scripted"] is False and demo["model"] and demo["synthetic_data"] is True
+        assert "commit" in demo["engine"] and demo["engine_basis"] and demo["what_it_is_not"]
+        assert not {"precision", "recall", "false_merge_pairs"} & set(demo)
+        runs = demo["runs"]
+        assert len(runs) == demo["totals"]["investigations"]
+        assert round(sum(r["estimated_cost_usd"] for r in runs), 6) == \
+            demo["totals"]["estimated_cost_usd"] <= demo["budget"]["limit_usd"]
+        assert sum(demo["outcomes"].values()) == len(runs)
+        for run in runs:                       # nothing merged without the verifier's yes
+            if run["applied"]:
+                verifier = run["verifier"]
+                assert verifier["accepted"] and verifier["checks_passed"] == verifier["checks_total"]
+            assert not {"precision", "recall"} & set(run)
+    demo_files = {d["file"] for d in demos} | {d["detail_file"] for d in demos}
+    for fixture_set in built["sets"]:
+        for row in fixture_set["rows"]:
+            assert row.get("provenance", {}).get("file") not in demo_files

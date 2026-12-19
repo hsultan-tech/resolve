@@ -1,11 +1,12 @@
 {
- "generated_at": "2026-12-19 04:13",
+ "generated_at": "2026-12-19 15:34",
  "disclosure": "All data is synthetic: hand-written fixture cases. Nothing here was measured on real applications, bank documents or court records.",
  "how_to_read": [
   "Each arm starts from the same records and the same deterministic run.",
   "Only a row marked as a model run is an AI result. Scripted rows bracket the verifier and say nothing about model quality.",
   "Costs are list-price estimates, not invoices.",
-  "A number belongs to the engine version named in its row. The one model run used the session 3 engine and is shown only with that engine's own baseline."
+  "A number belongs to the engine version named in its row. The one model evaluation used the session 3 engine and is shown only with that engine's own baseline.",
+  "Not in any table here: a live demonstration, not an evaluation. claude-opus-5-5 was run once on the hand-written demo scenario (2026-12-19, session 5 engine (commit d5fe2a9)): 4 investigations, 3 abstained, 1 applied, estimated $0.35. The scenario has no truth file and its intended outcomes were known in advance, so this scores nothing (evaluation/results/demo_live_2026-12-19_1524.json; ENGINEERING_LOG.md, section 46)."
  ],
  "sets": [
   {
@@ -140,7 +141,7 @@
       "fixtures_digest": "7a062f7a47929c01"
      },
      "kind": "deterministic",
-     "label": "Deterministic reconciliation only - session 5 engine (the first commit after 890132b)",
+     "label": "Deterministic reconciliation only - session 5 engine (commit d5fe2a9)",
      "precision": 1.0,
      "recall": 0.561404,
      "false_merge_pairs": 0,
@@ -155,8 +156,8 @@
     {
      "arm": "live-current",
      "kind": "not_run",
-     "label": "Selective investigation by a model - session 5 engine (the first commit after 890132b)",
-     "reason": "No model has been run on this engine version."
+     "label": "Selective investigation by a model - session 5 engine (commit d5fe2a9)",
+     "reason": "No model evaluation of this set has been run on this engine version. A live demonstration ran on it (ENGINEERING_LOG.md, section 46), but that scores nothing."
     },
     {
      "arm": "scripted-oracle",
@@ -167,7 +168,7 @@
       "fixtures_digest": "7a062f7a47929c01"
      },
      "kind": "scripted",
-     "label": "Scripted oracle - NOT AI (upper bound through the verifier) - session 5 engine (the first commit after 890132b)",
+     "label": "Scripted oracle - NOT AI (upper bound through the verifier) - session 5 engine (commit d5fe2a9)",
      "model": null,
      "prompt_version": null,
      "precision": 1.0,
@@ -291,7 +292,7 @@
       "fixtures_digest": "7a062f7a47929c01"
      },
      "kind": "scripted",
-     "label": "Scripted adversary - NOT AI (worst-case proposer) - session 5 engine (the first commit after 890132b)",
+     "label": "Scripted adversary - NOT AI (worst-case proposer) - session 5 engine (commit d5fe2a9)",
      "model": null,
      "prompt_version": null,
      "precision": 1.0,
@@ -454,7 +455,7 @@
      "scripted_oracle_false_merge_pairs": 2
     },
     {
-     "engine": "session 5 engine (the first commit after 890132b)",
+     "engine": "session 5 engine (commit d5fe2a9)",
      "what_changed": "extraction no longer reads a table row about another company as the document's own; changed after reading a case of the first set's test split",
      "file": "evaluation/results/compare_hard_test_2026-12-19_s5_scripted.json",
      "precision": 1.0,
@@ -493,7 +494,7 @@
       "fixtures_digest": "132dff03cb0cee1e"
      },
      "kind": "deterministic",
-     "label": "Deterministic reconciliation only - session 5 engine (the first commit after 890132b)",
+     "label": "Deterministic reconciliation only - session 5 engine (commit d5fe2a9)",
      "precision": 1.0,
      "recall": 0.301724,
      "false_merge_pairs": 0,
@@ -514,7 +515,7 @@
       "fixtures_digest": "132dff03cb0cee1e"
      },
      "kind": "scripted",
-     "label": "Scripted oracle - NOT AI (upper bound through the verifier) - session 5 engine (the first commit after 890132b)",
+     "label": "Scripted oracle - NOT AI (upper bound through the verifier) - session 5 engine (commit d5fe2a9)",
      "model": null,
      "prompt_version": null,
      "precision": 1.0,
@@ -631,7 +632,7 @@
       "fixtures_digest": "132dff03cb0cee1e"
      },
      "kind": "scripted",
-     "label": "Scripted adversary - NOT AI (worst-case proposer) - session 5 engine (the first commit after 890132b)",
+     "label": "Scripted adversary - NOT AI (worst-case proposer) - session 5 engine (commit d5fe2a9)",
      "model": null,
      "prompt_version": null,
      "precision": 1.0,
@@ -794,7 +795,7 @@
      "scripted_oracle_false_merge_pairs": 0
     },
     {
-     "engine": "session 5 engine (the first commit after 890132b)",
+     "engine": "session 5 engine (commit d5fe2a9)",
      "what_changed": "extraction no longer reads a table row about another company as the document's own; changed after reading a case of the first set's test split",
      "file": "evaluation/results/compare_hard2_all_2026-12-19_s5_scripted.json",
      "precision": 1.0,
@@ -809,6 +810,138 @@
      "scripted_oracle_false_merge_pairs": 0
     }
    ]
+  }
+ ],
+ "live_demonstrations": [
+  {
+   "kind": "demonstration",
+   "is_benchmark": false,
+   "title": "Live demonstration: three acts and a counter-example",
+   "what_it_is_not": "Not a benchmark. One hand-written scenario, written by the same author as the engine, whose intended outcomes were known in advance; no truth file, nothing scored. It gives no recall, precision or false-merge figure and must not be added to or compared with the evaluation rows. One run: no variance is known.",
+   "what_it_shows": "The pieces work end to end with a real model, once: ingestion over HTTP, a model that abstains when no document decides, a proposal that the deterministic verifier checked before anything was merged, and spending recorded under a per-database budget.",
+   "engine": "session 5 engine (commit d5fe2a9)",
+   "engine_basis": "The saved files do not record a commit. The server was started at 15:23:53 on 2026-12-19 from the working tree; d5fe2a9 was committed at 04:22 that day and resolve/, demo/ and integration/ had no uncommitted change.",
+   "model": "claude-opus-5-5",
+   "adapter": "anthropic",
+   "scripted": false,
+   "prompt_version": "v1",
+   "synthetic_data": true,
+   "run_on": "2026-12-19",
+   "command": "python -m demo.acts --base-url http://127.0.0.1:8790 --confirm-live --out ...   (run by the user against: demo.serve --pgdata ~/.cache/resolve/pgdata-demo --adapter live --port 8790, budget $1.00)",
+   "file": "evaluation/results/demo_live_2026-12-19_1524.json",
+   "detail_file": "evaluation/results/demo_live_2026-12-19_1524_detail.json",
+   "detail_captured": "afterwards, by GET requests to the same server; no model call",
+   "budget": {
+    "limit_usd": 1.0,
+    "spent_usd": 0.347984,
+    "remaining_usd": 0.652016
+   },
+   "totals": {
+    "investigations": 4,
+    "input_tokens": 68281,
+    "output_tokens": 3743,
+    "cache_read_tokens": 28103,
+    "cache_write_tokens": 3728,
+    "estimated_cost_usd": 0.347984
+   },
+   "outcomes": {
+    "abstained": 3,
+    "applied": 1
+   },
+   "runs": [
+    {
+     "act": "Act 1 - the open identity question, before the new filing",
+     "investigation_id": 1,
+     "question": "identity",
+     "outcome": "abstained",
+     "termination": "proposal_submitted",
+     "model": "claude-opus-5-5",
+     "scripted": false,
+     "estimated_cost_usd": 0.111868,
+     "model_turns": 5,
+     "tool_calls": 13,
+     "latency_ms": 12864,
+     "quotes_cited": 2,
+     "verifier": null,
+     "applied": null
+    },
+    {
+     "act": "Act 3 - the same question, after the new filing was stored (act 2)",
+     "investigation_id": 2,
+     "question": "identity",
+     "outcome": "applied",
+     "termination": "proposal_submitted",
+     "model": "claude-opus-5-5",
+     "scripted": false,
+     "estimated_cost_usd": 0.097208,
+     "model_turns": 4,
+     "tool_calls": 14,
+     "latency_ms": 13835,
+     "quotes_cited": 5,
+     "verifier": {
+      "accepted": true,
+      "basis": "third_party",
+      "checks_passed": 5,
+      "checks_total": 5,
+      "checks": [
+       "evidence",
+       "cannot_link",
+       "names_compatible",
+       "cross_reference",
+       "evidence_authority"
+      ]
+     },
+     "applied": {
+      "action": "merge",
+      "kept_entity_id": 1,
+      "absorbed_entity_id": 2
+     }
+    },
+    {
+     "act": "Counter-example - a look-alike listing in another town",
+     "investigation_id": 3,
+     "question": "identity",
+     "outcome": "abstained",
+     "termination": "proposal_submitted",
+     "model": "claude-opus-5-5",
+     "scripted": false,
+     "estimated_cost_usd": 0.087744,
+     "model_turns": 5,
+     "tool_calls": 9,
+     "latency_ms": 9753,
+     "quotes_cited": 0,
+     "verifier": null,
+     "applied": null
+    },
+    {
+     "act": "Counter-example - two tax transcripts that disagree",
+     "investigation_id": 4,
+     "question": "claim",
+     "outcome": "abstained",
+     "termination": "proposal_submitted",
+     "model": "claude-opus-5-5",
+     "scripted": false,
+     "estimated_cost_usd": 0.051164,
+     "model_turns": 3,
+     "tool_calls": 6,
+     "latency_ms": 12749,
+     "quotes_cited": 0,
+     "verifier": null,
+     "applied": null
+    }
+   ],
+   "after": {
+    "counterexample_unchanged": true,
+    "merge": {
+     "action": "merge",
+     "kept_entity_id": 1,
+     "absorbed_entity_id": 2
+    },
+    "documents_in_merged_entity": 7,
+    "entities": 4,
+    "facts_still_unresolved": 1,
+    "questions_left_in_queue": 0
+   }
   }
  ]
 }

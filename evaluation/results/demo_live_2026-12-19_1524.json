@@ -1,0 +1,98 @@
+{
+  "synthetic_data": true,
+  "base_url": "http://127.0.0.1:8790",
+  "adapter": "anthropic",
+  "scripted": false,
+  "model": "claude-opus-5-5",
+  "steps": [
+    {
+      "case": {
+        "kind": "identity",
+        "entity_a": 1,
+        "entity_b": 2,
+        "reconciliation_id": null
+      },
+      "investigation_id": 1,
+      "outcome": "abstained",
+      "scripted": false,
+      "model": "claude-opus-5-5",
+      "termination": "proposal_submitted",
+      "estimated_cost_usd": 0.111868
+    },
+    {
+      "case": {
+        "kind": "identity",
+        "entity_a": 1,
+        "entity_b": 2,
+        "reconciliation_id": null
+      },
+      "investigation_id": 2,
+      "outcome": "applied",
+      "scripted": false,
+      "model": "claude-opus-5-5",
+      "termination": "proposal_submitted",
+      "estimated_cost_usd": 0.097208
+    },
+    {
+      "case": {
+        "kind": "identity",
+        "entity_a": 3,
+        "entity_b": 5,
+        "reconciliation_id": null
+      },
+      "investigation_id": 3,
+      "outcome": "abstained",
+      "scripted": false,
+      "model": "claude-opus-5-5",
+      "termination": "proposal_submitted",
+      "estimated_cost_usd": 0.087744
+    },
+    {
+      "case": {
+        "kind": "claim",
+        "entity_a": 3,
+        "entity_b": null,
+        "reconciliation_id": 11
+      },
+      "investigation_id": 4,
+      "outcome": "abstained",
+      "scripted": false,
+      "model": "claude-opus-5-5",
+      "termination": "proposal_submitted",
+      "estimated_cost_usd": 0.051164
+    },
+    {
+      "counterexample_unchanged": true
+    }
+  ],
+  "usage": {
+    "budget": {
+      "limit_usd": 1.0,
+      "spent_usd": 0.347984,
+      "remaining_usd": 0.652016
+    },
+    "running": 0,
+    "max_concurrent": 2,
+    "totals": {
+      "investigations": 4,
+      "input_tokens": 68281,
+      "output_tokens": 3743,
+      "cache_read_tokens": 28103,
+      "cache_write_tokens": 3728,
+      "estimated_cost_usd": 0.347984
+    },
+    "by_model": [
+      {
+        "model": "claude-opus-5-5",
+        "adapter": "anthropic",
+        "scripted": false,
+        "investigations": 4,
+        "input_tokens": 68281,
+        "output_tokens": 3743,
+        "cache_read_tokens": 28103,
+        "cache_write_tokens": 3728,
+        "estimated_cost_usd": 0.347984
+      }
+    ]
+  }
+}
