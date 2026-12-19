@@ -1,0 +1,354 @@
+"""Pipeline: the only module that WRITES to the database.
+
+It wires the pure algorithms together in two modes:
+
+  batch        ingest_batch -> resolve_all -> reconcile_entities
+               (load everything, compute in memory, write results with COPY)
+
+  incremental  ingest_incremental
+               (one new record: find candidates through the blocking-key index,
+                join / bridge / found an entity, re-reconcile only that entity)
+
+Both modes use the same extract, score_pair and reconcile functions.
+"""
+from __future__ import annotations
+
+import json
+import time
+from collections import defaultdict
+from itertools import groupby
+from typing import Iterable, Optional
+
+import psycopg
+
+from . import config
+from .blocking import blocking_keys, candidate_pairs
+from .clustering import cluster
+from .evidence import content_hash
+from .extract import Mention, extract
+from .matching import MATCH, NON_MATCH, score_pair
+from .models import RecordIn
+from .reconcile import ClaimView, Verdict, reconcile
+
+
+# ------------------------------------------------------------ helpers ------
+def _reserve_ids(conn: psycopg.Connection, table: str, n: int) -> list[int]:
+    """Take n ids from a table's sequence so rows can be bulk-loaded with COPY
+    and still reference each other."""
+    if n == 0:
+        return []
+    rows = conn.execute(
+        "SELECT nextval(pg_get_serial_sequence(%s, 'id')) FROM generate_series(1, %s)",
+        (table, n)).fetchall()
+    return [r[0] for r in rows]
+
+
+def _copy(conn: psycopg.Connection, table_and_columns: str, rows: Iterable[tuple]) -> None:
+    with conn.cursor() as cur, cur.copy(f"COPY {table_and_columns} FROM STDIN") as copy:
+        for row in rows:
+            copy.write_row(row)
+
+
+def _array_literal(ids: list[int]) -> str:
+    return "{" + ",".join(str(i) for i in ids) + "}"
+
+
+def _record_row(record_id: int, r: RecordIn, m: Mention) -> tuple:
+    return (record_id, r.source_type, r.source_system, r.external_id, r.document_date,
+            r.raw_text, content_hash(r.raw_text), m.name_raw, m.name_norm, m.tax_id,
+            m.phone, m.address_norm, m.street_num, m.street, m.zip, m.state)
+
+
+_RECORD_COLUMNS = ("source_records (id, source_type, source_system, external_id, "
+                   "document_date, raw_text, content_hash, name_raw, name_norm, tax_id, "
+                   "phone, address_norm, street_num, street, zip, state)")
+_CLAIM_COLUMNS = ("claims (record_id, attribute, period, value_norm, value_num, as_of, "
+                  "span_start, span_end, quote)")
+_RECON_COLUMNS = ("reconciliations (entity_id, attribute, period, status, "
+                  "contradiction_type, resolved_value, rule, rationale, "
+                  "supporting_claim_ids, conflicting_claim_ids, candidates)")
+
+
+def _recon_row(entity_id: int, attribute: str, period: str, v: Verdict) -> tuple:
+    candidates = json.dumps([{"value": c.value, "score": c.score, "claim_ids": c.claim_ids}
+                             for c in v.candidates])
+    return (entity_id, attribute, period, v.status.value, v.contradiction_type.value,
+            v.resolved_value, v.rule, v.rationale, _array_literal(v.supporting_ids),
+            _array_literal(v.conflicting_ids), candidates)
+
+
+# -------------------------------------------------------- batch: ingest ----
+def ingest_batch(conn: psycopg.Connection, records: list[RecordIn]) -> dict:
+    """Extract and store many records. Documents already present (same
+    source_system + external_id) are skipped."""
+    seen = set(conn.execute("SELECT source_system, external_id FROM source_records").fetchall())
+    fresh: list[RecordIn] = []
+    for r in records:
+        key = (r.source_system, r.external_id)
+        if key not in seen:
+            seen.add(key)
+            fresh.append(r)
+
+    ids = _reserve_ids(conn, "source_records", len(fresh))
+    record_rows, key_rows, claim_rows = [], [], []
+    for record_id, r in zip(ids, fresh):
+        mention, claims = extract(r.source_type, r.raw_text)
+        record_rows.append(_record_row(record_id, r, mention))
+        key_rows.extend((key, record_id) for key in blocking_keys(mention))
+        claim_rows.extend(
+            (record_id, c.attribute, c.period, c.value_norm, c.value_num, r.document_date,
+             c.span_start, c.span_end, c.quote) for c in claims)
+
+    _copy(conn, _RECORD_COLUMNS, record_rows)
+    _copy(conn, "blocking_keys (key, record_id)", key_rows)
+    _copy(conn, _CLAIM_COLUMNS, claim_rows)
+    conn.commit()
+    return {"received": len(records), "inserted": len(fresh),
+            "skipped_duplicates": len(records) - len(fresh), "claims": len(claim_rows)}
+
+
+# ------------------------------------------------- batch: resolve all ------
+def resolve_all(conn: psycopg.Connection) -> dict:
+    """Rebuild every entity from scratch from the stored records."""
+    timings: dict[str, float] = {}
+    t = time.perf_counter()
+    rows = conn.execute(
+        "SELECT id, source_type, name_raw, name_norm, tax_id, phone, street_num, street, zip "
+        "FROM source_records ORDER BY id").fetchall()
+    mentions: dict[int, Mention] = {}
+    source_type_of: dict[int, str] = {}
+    for rid, source_type, name_raw, name_norm, tax_id, phone, street_num, street, zip_code in rows:
+        mentions[rid] = Mention(name_raw=name_raw, name_norm=name_norm, tax_id=tax_id,
+                                phone=phone, street_num=street_num, street=street, zip=zip_code)
+        source_type_of[rid] = source_type
+    timings["load_s"] = time.perf_counter() - t
+
+    t = time.perf_counter()
+    pairs, block_stats = candidate_pairs(
+        ((rid, blocking_keys(m)) for rid, m in mentions.items()), config.MAX_BLOCK_SIZE)
+    timings["blocking_s"] = time.perf_counter() - t
+
+    t = time.perf_counter()
+    scored = []
+    for a, b in pairs:
+        ps = score_pair(mentions[a], mentions[b])
+        if ps.decision != NON_MATCH:
+            scored.append((a, b, ps))
+    timings["scoring_s"] = time.perf_counter() - t
+
+    t = time.perf_counter()
+    assignment, refused = cluster(
+        {rid: m.tax_id for rid, m in mentions.items()},
+        [(a, b, ps.score) for a, b, ps in scored if ps.decision == MATCH])
+    refused_pairs = set(refused)
+    members: dict[int, list[int]] = defaultdict(list)
+    for rid, root in assignment.items():
+        members[root].append(rid)
+    timings["clustering_s"] = time.perf_counter() - t
+
+    t = time.perf_counter()
+    conn.execute("TRUNCATE reconciliations, match_edges, entity_records, entities CASCADE")
+    roots = sorted(members)
+    entity_of_root = dict(zip(roots, _reserve_ids(conn, "entities", len(roots))))
+
+    def canonical_name(record_ids: list[int]) -> Optional[str]:
+        named = [r for r in record_ids if mentions[r].name_raw]
+        if not named:
+            return None
+        # the name as written by the most authoritative source; lowest id breaks ties
+        best = max(named, key=lambda r: (config.authority(source_type_of[r], "legal_name"), -r))
+        return mentions[best].name_raw
+
+    _copy(conn, "entities (id, canonical_name)",
+          ((entity_of_root[root], canonical_name(members[root])) for root in roots))
+    _copy(conn, "entity_records (record_id, entity_id)",
+          ((rid, entity_of_root[root]) for rid, root in assignment.items()))
+    _copy(conn, "match_edges (record_a, record_b, score, decision, features)",
+          ((a, b, ps.score,
+            "conflict" if (a, b) in refused_pairs else ps.decision,
+            json.dumps({"weights": ps.features, "notes": ps.notes}))
+           for a, b, ps in scored))
+    conn.commit()
+    timings["write_s"] = time.perf_counter() - t
+
+    n = len(mentions)
+    return {
+        "records": n,
+        "entities": len(roots),
+        "exhaustive_pairs": n * (n - 1) // 2,
+        **block_stats,
+        "match_edges": sum(1 for _a, _b, ps in scored if ps.decision == MATCH) - len(refused),
+        "possible_edges": sum(1 for _a, _b, ps in scored if ps.decision != MATCH),
+        "refused_merges": len(refused),
+        "timings": {k: round(v, 3) for k, v in timings.items()},
+    }
+
+
+# --------------------------------------------------- reconcile entities ----
+_CLAIMS_FOR_RECONCILIATION = """
+    SELECT er.entity_id, c.attribute, c.period, c.id, c.value_norm, c.value_num,
+           c.as_of, s.source_type, s.source_system, c.quote
+    FROM claims c
+    JOIN entity_records er ON er.record_id = c.record_id
+    JOIN source_records s  ON s.id = c.record_id
+    {where}
+    ORDER BY er.entity_id, c.attribute, c.period, c.id
+"""
+
+
+def reconcile_entities(conn: psycopg.Connection, entity_ids: Optional[list[int]] = None) -> dict:
+    """Recompute reconciliations for the given entities (or all of them)."""
+    t = time.perf_counter()
+    if entity_ids is None:
+        conn.execute("TRUNCATE reconciliations")
+        query, params = _CLAIMS_FOR_RECONCILIATION.format(where=""), None
+    else:
+        conn.execute("DELETE FROM reconciliations WHERE entity_id = ANY(%s)", (entity_ids,))
+        query = _CLAIMS_FOR_RECONCILIATION.format(where="WHERE er.entity_id = ANY(%s)")
+        params = (entity_ids,)
+
+    out_rows: list[tuple] = []
+    by_status: dict[str, int] = defaultdict(int)
+    with conn.cursor(name="claims_stream") as cur:      # server-side cursor: streams rows
+        cur.itersize = 20_000
+        cur.execute(query, params)
+        for (entity_id, attribute, period), group in groupby(cur, key=lambda r: r[:3]):
+            claims = [ClaimView(id=r[3], value_norm=r[4], value_num=r[5], as_of=r[6],
+                                source_type=r[7], source_system=r[8], quote=r[9])
+                      for r in group]
+            verdict = reconcile(attribute, claims)
+            by_status[verdict.status.value] += 1
+            out_rows.append(_recon_row(entity_id, attribute, period, verdict))
+
+    _copy(conn, _RECON_COLUMNS, out_rows)
+    conn.commit()
+    return {"reconciliations": len(out_rows), "by_status": dict(by_status),
+            "seconds": round(time.perf_counter() - t, 3)}
+
+
+def run_batch(conn: psycopg.Connection, records: list[RecordIn]) -> dict:
+    """Full batch run: ingest, resolve, reconcile. Returns measured stats."""
+    t0 = time.perf_counter()
+    ingest = ingest_batch(conn, records)
+    t1 = time.perf_counter()
+    resolution = resolve_all(conn)
+    t2 = time.perf_counter()
+    reconciliation = reconcile_entities(conn)
+    t3 = time.perf_counter()
+    return {
+        "ingest": {**ingest, "seconds": round(t1 - t0, 3)},
+        "resolution": {**resolution, "seconds": round(t2 - t1, 3)},
+        "reconciliation": reconciliation,
+        "total_seconds": round(t3 - t0, 3),
+    }
+
+
+# -------------------------------------------------------- incremental ------
+def _entity_tax_ids(conn: psycopg.Connection, entity_ids: list[int]) -> dict[int, set[str]]:
+    result: dict[int, set[str]] = {e: set() for e in entity_ids}
+    for entity_id, tax_id in conn.execute(
+            "SELECT DISTINCT er.entity_id, s.tax_id FROM entity_records er "
+            "JOIN source_records s ON s.id = er.record_id "
+            "WHERE er.entity_id = ANY(%s) AND s.tax_id IS NOT NULL", (entity_ids,)):
+        result[entity_id].add(tax_id)
+    return result
+
+
+def ingest_incremental(conn: psycopg.Connection, r: RecordIn) -> dict:
+    """Add one record to an already-resolved database.
+
+    Returns a dict describing what happened: which entity the record joined,
+    whether that entity is new, and which entities were merged because the new
+    record connected them.
+    """
+    existing = conn.execute(
+        "SELECT s.id, er.entity_id FROM source_records s "
+        "LEFT JOIN entity_records er ON er.record_id = s.id "
+        "WHERE s.source_system = %s AND s.external_id = %s",
+        (r.source_system, r.external_id)).fetchone()
+    if existing:
+        return {"record_id": existing[0], "created": False, "entity_id": existing[1],
+                "entity_created": False, "merged_entity_ids": [], "candidates_compared": 0}
+
+    # 1. extract and store the record, its blocking keys and its claims
+    mention, claims = extract(r.source_type, r.raw_text)
+    record_id = _reserve_ids(conn, "source_records", 1)[0]
+    _copy(conn, _RECORD_COLUMNS, [_record_row(record_id, r, mention)])
+    keys = blocking_keys(mention)
+    _copy(conn, "blocking_keys (key, record_id)", [(key, record_id) for key in keys])
+    _copy(conn, _CLAIM_COLUMNS,
+          [(record_id, c.attribute, c.period, c.value_norm, c.value_num, r.document_date,
+            c.span_start, c.span_end, c.quote) for c in claims])
+
+    # 2. candidates: records sharing a blocking key (index lookups, capped per key)
+    key_hits = conn.execute(
+        "SELECT k.key, b.record_id FROM unnest(%s::text[]) AS k(key) "
+        "CROSS JOIN LATERAL (SELECT record_id FROM blocking_keys "
+        "                    WHERE key = k.key AND record_id <> %s LIMIT %s) b",
+        (keys, record_id, config.MAX_BLOCK_SIZE + 1)).fetchall()
+    hits_per_key: dict[str, list[int]] = defaultdict(list)
+    for key, candidate_id in key_hits:
+        hits_per_key[key].append(candidate_id)
+    candidate_ids = sorted({c for hits in hits_per_key.values()
+                            if len(hits) < config.MAX_BLOCK_SIZE     # same cap as batch
+                            for c in hits})
+
+    # 3. score the new record against each candidate
+    matches: list[tuple[float, int, int]] = []       # (score, candidate record, its entity)
+    edge_rows = []
+    if candidate_ids:
+        for cid, name_norm, tax_id, phone, street_num, street, zip_code, entity_id in conn.execute(
+                "SELECT s.id, s.name_norm, s.tax_id, s.phone, s.street_num, s.street, s.zip, "
+                "       er.entity_id "
+                "FROM source_records s JOIN entity_records er ON er.record_id = s.id "
+                "WHERE s.id = ANY(%s)", (candidate_ids,)):
+            other = Mention(name_norm=name_norm, tax_id=tax_id, phone=phone,
+                            street_num=street_num, street=street, zip=zip_code)
+            ps = score_pair(mention, other)
+            if ps.decision == NON_MATCH:
+                continue
+            edge_rows.append([cid, record_id, ps.score, ps.decision,
+                              json.dumps({"weights": ps.features, "notes": ps.notes})])
+            if ps.decision == MATCH:
+                matches.append((ps.score, cid, entity_id))
+
+    # 4. join the best-matching entity; bridge others if the tax-id rule allows
+    matches.sort(key=lambda m: (-m[0], m[1]))
+    tax_ids = _entity_tax_ids(conn, sorted({m[2] for m in matches}))
+    target: Optional[int] = None
+    target_tax_ids = {mention.tax_id} if mention.tax_id else set()
+    merged: list[int] = []
+    refused_candidates: set[int] = set()
+    for _score, cid, entity_id in matches:
+        if entity_id == target or entity_id in merged:
+            continue
+        if len(target_tax_ids | tax_ids[entity_id]) > 1:
+            refused_candidates.add(cid)              # would mix two tax ids: refuse
+            continue
+        target_tax_ids |= tax_ids[entity_id]
+        if target is None:
+            target = entity_id
+        else:
+            merged.append(entity_id)
+    for row in edge_rows:
+        if row[0] in refused_candidates:
+            row[3] = "conflict"
+
+    entity_created = target is None
+    if entity_created:
+        target = conn.execute("INSERT INTO entities (canonical_name) VALUES (%s) RETURNING id",
+                              (mention.name_raw,)).fetchone()[0]
+    if merged:
+        conn.execute("UPDATE entity_records SET entity_id = %s WHERE entity_id = ANY(%s)",
+                     (target, merged))
+        conn.execute("DELETE FROM entities WHERE id = ANY(%s)", (merged,))  # cascades reconciliations
+    conn.execute("INSERT INTO entity_records (record_id, entity_id) VALUES (%s, %s)",
+                 (record_id, target))
+    _copy(conn, "match_edges (record_a, record_b, score, decision, features)",
+          [tuple(row) for row in edge_rows])
+
+    # 5. only the touched entity needs new reconciliations
+    reconcile_entities(conn, [target])               # commits
+    return {"record_id": record_id, "created": True, "entity_id": target,
+            "entity_created": entity_created, "merged_entity_ids": merged,
+            "candidates_compared": len(candidate_ids)}

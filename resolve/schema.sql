@@ -1,0 +1,97 @@
+-- Resolve schema. One file, plain SQL, safe to run repeatedly.
+
+-- A document as received, plus the identity fields extracted from it.
+CREATE TABLE IF NOT EXISTS source_records (
+    id            BIGSERIAL PRIMARY KEY,
+    source_type   TEXT NOT NULL,      -- application | registry | tax_transcript | bank_statement | directory
+    source_system TEXT NOT NULL,      -- which upstream system delivered it (independence unit)
+    external_id   TEXT NOT NULL,      -- that system's id for the document
+    document_date DATE NOT NULL,      -- when the document says it is from (not when we got it)
+    raw_text      TEXT NOT NULL,
+    content_hash  TEXT NOT NULL,      -- sha256(raw_text): detects later modification
+    ingested_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    name_raw      TEXT,
+    name_norm     TEXT,
+    tax_id        TEXT,
+    phone         TEXT,
+    address_norm  TEXT,
+    street_num    TEXT,
+    street        TEXT,
+    zip           TEXT,
+    state         TEXT,
+    UNIQUE (source_system, external_id)          -- re-sending a document is a no-op
+);
+
+-- Blocking keys. The primary key IS the lookup index: "which records share this key?"
+CREATE TABLE IF NOT EXISTS blocking_keys (
+    key       TEXT   NOT NULL,
+    record_id BIGINT NOT NULL REFERENCES source_records(id) ON DELETE CASCADE,
+    PRIMARY KEY (key, record_id)
+);
+
+-- A resolved business.
+CREATE TABLE IF NOT EXISTS entities (
+    id             BIGSERIAL PRIMARY KEY,
+    canonical_name TEXT,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Membership: each record belongs to exactly one entity.
+CREATE TABLE IF NOT EXISTS entity_records (
+    record_id BIGINT PRIMARY KEY REFERENCES source_records(id) ON DELETE CASCADE,
+    entity_id BIGINT NOT NULL REFERENCES entities(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS entity_records_entity_idx ON entity_records (entity_id);
+
+-- Scored record pairs: the evidence for (or against) putting records together.
+--   match    : merged
+--   possible : plausible but below the merge threshold; never merged automatically
+--   conflict : scored as a match but the merge was refused (different tax ids)
+CREATE TABLE IF NOT EXISTS match_edges (
+    record_a BIGINT NOT NULL REFERENCES source_records(id) ON DELETE CASCADE,
+    record_b BIGINT NOT NULL REFERENCES source_records(id) ON DELETE CASCADE,
+    score    REAL   NOT NULL,
+    decision TEXT   NOT NULL CHECK (decision IN ('match', 'possible', 'conflict')),
+    features JSONB  NOT NULL,
+    PRIMARY KEY (record_a, record_b),
+    CHECK (record_a < record_b)
+);
+CREATE INDEX IF NOT EXISTS match_edges_b_idx ON match_edges (record_b);
+
+-- One assertion made by one record. A claim cannot exist without its evidence span.
+CREATE TABLE IF NOT EXISTS claims (
+    id         BIGSERIAL PRIMARY KEY,
+    record_id  BIGINT NOT NULL REFERENCES source_records(id) ON DELETE CASCADE,
+    attribute  TEXT   NOT NULL,
+    period     TEXT   NOT NULL DEFAULT '',   -- 'FY2024' for periodic attributes, else ''
+    value_norm TEXT   NOT NULL,
+    value_num  DOUBLE PRECISION,
+    as_of      DATE   NOT NULL,
+    span_start INT    NOT NULL,
+    span_end   INT    NOT NULL,
+    quote      TEXT   NOT NULL,
+    CHECK (span_start >= 0 AND span_end > span_start),
+    CHECK (length(quote) = span_end - span_start)
+);
+CREATE INDEX IF NOT EXISTS claims_record_idx ON claims (record_id);
+
+-- The canonical answer for one attribute of one entity (the "master" view).
+CREATE TABLE IF NOT EXISTS reconciliations (
+    id                   BIGSERIAL PRIMARY KEY,
+    entity_id            BIGINT NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+    attribute            TEXT   NOT NULL,
+    period               TEXT   NOT NULL DEFAULT '',
+    status               TEXT   NOT NULL CHECK (status IN ('RESOLVED', 'UNRESOLVED', 'INSUFFICIENT_EVIDENCE')),
+    contradiction_type   TEXT   NOT NULL,
+    resolved_value       TEXT,
+    rule                 TEXT   NOT NULL,
+    rationale            TEXT   NOT NULL,
+    supporting_claim_ids BIGINT[] NOT NULL,
+    conflicting_claim_ids BIGINT[] NOT NULL,
+    candidates           JSONB  NOT NULL,
+    computed_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (entity_id, attribute, period),
+    -- a value is published if and only if the status is RESOLVED
+    CHECK ((status = 'RESOLVED') = (resolved_value IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS reconciliations_status_idx ON reconciliations (status, contradiction_type);
