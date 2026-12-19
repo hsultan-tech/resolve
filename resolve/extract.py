@@ -25,6 +25,9 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
+from rapidfuzz import fuzz
+
+from . import config
 from .normalize import (CONTINUATION_LABEL, US_STATES, normalize_name, normalize_phone,
                         normalize_tax_id, normalize_value, parse_address)
 
@@ -227,9 +230,34 @@ def _is_label(source_labels: dict, raw_label: str) -> bool:
             and (label in source_labels or classify_label(label) is not None))
 
 
+def _split_trailing(source_labels: dict, text: str, start: int, end: int):
+    """'Castellano Paving, Inc.        Tax ID 23-2991405': a value followed, after
+    a gap, by another labelled value that has no colon. Returns the pieces as
+    (label or None, start, end); the first piece is the value itself."""
+    pieces: list[tuple[Optional[str], int, int]] = []
+    label: Optional[str] = None
+    piece_start = start
+    for gap in re.finditer(r"[ \t]{2,}", text[start:end]):
+        cell = text[start + gap.end():end]
+        words = cell.split(" ")
+        for count in (3, 2, 1):                             # the longest label that fits
+            prefix = " ".join(words[:count])
+            rest = cell[len(prefix):].lstrip()
+            if (len(words) > count and _is_label(source_labels, prefix)
+                    and re.search(r"\d", rest.split("  ")[0])):
+                pieces.append((label, piece_start, start + gap.start()))
+                label = prefix
+                piece_start = end - len(rest)
+                break
+    pieces.append((label, piece_start, end))
+    return pieces
+
+
 def fields(source_labels: dict, text: str):
-    """Read a document as structure: yield (label, value_start, value_end) for
-    every line that separates a label from a value, whatever the layout."""
+    """Read a document as structure: yield (label, value_start, value_end, row)
+    for every line that separates a label from a value, whatever the layout.
+    `row` is None, or a number shared by the cells of one table row - a table
+    row describes ONE thing, which need not be the document's subject."""
     lines = [m.span() for m in re.finditer(r"[^\n]+", text)]
     used_as_values: set[int] = set()
     for index, (start, end) in enumerate(lines):
@@ -241,12 +269,16 @@ def fields(source_labels: dict, text: str):
             for a, b in zip(cuts, cuts[1:]):
                 colon = _COLON.fullmatch(line, a, b)
                 if colon:
-                    yield colon.group(1), start + colon.start(2), start + colon.end(2)
+                    pieces = _split_trailing(source_labels, text, start + colon.start(2),
+                                             start + colon.end(2))
+                    for label, piece_start, piece_end in pieces:
+                        yield label or colon.group(1), piece_start, piece_end, None
             continue
         separated = _DOT_LEADER.fullmatch(line) or _PIPE.fullmatch(line)
         if separated:                                       # Label ..... value / Label | value
             if _is_label(source_labels, separated.group(1)):
-                yield separated.group(1), start + separated.start(2), start + separated.end(2)
+                yield (separated.group(1), start + separated.start(2),
+                       start + separated.end(2), None)
             continue
         cells = [c.span() for c in _CELL.finditer(line)]
         if len(cells) < 2:
@@ -263,9 +295,9 @@ def fields(source_labels: dict, text: str):
                 right = cells[column + 1][0] if column + 1 < len(cells) else len(line) + 10_000
                 under = [v for v in values if a - 1 <= v[0] < right - 1]
                 if under:
-                    yield texts[column], below[0] + under[0][0], below[0] + under[0][1]
+                    yield texts[column], below[0] + under[0][0], below[0] + under[0][1], index
         elif _is_label(source_labels, texts[0]):            # Label      value
-            yield texts[0], start + cells[1][0], start + cells[1][1]
+            yield texts[0], start + cells[1][0], start + cells[1][1], None
 
 
 def _line_of(text: str, position: int) -> tuple[int, int]:
@@ -414,7 +446,25 @@ def extract(source_type: str, raw_text: str) -> tuple[Mention, list[ExtractedCla
             claim("address", "", start, end)
 
     # ---- pass 1: labelled lines ------------------------------------------------
-    for raw_label, start, end in fields(labels, raw_text):
+    def field_of(raw_label: str) -> Optional[str]:
+        label = _clean_label(raw_label)[0]
+        return labels.get(label) or classify_label(label)
+
+    found_fields = list(fields(labels, raw_text))
+    rows_about_someone_else: set[int] = set()
+    tax_id_position: Optional[int] = None
+    for raw_label, start, end, row in found_fields:
+        # A table row describes one thing. If the row names a business and the
+        # document has already named a DIFFERENT one, the row is about someone
+        # else (an affiliate, an officer's other company): none of it is ours.
+        if row is not None and row not in rows_about_someone_else and mention.name_norm:
+            named = [normalize_name(raw_text[s:e]) for other_label, s, e, r in found_fields
+                     if r == row and field_of(other_label) == "name"]
+            if named and all(fuzz.token_sort_ratio(n, mention.name_norm) / 100.0
+                             < config.MATCH_MIN_NAME_SIMILARITY for n in named):
+                rows_about_someone_else.add(row)
+        if row in rows_about_someone_else:
+            continue
         label, period = _clean_label(raw_label)
         known = labels.get(label)
         field = known or classify_label(label)
@@ -428,7 +478,9 @@ def extract(source_type: str, raw_text: str) -> tuple[Mention, list[ExtractedCla
                 set_name(start, end)
         elif field == "tax_id":
             found = _TAX_ID.search(value)
-            mention.tax_id = mention.tax_id or normalize_tax_id(found.group(0) if found else value)
+            if mention.tax_id is None:
+                mention.tax_id = normalize_tax_id(found.group(0) if found else value)
+                tax_id_position = start if mention.tax_id else None
         elif field == "phone":
             found = _PHONE.search(value)
             mention.phone = mention.phone or normalize_phone(found.group(0) if found else value)
@@ -460,6 +512,16 @@ def extract(source_type: str, raw_text: str) -> tuple[Mention, list[ExtractedCla
         else:
             claim(field, period, start, end)
 
+    # A tax id decides a merge by itself, so a wrong one is the worst mistake
+    # this module can make. If the document states a DIFFERENT tax id before
+    # the one a label gave us, we do not know whose is whose: take neither.
+    if mention.tax_id and tax_id_position is not None:
+        earlier = {normalize_tax_id(m.group(m.lastindex or 0))
+                   for pattern in (_TAX_ID, _TAX_ID_NAMED)
+                   for m in pattern.finditer(raw_text, 0, tax_id_position)} - {None}
+        if earlier - {mention.tax_id}:
+            mention.tax_id = None
+
     # ---- pass 2: layout without labels -----------------------------------------
     if mention.address_norm is None:
         found_address = _find_address(labels, raw_text)
@@ -469,13 +531,21 @@ def extract(source_type: str, raw_text: str) -> tuple[Mention, list[ExtractedCla
         found_name = _find_name(source_type, raw_text, address_span)
         if found_name and found_name[1] > found_name[0]:
             set_name(*found_name)
-    if mention.tax_id is None:                     # only if the document shows exactly one
-        tax_ids = ({normalize_tax_id(m.group(0)) for m in _TAX_ID.finditer(raw_text)}
-                   | {normalize_tax_id(m.group(1)) for m in _TAX_ID_NAMED.finditer(raw_text)})
+    # lines of table rows that are about someone else are not ours to read
+    foreign = [_line_of(raw_text, start) for _label, start, _end, row in found_fields
+               if row in rows_about_someone_else]
+
+    def ours(match: re.Match) -> bool:
+        return not any(a <= match.start() < b for a, b in foreign)
+
+    if mention.tax_id is None and tax_id_position is None:   # only if the document shows exactly one
+        tax_ids = ({normalize_tax_id(m.group(0)) for m in _TAX_ID.finditer(raw_text) if ours(m)}
+                   | {normalize_tax_id(m.group(1)) for m in _TAX_ID_NAMED.finditer(raw_text)
+                      if ours(m)})
         if len(tax_ids) == 1:
             mention.tax_id = tax_ids.pop()
     if mention.phone is None:
-        phones = {normalize_phone(m.group(0)) for m in _PHONE.finditer(raw_text)} - {None}
+        phones = {normalize_phone(m.group(0)) for m in _PHONE.finditer(raw_text) if ours(m)} - {None}
         if len(phones) == 1:
             mention.phone = phones.pop()
     return mention, claims

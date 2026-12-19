@@ -216,6 +216,7 @@ export interface DemoScenario {
   old_address: string;
   new_address: string;
   new_evidence: RecordIn;
+  counterexample: { business: string; search: string; note: string };
   adapter: string;
 }
 

@@ -55,6 +55,22 @@ interface Row {
   injection?: Counts;
 }
 
+interface EngineRow {
+  engine: string;
+  what_changed: string;
+  file: string;
+  precision: number;
+  recall: number;
+  false_merge_pairs: number;
+  cases_exact: number;
+  cases_total: number;
+  facts_correct: number;
+  facts_wrong: number;
+  facts_abstained: number;
+  scripted_oracle_recall: number | null;
+  scripted_oracle_false_merge_pairs: number | null;
+}
+
 interface MeasuredSet {
   fixture_set: string;
   split: string;
@@ -63,6 +79,7 @@ interface MeasuredSet {
   cases: number | null;
   records: number | null;
   rows: Row[];
+  engine_history: EngineRow[];
 }
 
 interface Measured {
@@ -189,6 +206,50 @@ function SetView({ set }: { set: MeasuredSet }) {
               </tr>
             ),
           )}
+        </tbody>
+      </table>
+
+      <h4>The same set, engine version by engine version</h4>
+      <p className="quiet">
+        Deterministic reconciliation only (no model), and the scripted-oracle ceiling (not AI). Each line is one
+        saved run of one engine version; do not compare a model result with a line of another engine.
+      </p>
+      <table className="grid compact">
+        <thead>
+          <tr>
+            <th>Engine version</th>
+            <th className="num">Precision</th>
+            <th className="num">Recall</th>
+            <th className="num">False merges</th>
+            <th className="num">Cases exact</th>
+            <th className="num">Facts ok / wrong / abstained</th>
+            <th className="num">Oracle ceiling (not AI)</th>
+            <th>Saved report</th>
+          </tr>
+        </thead>
+        <tbody>
+          {set.engine_history.map((past) => (
+            <tr key={past.file}>
+              <td>
+                <div className="arm-name">{past.engine}</div>
+                <span className="quiet">{past.what_changed}</span>
+              </td>
+              <td className="num">{f3(past.precision)}</td>
+              <td className="num">{f3(past.recall)}</td>
+              <td className={`num ${past.false_merge_pairs > 0 ? "cell-bad" : ""}`}>{past.false_merge_pairs}</td>
+              <td className="num">
+                {past.cases_exact} of {past.cases_total}
+              </td>
+              <td className="num">
+                {past.facts_correct} / <span className={past.facts_wrong > 0 ? "text-bad" : ""}>{past.facts_wrong}</span> /{" "}
+                {past.facts_abstained}
+              </td>
+              <td className="num">{past.scripted_oracle_recall == null ? "—" : f3(past.scripted_oracle_recall)}</td>
+              <td>
+                <code>{past.file.replace("evaluation/results/", "")}</code>
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
 

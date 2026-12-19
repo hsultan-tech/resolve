@@ -17,24 +17,41 @@ from pathlib import Path
 RESULTS = Path(__file__).parent / "results"
 OUT = Path(__file__).parent.parent / "frontend" / "public" / "measured.json"
 
-# The sets shown, in order. `split` is the part of the set that is held out.
+# Every saved comparison belongs to ONE engine version. The tag is the part of
+# the file name before "_scripted.json"; a number is never shown without it.
+ENGINES = [
+    {"tag": "", "engine": "session 3 engine (commit d1e10ba)",
+     "note": "the engine the one live model run used"},
+    {"tag": "s4a", "engine": "session 4, intermediate (never committed)",
+     "note": "after structured extraction, before the one-registration guard"},
+    {"tag": "s4b", "engine": "session 4 engine (commit 890132b)",
+     "note": "structured extraction and four merge guards"},
+    {"tag": "s5", "engine": "session 5 engine (the first commit after 890132b)",
+     "note": "extraction no longer reads a table row about another company as the "
+             "document's own; changed after reading a case of the first set's test split"},
+]
+CURRENT = ENGINES[-1]
+
+# The sets shown, in order.
 SETS = [
     {"fixture_set": "hard", "split": "test",
-     "title": "First fixture set, held-out test split",
-     "note": "Extraction was developed on this author's dev split. Its live traces were later "
-             "read to diagnose abstentions, so it is no longer unseen. The model was run once, on "
-             "the engine at commit d1e10ba; compare it with that engine's baseline only. The "
-             "current engine reads more document layouts and has stricter merge guards; on this "
-             "split it wrongly merges one pair of businesses (2 record pairs), which the earlier "
-             "engine did not. That regression is open and was not diagnosed from held-out answers."},
+     "title": "First fixture set, test split - no longer held out",
+     "note": "History of this split: held out until session 3; in session 3 its live traces were "
+             "read to diagnose abstentions; in session 5 one of its cases was opened and read "
+             "to diagnose a false merge, and the extractor was changed because of it. Numbers "
+             "from the session 5 engine on this split are therefore DEVELOPMENT results, not a "
+             "held-out measurement. The model was run once, on the session 3 engine; compare it "
+             "with that engine's baseline only. The false merge (2 record pairs) existed only "
+             "on the session 4 engine: see the engine history below."},
     {"fixture_set": "hard2", "split": "all",
      "title": "Second fixture set, written later by a different author session",
-     "note": "Never opened by the engineer. Measured in aggregate only, three times: before "
-             "session 4 (precision 0.971, recall 0.284, 1 false-merge pair), after the extraction "
-             "changes (0.895 / 0.293 / 4 pairs, one wrongly merged pair of businesses) and after "
-             "the one-registration constraint (the rows below). The last change was made after "
-             "seeing the second aggregate, so this set is no longer a clean hold-out for the "
-             "merge guards."},
+     "note": "Its case files have never been opened by the engineer. It has been measured in "
+             "aggregate four times, and the engine changed between measurements each time, so it "
+             "is not a clean hold-out: (1) session 3 engine; (2) after the extraction changes; "
+             "(3) after the one-registration guard, which was added because measurement 2 showed "
+             "false merges; (4) session 5 engine, after an extraction fix that was developed on "
+             "the FIRST set only. Measurement 4 is the nearest thing to an unseen test of that "
+             "fix that exists here."},
 ]
 # The one live run was started before reports were saved automatically; its
 # traces were copied out by a read-only observer and scored afterwards.
@@ -45,9 +62,34 @@ RESCUED_LIVE = {"fixture_set": "hard", "split": "test",
                 "cost_reported_in_users_terminal_usd": 1.9528}
 
 
-def _newest(pattern: str) -> Path | None:
-    files = sorted(RESULTS.glob(pattern), key=lambda p: p.stat().st_mtime)
+def _report(fixture_set: str, split: str, tag: str) -> Path | None:
+    """The saved scripted comparison of one set by one engine version."""
+    suffix = f"_{tag}_scripted.json" if tag else "_scripted.json"
+    files = sorted(p for p in RESULTS.glob(f"compare_{fixture_set}_{split}_*{suffix}")
+                   if tag or p.name.count("_") == 4)      # untagged: compare_<set>_<split>_<date>_scripted
     return files[-1] if files else None
+
+
+def _history(fixture_set: str, split: str) -> list[dict]:
+    """The deterministic baseline and the scripted ceiling, engine by engine."""
+    rows = []
+    for engine in ENGINES:
+        path = _report(fixture_set, split, engine["tag"])
+        if path is None:
+            continue
+        arms = json.loads(path.read_text())["arms"]
+        baseline = _score(next(iter(arms.values()))["baseline"])
+        oracle = arms.get("scripted-oracle", {})
+        rows.append({"engine": engine["engine"], "what_changed": engine["note"],
+                     "file": f"evaluation/results/{path.name}",
+                     **{k: baseline[k] for k in ("precision", "recall", "false_merge_pairs",
+                                                 "cases_exact", "cases_total", "facts_correct",
+                                                 "facts_wrong", "facts_abstained")},
+                     "scripted_oracle_recall": (_score(oracle["hybrid"])["recall"]
+                                                if "hybrid" in oracle else None),
+                     "scripted_oracle_false_merge_pairs": (
+                         _score(oracle["hybrid"])["false_merge_pairs"] if "hybrid" in oracle else None)})
+    return rows
 
 
 def _score(score: dict) -> dict:
@@ -109,7 +151,7 @@ def build() -> dict:
     for spec in SETS:
         rows: list[dict] = []
         data: dict = {}
-        path = _newest(f"compare_{spec['fixture_set']}_{spec['split']}_*.json")
+        path = _report(spec["fixture_set"], spec["split"], CURRENT["tag"])
         live_seen = False
         if path:
             report = json.loads(path.read_text())
@@ -137,22 +179,28 @@ def build() -> dict:
                          RESCUED_LIVE["cost_reported_in_users_terminal_usd"]}))
                 # The model ran on an earlier engine. Its own baseline is shown next to
                 # it, so the two engine versions are never compared with each other.
-                then = " - engine at the live run (commit d1e10ba)"
+                then = f" - {ENGINES[0]['engine']}"
                 row["label"] += then
-                for current in rows:
-                    current["label"] += " - current engine"
                 before = _arm_row("baseline-at-live-run", {"baseline": arm["baseline"]},
                                   row["provenance"])
                 before["label"] += then
                 rows.extend([before, row])
                 live_seen = True
+        for current in rows:
+            if not current["label"].endswith(ENGINES[0]["engine"]):
+                current["label"] += f" - {CURRENT['engine']}"
         if not live_seen:
             rows.append({"arm": "live", "kind": "not_run",
                          "label": "Selective investigation by a model",
                          "reason": "No model has been run on this set."})
+        elif not any(r["kind"] == "model" and CURRENT["engine"] in r["label"] for r in rows):
+            rows.append({"arm": "live-current", "kind": "not_run",
+                         "label": f"Selective investigation by a model - {CURRENT['engine']}",
+                         "reason": "No model has been run on this engine version."})
         order = {"deterministic": 0, "model": 1, "not_run": 2, "scripted": 3}
-        rows.sort(key=lambda r: ("current engine" in r["label"], order[r["kind"]]))
-        sets.append({**spec, "cases": data.get("cases"), "records": data.get("records"), "rows": rows})
+        rows.sort(key=lambda r: (CURRENT["engine"] in r["label"], order[r["kind"]]))
+        sets.append({**spec, "cases": data.get("cases"), "records": data.get("records"), "rows": rows,
+                     "engine_history": _history(spec["fixture_set"], spec["split"])})
 
     return {"generated_at": time.strftime("%Y-%m-%d %H:%M"),
             "disclosure": "All data is synthetic: hand-written fixture cases. Nothing here was "
@@ -162,6 +210,8 @@ def build() -> dict:
                 "Only a row marked as a model run is an AI result. Scripted rows bracket the "
                 "verifier and say nothing about model quality.",
                 "Costs are list-price estimates, not invoices.",
+                "A number belongs to the engine version named in its row. The one model run "
+                "used the session 3 engine and is shown only with that engine's own baseline.",
             ],
             "sets": sets}
 
@@ -174,10 +224,14 @@ def main() -> None:
         print(part["title"])
         for row in part["rows"]:
             if row["kind"] == "not_run":
-                print(f"   {row['label']:<62} not run")
+                print(f"   {row['label']:<100} not run")
             else:
-                print(f"   {row['label']:<62} P {row['precision']:.3f}  R {row['recall']:.3f}  "
+                print(f"   {row['label']:<100} P {row['precision']:.3f}  R {row['recall']:.3f}  "
                       f"false merges {row['false_merge_pairs']}  [{row['provenance']['file']}]")
+        print("   deterministic baseline, engine by engine:")
+        for past in part["engine_history"]:
+            print(f"      {past['engine']:<52} P {past['precision']:.3f}  R {past['recall']:.3f}  "
+                  f"false merges {past['false_merge_pairs']}  [{past['file']}]")
     print(f"wrote {OUT}")
 
 

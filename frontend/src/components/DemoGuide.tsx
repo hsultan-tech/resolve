@@ -31,6 +31,14 @@ export function DemoGuide({ names }: { names: EntityNames }) {
       found.map(async (e) => ({ entity: await api.entity(e.id), facts: await api.entityReconciliations(e.id) })),
     );
   }, [search, version]);
+  const counterSearch = scenario.data?.counterexample.search;
+  const counter = useLoad(async (): Promise<StoryEntity[]> => {
+    if (!counterSearch) return [];
+    const found = await api.entities(counterSearch, 20);
+    return Promise.all(
+      found.map(async (e) => ({ entity: await api.entity(e.id), facts: await api.entityReconciliations(e.id) })),
+    );
+  }, [counterSearch, version]);
   const queue = useLoad(() => api.queue(50), [version]);
   const runs = useLoad(() => api.investigations(200), [version]);
 
@@ -55,6 +63,13 @@ export function DemoGuide({ names }: { names: EntityNames }) {
   );
   const storyRuns = (runs.data ?? [])
     .filter((r) => ids.has(r.subject.entity_a) || (r.subject.entity_b !== null && ids.has(r.subject.entity_b)))
+    .sort((a, b) => a.id - b.id);
+  const counterEntities = counter.data ?? [];
+  const counterIds = new Set(counterEntities.map((s) => s.entity.id));
+  const touchesCounter = (a: number, b: number | null) => counterIds.has(a) || (b !== null && counterIds.has(b));
+  const counterCases = (queue.data?.cases ?? []).filter((c) => touchesCounter(c.entity_a, c.entity_b));
+  const counterRuns = (runs.data ?? [])
+    .filter((r) => touchesCounter(r.subject.entity_a, r.subject.entity_b))
     .sort((a, b) => a.id - b.id);
   const merged = entities.length === 1 ? entities[0] : undefined;
   const ingested = entities.some((s) => s.entity.records.some((r) => r.external_id === demo.new_evidence.external_id));
@@ -135,6 +150,20 @@ export function DemoGuide({ names }: { names: EntityNames }) {
             highlighted source text and the evidence graph.
           </p>
         )}
+      </Section>
+
+      <Section title="Counter-example · questions that stay open">
+        <p className="act-text">
+          <strong>{demo.counterexample.business}.</strong> {demo.counterexample.note} Investigate them: whatever is
+          proposed, the entities and facts below must be the same afterwards. An abstention is a result, not a
+          failure.
+        </p>
+        {counter.error && <ErrorNote message={counter.error} />}
+        {counter.data && <StoryState entities={counterEntities} business={demo.counterexample.business} />}
+        {counterCases.length > 0 && (
+          <OpenCases cases={counterCases} names={names} canStart={availability.data?.available === true} onChanged={refresh} />
+        )}
+        <RunList runs={counterRuns} />
       </Section>
     </>
   );
@@ -225,11 +254,18 @@ function OpenCases(props: { cases: Case[]; names: EntityNames; canStart: boolean
     <>
       {error && <p className="error-note">{error}</p>}
       {props.cases.map((c) => (
-        <p key={`${c.entity_a}:${c.entity_b}`} className="open-case">
-          <span>
-            Open question: are <a href={`#/entities/${c.entity_a}`}>entity {c.entity_a}</a> and{" "}
-            <a href={`#/entities/${c.entity_b}`}>entity {c.entity_b}</a> the same business?
-          </span>
+        <p key={`${c.kind}:${c.entity_a}:${c.entity_b}:${c.reconciliation_id}`} className="open-case">
+          {c.kind === "identity" ? (
+            <span>
+              Open question: are <a href={`#/entities/${c.entity_a}`}>entity {c.entity_a}</a> and{" "}
+              <a href={`#/entities/${c.entity_b}`}>entity {c.entity_b}</a> the same business?
+            </span>
+          ) : (
+            <span>
+              Open question: two sources disagree about a fact of{" "}
+              <a href={`#/entities/${c.entity_a}`}>entity {c.entity_a}</a> — which value is right?
+            </span>
+          )}
           <button disabled={!props.canStart || busy} onClick={() => start(c)}>
             {busy ? "Starting…" : "Investigate"}
           </button>

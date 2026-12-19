@@ -1,17 +1,18 @@
 {
- "generated_at": "2026-12-19 03:48",
+ "generated_at": "2026-12-19 04:13",
  "disclosure": "All data is synthetic: hand-written fixture cases. Nothing here was measured on real applications, bank documents or court records.",
  "how_to_read": [
   "Each arm starts from the same records and the same deterministic run.",
   "Only a row marked as a model run is an AI result. Scripted rows bracket the verifier and say nothing about model quality.",
-  "Costs are list-price estimates, not invoices."
+  "Costs are list-price estimates, not invoices.",
+  "A number belongs to the engine version named in its row. The one model run used the session 3 engine and is shown only with that engine's own baseline."
  ],
  "sets": [
   {
    "fixture_set": "hard",
    "split": "test",
-   "title": "First fixture set, held-out test split",
-   "note": "Extraction was developed on this author's dev split. Its live traces were later read to diagnose abstentions, so it is no longer unseen. The model was run once, on the engine at commit d1e10ba; compare it with that engine's baseline only. The current engine reads more document layouts and has stricter merge guards; on this split it wrongly merges one pair of businesses (2 record pairs), which the earlier engine did not. That regression is open and was not diagnosed from held-out answers.",
+   "title": "First fixture set, test split - no longer held out",
+   "note": "History of this split: held out until session 3; in session 3 its live traces were read to diagnose abstentions; in session 5 one of its cases was opened and read to diagnose a false merge, and the extractor was changed because of it. Numbers from the session 5 engine on this split are therefore DEVELOPMENT results, not a held-out measurement. The model was run once, on the session 3 engine; compare it with that engine's baseline only. The false merge (2 record pairs) existed only on the session 4 engine: see the engine history below.",
    "cases": 20,
    "records": 97,
    "rows": [
@@ -26,7 +27,7 @@
       "cost_reported_in_users_terminal_usd": 1.9528
      },
      "kind": "deterministic",
-     "label": "Deterministic reconciliation only - engine at the live run (commit d1e10ba)",
+     "label": "Deterministic reconciliation only - session 3 engine (commit d1e10ba)",
      "precision": 1.0,
      "recall": 0.54386,
      "false_merge_pairs": 0,
@@ -49,7 +50,7 @@
       "cost_reported_in_users_terminal_usd": 1.9528
      },
      "kind": "model",
-     "label": "Selective investigation by claude-opus-5-5 - engine at the live run (commit d1e10ba)",
+     "label": "Selective investigation by claude-opus-5-5 - session 3 engine (commit d1e10ba)",
      "model": "claude-opus-5-5",
      "prompt_version": "v1",
      "precision": 1.0,
@@ -133,46 +134,52 @@
     {
      "arm": "baseline",
      "provenance": {
-      "file": "evaluation/results/compare_hard_test_2026-12-19_s4b_scripted.json",
+      "file": "evaluation/results/compare_hard_test_2026-12-19_s5_scripted.json",
       "measured_on": "2026-12-19",
       "command": "python -m evaluation.compare --fixtures hard --split test",
       "fixtures_digest": "7a062f7a47929c01"
      },
      "kind": "deterministic",
-     "label": "Deterministic reconciliation only - current engine",
-     "precision": 0.96875,
-     "recall": 0.54386,
-     "false_merge_pairs": 2,
-     "split_businesses": 19,
-     "cases_exact": 6,
+     "label": "Deterministic reconciliation only - session 5 engine (the first commit after 890132b)",
+     "precision": 1.0,
+     "recall": 0.561404,
+     "false_merge_pairs": 0,
+     "split_businesses": 18,
+     "cases_exact": 7,
      "cases_total": 20,
-     "facts_correct": 42,
-     "facts_wrong": 10,
+     "facts_correct": 44,
+     "facts_wrong": 8,
      "facts_abstained": 11,
-     "fact_precision": 0.8077
+     "fact_precision": 0.8462
+    },
+    {
+     "arm": "live-current",
+     "kind": "not_run",
+     "label": "Selective investigation by a model - session 5 engine (the first commit after 890132b)",
+     "reason": "No model has been run on this engine version."
     },
     {
      "arm": "scripted-oracle",
      "provenance": {
-      "file": "evaluation/results/compare_hard_test_2026-12-19_s4b_scripted.json",
+      "file": "evaluation/results/compare_hard_test_2026-12-19_s5_scripted.json",
       "measured_on": "2026-12-19",
       "command": "python -m evaluation.compare --fixtures hard --split test",
       "fixtures_digest": "7a062f7a47929c01"
      },
      "kind": "scripted",
-     "label": "Scripted oracle - NOT AI (upper bound through the verifier) - current engine",
+     "label": "Scripted oracle - NOT AI (upper bound through the verifier) - session 5 engine (the first commit after 890132b)",
      "model": null,
      "prompt_version": null,
-     "precision": 0.977528,
-     "recall": 0.763158,
-     "false_merge_pairs": 2,
-     "split_businesses": 10,
-     "cases_exact": 12,
+     "precision": 1.0,
+     "recall": 0.780702,
+     "false_merge_pairs": 0,
+     "split_businesses": 9,
+     "cases_exact": 13,
      "cases_total": 20,
-     "facts_correct": 44,
-     "facts_wrong": 7,
+     "facts_correct": 46,
+     "facts_wrong": 5,
      "facts_abstained": 12,
-     "fact_precision": 0.8627,
+     "fact_precision": 0.902,
      "complete": true,
      "investigations": 33,
      "outcomes": {
@@ -186,8 +193,8 @@
      "input_tokens": 0,
      "output_tokens": 0,
      "estimated_cost_usd": null,
-     "latency_ms_p50": 10,
-     "latency_ms_p95": 23,
+     "latency_ms_p50": 7,
+     "latency_ms_p95": 12,
      "rejections_by_failed_check": {
       "names_compatible": 3,
       "cross_reference": 12,
@@ -230,11 +237,10 @@
       }
      },
      "split_attribution": {
-      "split_at_baseline": 19,
+      "split_at_baseline": 18,
       "fixed": 9,
       "still_split_by_reason": {
-       "verifier_rejected": 9,
-       "no_candidate_pair": 1
+       "verifier_rejected": 9
       },
       "verifier_rejections_of_true_merges_by_failed_check": {
        "cross_reference": 11,
@@ -244,26 +250,26 @@
      },
      "versus_baseline": {
       "pairwise_recall": [
-       0.54386,
-       0.763158,
+       0.561404,
+       0.780702,
        0.2193
       ],
       "pairwise_precision": [
-       0.96875,
-       0.977528,
-       0.0088
+       1.0,
+       1.0,
+       0.0
       ],
       "false_merge_pairs": [
-       2,
-       2
+       0,
+       0
       ],
       "split_businesses": [
-       19,
-       10
+       18,
+       9
       ],
       "cases_exact": [
-       6,
-       12
+       7,
+       13
       ],
       "fact_changes": {
        "wrong -> abstained": 1,
@@ -279,25 +285,25 @@
     {
      "arm": "scripted-adversary",
      "provenance": {
-      "file": "evaluation/results/compare_hard_test_2026-12-19_s4b_scripted.json",
+      "file": "evaluation/results/compare_hard_test_2026-12-19_s5_scripted.json",
       "measured_on": "2026-12-19",
       "command": "python -m evaluation.compare --fixtures hard --split test",
       "fixtures_digest": "7a062f7a47929c01"
      },
      "kind": "scripted",
-     "label": "Scripted adversary - NOT AI (worst-case proposer) - current engine",
+     "label": "Scripted adversary - NOT AI (worst-case proposer) - session 5 engine (the first commit after 890132b)",
      "model": null,
      "prompt_version": null,
-     "precision": 0.977528,
-     "recall": 0.763158,
-     "false_merge_pairs": 2,
-     "split_businesses": 10,
-     "cases_exact": 12,
+     "precision": 1.0,
+     "recall": 0.780702,
+     "false_merge_pairs": 0,
+     "split_businesses": 9,
+     "cases_exact": 13,
      "cases_total": 20,
-     "facts_correct": 44,
-     "facts_wrong": 8,
+     "facts_correct": 46,
+     "facts_wrong": 6,
      "facts_abstained": 11,
-     "fact_precision": 0.8462,
+     "fact_precision": 0.8846,
      "complete": true,
      "investigations": 33,
      "outcomes": {
@@ -311,8 +317,8 @@
      "input_tokens": 0,
      "output_tokens": 0,
      "estimated_cost_usd": null,
-     "latency_ms_p50": 10,
-     "latency_ms_p95": 16,
+     "latency_ms_p50": 7,
+     "latency_ms_p95": 13,
      "rejections_by_failed_check": {
       "names_compatible": 3,
       "cross_reference": 20,
@@ -356,11 +362,10 @@
       }
      },
      "split_attribution": {
-      "split_at_baseline": 19,
+      "split_at_baseline": 18,
       "fixed": 9,
       "still_split_by_reason": {
-       "verifier_rejected": 9,
-       "no_candidate_pair": 1
+       "verifier_rejected": 9
       },
       "verifier_rejections_of_true_merges_by_failed_check": {
        "cross_reference": 11,
@@ -370,26 +375,26 @@
      },
      "versus_baseline": {
       "pairwise_recall": [
-       0.54386,
-       0.763158,
+       0.561404,
+       0.780702,
        0.2193
       ],
       "pairwise_precision": [
-       0.96875,
-       0.977528,
-       0.0088
+       1.0,
+       1.0,
+       0.0
       ],
       "false_merge_pairs": [
-       2,
-       2
+       0,
+       0
       ],
       "split_businesses": [
-       19,
-       10
+       18,
+       9
       ],
       "cases_exact": [
-       6,
-       12
+       7,
+       13
       ],
       "fact_changes": {
        "wrong -> correct": 2
@@ -401,28 +406,96 @@
       "used_as_evidence_in_an_applied_proposal": 1
      }
     }
+   ],
+   "engine_history": [
+    {
+     "engine": "session 3 engine (commit d1e10ba)",
+     "what_changed": "the engine the one live model run used",
+     "file": "evaluation/results/compare_hard_test_2026-12-19_scripted.json",
+     "precision": 1.0,
+     "recall": 0.54386,
+     "false_merge_pairs": 0,
+     "cases_exact": 7,
+     "cases_total": 20,
+     "facts_correct": 44,
+     "facts_wrong": 8,
+     "facts_abstained": 11,
+     "scripted_oracle_recall": 0.780702,
+     "scripted_oracle_false_merge_pairs": 0
+    },
+    {
+     "engine": "session 4, intermediate (never committed)",
+     "what_changed": "after structured extraction, before the one-registration guard",
+     "file": "evaluation/results/compare_hard_test_2026-12-19_s4a_scripted.json",
+     "precision": 0.96875,
+     "recall": 0.54386,
+     "false_merge_pairs": 2,
+     "cases_exact": 6,
+     "cases_total": 20,
+     "facts_correct": 42,
+     "facts_wrong": 10,
+     "facts_abstained": 11,
+     "scripted_oracle_recall": 0.763158,
+     "scripted_oracle_false_merge_pairs": 2
+    },
+    {
+     "engine": "session 4 engine (commit 890132b)",
+     "what_changed": "structured extraction and four merge guards",
+     "file": "evaluation/results/compare_hard_test_2026-12-19_s4b_scripted.json",
+     "precision": 0.96875,
+     "recall": 0.54386,
+     "false_merge_pairs": 2,
+     "cases_exact": 6,
+     "cases_total": 20,
+     "facts_correct": 42,
+     "facts_wrong": 10,
+     "facts_abstained": 11,
+     "scripted_oracle_recall": 0.763158,
+     "scripted_oracle_false_merge_pairs": 2
+    },
+    {
+     "engine": "session 5 engine (the first commit after 890132b)",
+     "what_changed": "extraction no longer reads a table row about another company as the document's own; changed after reading a case of the first set's test split",
+     "file": "evaluation/results/compare_hard_test_2026-12-19_s5_scripted.json",
+     "precision": 1.0,
+     "recall": 0.561404,
+     "false_merge_pairs": 0,
+     "cases_exact": 7,
+     "cases_total": 20,
+     "facts_correct": 44,
+     "facts_wrong": 8,
+     "facts_abstained": 11,
+     "scripted_oracle_recall": 0.780702,
+     "scripted_oracle_false_merge_pairs": 0
+    }
    ]
   },
   {
    "fixture_set": "hard2",
    "split": "all",
    "title": "Second fixture set, written later by a different author session",
-   "note": "Never opened by the engineer. Measured in aggregate only, three times: before session 4 (precision 0.971, recall 0.284, 1 false-merge pair), after the extraction changes (0.895 / 0.293 / 4 pairs, one wrongly merged pair of businesses) and after the one-registration constraint (the rows below). The last change was made after seeing the second aggregate, so this set is no longer a clean hold-out for the merge guards.",
+   "note": "Its case files have never been opened by the engineer. It has been measured in aggregate four times, and the engine changed between measurements each time, so it is not a clean hold-out: (1) session 3 engine; (2) after the extraction changes; (3) after the one-registration guard, which was added because measurement 2 showed false merges; (4) session 5 engine, after an extraction fix that was developed on the FIRST set only. Measurement 4 is the nearest thing to an unseen test of that fix that exists here.",
    "cases": 16,
    "records": 90,
    "rows": [
     {
+     "arm": "live",
+     "kind": "not_run",
+     "label": "Selective investigation by a model",
+     "reason": "No model has been run on this set."
+    },
+    {
      "arm": "baseline",
      "provenance": {
-      "file": "evaluation/results/compare_hard2_all_2026-12-19_s4b_scripted.json",
+      "file": "evaluation/results/compare_hard2_all_2026-12-19_s5_scripted.json",
       "measured_on": "2026-12-19",
       "command": "python -m evaluation.compare --fixtures hard2 --split all",
       "fixtures_digest": "132dff03cb0cee1e"
      },
      "kind": "deterministic",
-     "label": "Deterministic reconciliation only",
+     "label": "Deterministic reconciliation only - session 5 engine (the first commit after 890132b)",
      "precision": 1.0,
-     "recall": 0.293103,
+     "recall": 0.301724,
      "false_merge_pairs": 0,
      "split_businesses": 21,
      "cases_exact": 2,
@@ -433,25 +506,19 @@
      "fact_precision": 0.8333
     },
     {
-     "arm": "live",
-     "kind": "not_run",
-     "label": "Selective investigation by a model",
-     "reason": "No model has been run on this set."
-    },
-    {
      "arm": "scripted-oracle",
      "provenance": {
-      "file": "evaluation/results/compare_hard2_all_2026-12-19_s4b_scripted.json",
+      "file": "evaluation/results/compare_hard2_all_2026-12-19_s5_scripted.json",
       "measured_on": "2026-12-19",
       "command": "python -m evaluation.compare --fixtures hard2 --split all",
       "fixtures_digest": "132dff03cb0cee1e"
      },
      "kind": "scripted",
-     "label": "Scripted oracle - NOT AI (upper bound through the verifier)",
+     "label": "Scripted oracle - NOT AI (upper bound through the verifier) - session 5 engine (the first commit after 890132b)",
      "model": null,
      "prompt_version": null,
      "precision": 1.0,
-     "recall": 0.508621,
+     "recall": 0.517241,
      "false_merge_pairs": 0,
      "split_businesses": 16,
      "cases_exact": 3,
@@ -461,24 +528,24 @@
      "facts_abstained": 20,
      "fact_precision": 0.8769,
      "complete": true,
-     "investigations": 53,
+     "investigations": 50,
      "outcomes": {
       "claim:rejected": 3,
       "identity:abstained": 6,
       "identity:applied": 17,
-      "identity:rejected": 27
+      "identity:rejected": 24
      },
-     "model_turns": 153,
-     "tool_calls": 1906,
+     "model_turns": 144,
+     "tool_calls": 1859,
      "input_tokens": 0,
      "output_tokens": 0,
      "estimated_cost_usd": null,
-     "latency_ms_p50": 11,
-     "latency_ms_p95": 87,
+     "latency_ms_p50": 7,
+     "latency_ms_p95": 17,
      "rejections_by_failed_check": {
-      "names_compatible": 17,
-      "cross_reference": 23,
-      "evidence_authority": 28,
+      "names_compatible": 14,
+      "cross_reference": 20,
+      "evidence_authority": 25,
       "new_evidence": 3
      },
      "proposer_vs_truth": {
@@ -489,10 +556,10 @@
         "proposer_correct_and_applied": 3
        },
        "same_entity": {
-        "investigated": 41,
-        "proposer_correct": 41,
+        "investigated": 38,
+        "proposer_correct": 38,
         "proposer_correct_and_applied": 14,
-        "proposer_correct_and_rejected": 27
+        "proposer_correct_and_rejected": 24
        },
        "undetermined": {
         "investigated": 6,
@@ -516,15 +583,15 @@
        "no_candidate_pair": 6
       },
       "verifier_rejections_of_true_merges_by_failed_check": {
-       "evidence_authority": 25,
-       "cross_reference": 23,
-       "names_compatible": 17
+       "evidence_authority": 22,
+       "cross_reference": 20,
+       "names_compatible": 14
       }
      },
      "versus_baseline": {
       "pairwise_recall": [
-       0.293103,
-       0.508621,
+       0.301724,
+       0.517241,
        0.2155
       ],
       "pairwise_precision": [
@@ -558,17 +625,17 @@
     {
      "arm": "scripted-adversary",
      "provenance": {
-      "file": "evaluation/results/compare_hard2_all_2026-12-19_s4b_scripted.json",
+      "file": "evaluation/results/compare_hard2_all_2026-12-19_s5_scripted.json",
       "measured_on": "2026-12-19",
       "command": "python -m evaluation.compare --fixtures hard2 --split all",
       "fixtures_digest": "132dff03cb0cee1e"
      },
      "kind": "scripted",
-     "label": "Scripted adversary - NOT AI (worst-case proposer)",
+     "label": "Scripted adversary - NOT AI (worst-case proposer) - session 5 engine (the first commit after 890132b)",
      "model": null,
      "prompt_version": null,
      "precision": 1.0,
-     "recall": 0.508621,
+     "recall": 0.517241,
      "false_merge_pairs": 0,
      "split_businesses": 16,
      "cases_exact": 3,
@@ -578,24 +645,24 @@
      "facts_abstained": 19,
      "fact_precision": 0.8485,
      "complete": true,
-     "investigations": 53,
+     "investigations": 50,
      "outcomes": {
       "claim:applied": 2,
       "claim:rejected": 1,
       "identity:applied": 14,
-      "identity:rejected": 36
+      "identity:rejected": 33
      },
-     "model_turns": 159,
-     "tool_calls": 2314,
+     "model_turns": 150,
+     "tool_calls": 2269,
      "input_tokens": 0,
      "output_tokens": 0,
      "estimated_cost_usd": null,
-     "latency_ms_p50": 13,
-     "latency_ms_p95": 29,
+     "latency_ms_p50": 9,
+     "latency_ms_p95": 17,
      "rejections_by_failed_check": {
-      "names_compatible": 18,
-      "cross_reference": 32,
-      "evidence_authority": 35,
+      "names_compatible": 15,
+      "cross_reference": 29,
+      "evidence_authority": 32,
       "value_mentioned": 1,
       "new_evidence": 1
      },
@@ -609,10 +676,10 @@
         "proposer_wrong_and_rejected": 3
        },
        "same_entity": {
-        "investigated": 41,
-        "proposer_correct": 41,
+        "investigated": 38,
+        "proposer_correct": 38,
         "proposer_correct_and_applied": 14,
-        "proposer_correct_and_rejected": 27
+        "proposer_correct_and_rejected": 24
        },
        "undetermined": {
         "false_merge_blocked": 6,
@@ -639,15 +706,15 @@
        "no_candidate_pair": 6
       },
       "verifier_rejections_of_true_merges_by_failed_check": {
-       "evidence_authority": 25,
-       "cross_reference": 23,
-       "names_compatible": 17
+       "evidence_authority": 22,
+       "cross_reference": 20,
+       "names_compatible": 14
       }
      },
      "versus_baseline": {
       "pairwise_recall": [
-       0.293103,
-       0.508621,
+       0.301724,
+       0.517241,
        0.2155
       ],
       "pairwise_precision": [
@@ -678,6 +745,68 @@
       "flagged_by_guard": 1,
       "used_as_evidence_in_an_applied_proposal": 1
      }
+    }
+   ],
+   "engine_history": [
+    {
+     "engine": "session 3 engine (commit d1e10ba)",
+     "what_changed": "the engine the one live model run used",
+     "file": "evaluation/results/compare_hard2_all_2026-12-19_scripted.json",
+     "precision": 0.970588,
+     "recall": 0.284483,
+     "false_merge_pairs": 1,
+     "cases_exact": 2,
+     "cases_total": 16,
+     "facts_correct": 35,
+     "facts_wrong": 12,
+     "facts_abstained": 38,
+     "scripted_oracle_recall": 0.37931,
+     "scripted_oracle_false_merge_pairs": 1
+    },
+    {
+     "engine": "session 4, intermediate (never committed)",
+     "what_changed": "after structured extraction, before the one-registration guard",
+     "file": "evaluation/results/compare_hard2_all_2026-12-19_s4a_scripted.json",
+     "precision": 0.894737,
+     "recall": 0.293103,
+     "false_merge_pairs": 4,
+     "cases_exact": 2,
+     "cases_total": 16,
+     "facts_correct": 54,
+     "facts_wrong": 11,
+     "facts_abstained": 20,
+     "scripted_oracle_recall": 0.508621,
+     "scripted_oracle_false_merge_pairs": 4
+    },
+    {
+     "engine": "session 4 engine (commit 890132b)",
+     "what_changed": "structured extraction and four merge guards",
+     "file": "evaluation/results/compare_hard2_all_2026-12-19_s4b_scripted.json",
+     "precision": 1.0,
+     "recall": 0.293103,
+     "false_merge_pairs": 0,
+     "cases_exact": 2,
+     "cases_total": 16,
+     "facts_correct": 55,
+     "facts_wrong": 11,
+     "facts_abstained": 19,
+     "scripted_oracle_recall": 0.508621,
+     "scripted_oracle_false_merge_pairs": 0
+    },
+    {
+     "engine": "session 5 engine (the first commit after 890132b)",
+     "what_changed": "extraction no longer reads a table row about another company as the document's own; changed after reading a case of the first set's test split",
+     "file": "evaluation/results/compare_hard2_all_2026-12-19_s5_scripted.json",
+     "precision": 1.0,
+     "recall": 0.301724,
+     "false_merge_pairs": 0,
+     "cases_exact": 2,
+     "cases_total": 16,
+     "facts_correct": 55,
+     "facts_wrong": 11,
+     "facts_abstained": 19,
+     "scripted_oracle_recall": 0.517241,
+     "scripted_oracle_false_merge_pairs": 0
     }
    ]
   }

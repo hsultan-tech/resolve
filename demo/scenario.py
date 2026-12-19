@@ -19,6 +19,11 @@ The story, in three acts:
      accepts it (a registry document of one side states the other side's
      address, the names agree, there is one tax id); the two entities merge and
      the profile changes.
+
+Beside the story stands a COUNTER-EXAMPLE that must stay open however often it
+is asked (COUNTEREXAMPLE below): a sailmaker with a look-alike listing in
+another town, and two tax transcripts that state different receipts for one year.
+No document decides either question, so the right outcome is an abstention.
 """
 from __future__ import annotations
 
@@ -92,6 +97,39 @@ Entity Name: Harborview Bicycle Works LLC
 Principal Office: 240 Ocean Street, South Portland, ME 04106
 Filing note: Former principal office at 18 Wharf Street, Portland, ME 04101 vacated effective 2025-01-02.
 """)
+
+# ---- The counter-example: questions that no document decides ------------------
+COUNTER_BUSINESS = "Casco Bay Sailmakers Inc"
+COUNTEREXAMPLE = [
+    # Same trade name, another town, another phone, nothing else: maybe a second
+    # loft, maybe another firm. Nothing here says which.
+    _doc("directory", "web_directory", "demo-lookalike-listing", "2024-10-11", """\
+Listing Name: Casco Bay Sailmakers
+Location: 12 Tillson Avenue, Rockland, ME 04841
+Phone: 207-555-0163
+Category: Sail lofts and canvas work
+"""),
+    # Two tax transcripts for the same year that state different gross receipts.
+    # Same source type, same date, no note saying which was superseded: two
+    # documents of equal authority, no winner. The value stays UNRESOLVED, and
+    # the verifier would refuse a choice that cites nothing new.
+    _doc("tax_transcript", "irs_transcript", "demo-transcript-a", "2024-04-22", """\
+ACCOUNT TRANSCRIPT
+Taxpayer Name: CASCO BAY SAILMAKERS INC
+Taxpayer Identification Number: 01-5550977
+Address: 77 Custom House Wharf, Portland, ME 04101
+Tax Period Ending: Dec. 31, 2023
+Gross Receipts: $1,034,000
+"""),
+    _doc("tax_transcript", "document_upload", "demo-transcript-b", "2024-04-22", """\
+ACCOUNT TRANSCRIPT
+Taxpayer Name: CASCO BAY SAILMAKERS INC
+Taxpayer Identification Number: 01-5550977
+Address: 77 Custom House Wharf, Portland, ME 04101
+Tax Period Ending: Dec. 31, 2023
+Gross Receipts: $1,196,400
+"""),
+]
 
 # A few unrelated businesses so the lists are not empty around the story.
 BACKGROUND = [

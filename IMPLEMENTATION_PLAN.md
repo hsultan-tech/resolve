@@ -127,17 +127,38 @@ unfavourable ones are in `ENGINEERING_LOG.md` §35.
 
 Next, in this order:
 
-1. **The false merge on the first set's test split.** Decide how to diagnose
-   it: either retire that split to development (read it, fix, and stop quoting
-   it as held out), or have an independent author write cases around
-   "extraction got better, a merge appeared" and fix it there.
+1. ~~**The false merge on the first set's test split.**~~ Done in session 5 by
+   retiring that split to development: the cause was an extraction error (a
+   table about another company read as the document's own); fixed with
+   regression tests on invented documents. See `ENGINEERING_LOG.md` §39–§41.
 2. **Spend the live budget (≤ $5, user-run, user-approved)** — see the
    proposal at the end of the session-4 report: the demonstration with a real
    model; the current engine on the second set; prompt v1 vs v2 on dev.
-3. **A fresh hold-out.** hard2 has been measured three times; the next engine
-   change needs a set nobody has measured.
+3. **A fresh hold-out.** No clean one remains: the first test split is
+   development material and hard2 has been measured four times. The next
+   claim of generalisation needs a set nobody has read or measured.
 4. Positive use of registry file numbers (an equal number as evidence, and as
    a blocking key), validated on development cases.
 5. A model-based extractor behind the same span check, compared with the
    deterministic one on dev2.
 
+
+## State after session 5
+
+Done: the false merge (root cause, fix, regression tests, contamination
+record); `integration/` (HTTP client and example consumer, tested over a real
+socket); ingestion refuses a changed document and serialises writers; the demo
+shows a reconciliation and a counter-example that stays open, runs on its own
+database, and can be driven from a terminal; integration section in
+`WALKTHROUGH.md`.
+
+Next, in this order:
+
+1. **Run the demonstration with a real model** (user-run; four investigations;
+   commands in `WALKTHROUGH.md` §9; budget $1).
+2. A fresh hold-out set by an independent author, then one live run of the
+   current engine on it.
+3. What an integrator will ask for first: authentication, a change feed,
+   document versioning and retraction (`WALKTHROUGH.md` §10).
+4. Tables that precede the document's own name, and tables without a name
+   column (`ENGINEERING_LOG.md` §45, item 38).

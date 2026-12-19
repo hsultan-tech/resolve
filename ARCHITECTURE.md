@@ -93,7 +93,7 @@ so "unsupported claim" is unrepresentable rather than merely discouraged.
 
 | method | path | purpose |
 |---|---|---|
-| `POST` | `/records` | ingest one record incrementally; returns the entity it joined, any merges, and the reconciliations that changed |
+| `POST` | `/records` | ingest one record incrementally; returns the entity it joined, any merges, and the reconciliations that changed. Idempotent on `(source_system, external_id)`; the same id with different text is refused with `409 document_conflict` (stored documents are immutable: spans point into them). Writers are serialised by one advisory lock |
 | `GET` | `/entities?q=` | search entities by name |
 | `GET` | `/entities/{id}` | entity + member records + why each record was linked |
 | `GET` | `/entities/{id}/reconciliations` | every attribute verdict with supporting/conflicting evidence, each span re-verified at read time |
@@ -186,7 +186,7 @@ turns a would-be match into a *possible* pair. None can create a match.
 `build_holders` (batch) and one indexed query (incremental) answer "which legal
 entities use this phone / these premises". Costs, measured: recall on the
 first dev split 0.657 → 0.627 and on generated data 0.969 → 0.966; incremental
-ingest p50 1.9 → 3.1 ms.
+ingest p50 1.9 → about 3 ms (2.4–3.3 ms over six runs).
 
 **Step 4 — Cluster with a cannot-link constraint** (`clustering.py`). Plain
 transitive closure is the classic source of catastrophic merges (A≈B, B≈C, so
@@ -212,10 +212,15 @@ Extraction has two stages, so that a new layout and a new label are separate
 problems:
 
 1. `fields(text)` finds (label, value span) pairs, trying in order: `Label:
-   value` (several per line), dot leaders, pipes, a header row with its value
-   row beneath, aligned columns. A line without a colon counts as a field only
-   if its label is a short phrase without digits whose meaning is known —
-   anything else is prose and is left alone.
+   value` (several per line, including a trailing `Known Label 12-345` without
+   a colon), dot leaders, pipes, a header row with its value row beneath,
+   aligned columns. A line without a colon counts as a field only if its label
+   is a short phrase without digits whose meaning is known — anything else is
+   prose and is left alone. **A table row is one unit**: its cells carry a row
+   number, and if the row names a business other than the one the document has
+   already named, none of it is taken (a schedule of affiliates is not the
+   applicant). A labelled tax id is dropped when a different one is stated
+   earlier in the document.
 2. A label is interpreted by the source type's own table (`LABELS`), then by
    `classify_label` (a vocabulary with "not this" words: a *registered agent's*
    address is not the business's address).
@@ -698,6 +703,11 @@ traces were read to find out why cases stayed unresolved.
 8. **The verdict printed during a run.** Progress lines are truth-free (ids,
    decisions, verifier checks, cost). Whether a decision was *right* appears
    only in the report, in aggregate and per run under `scorer`.
+9. **Reading a held-out case to find a bug.** The session 4 engine merged two
+   businesses on the first set's test split; finding out why meant opening
+   that case. → The split was retired as held-out data in the same session,
+   the regression tests use invented documents, and the results screen shows
+   the split's numbers per engine version with that history in its note.
 
 ### Unsupported claims — the guarantees
 

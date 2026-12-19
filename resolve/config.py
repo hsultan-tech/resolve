@@ -96,6 +96,12 @@ AUTHORITATIVE = 0.80
 # useful, quadratic to compare).
 MAX_BLOCK_SIZE = 50
 
+# One writer at a time. Every change to canonical data (ingest, rebuild, a
+# verified merge or value) first takes this PostgreSQL advisory lock for the
+# length of its transaction, so two requests arriving together are applied one
+# after the other - never interleaved. Reads are not affected.
+WRITE_LOCK_KEY = 7_305_001
+
 # Candidate retrieval by name alone: every distinctive word of a name is an
 # index key, so 'Thornapple Mechanical' and 'Thornapple Mechanical Contractors
 # Inc' are compared even when they share no phone, address or tax id. Words

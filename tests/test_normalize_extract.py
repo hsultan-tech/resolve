@@ -355,3 +355,45 @@ def test_a_distinctive_word_of_the_name_is_enough_to_compare_two_records():
     other = Mention(name_norm="thornapple mechanical", tax_id="999999999")
     assert score_pair(long, other).decision == "non_match"      # two tax ids: nothing to investigate
     assert "tk:mechanical" not in blocking_keys(short)          # a trade is not an identity
+
+
+# The defect behind the one false merge on the first fixture set's test split
+# (found by reading that split, which is therefore no longer held out). The
+# document below is invented; it has the same three properties: the subject's
+# tax id follows its name on one line without a colon, and a table further
+# down lists ANOTHER company with its own tax id.
+AFFILIATE_SCHEDULE = (
+    "COMMERCIAL CREDIT REQUEST - Mill River Bank\n"
+    "Borrower: Orchard Lane Printing, Inc.          Tax ID 47-1234567\n"
+    "Address: 88 W Orchard Ln, Boise, ID 83702     Tel (208) 555-0144\n"
+    "Guarantor: Erin Halloway\n"
+    "\n"
+    "SCHEDULE OF AFFILIATED ENTITIES (not borrowers)\n"
+    "Name                         Tax ID        Ownership           Relationship\n"
+    "Halloway Paper Supply LLC    82-7654321    E. Halloway 100%    Supplier; shares office and phone\n")
+
+
+def test_a_table_about_another_company_does_not_lend_its_tax_id_to_the_document():
+    mention, _ = _identity("application", AFFILIATE_SCHEDULE)
+    assert mention.name_raw == "Orchard Lane Printing, Inc."      # not '... Inc.   Tax ID 47-...'
+    assert mention.tax_id == "471234567"                          # the borrower's own
+    assert (mention.phone, mention.zip) == ("2085550144", "83702")
+
+
+def test_a_row_naming_someone_else_is_skipped_even_when_it_is_the_only_tax_id_with_a_label():
+    """Without the trailing 'Tax ID' on the first line: the borrower then has
+    NO tax id. Missing is safe; the affiliate's would merge two companies."""
+    text = AFFILIATE_SCHEDULE.replace("          Tax ID 47-1234567", "")
+    assert _identity("application", text)[0].tax_id is None
+    # ...and a table that names the document's own subject is still read
+    own = ("ENTITY NAME                  TAX ID        STATUS\n"
+           "ORCHARD LANE PRINTING INC    47-1234567    Active\n")
+    assert _identity("registry", own)[0].tax_id == "471234567"
+
+
+def test_a_labelled_tax_id_is_not_trusted_when_another_one_is_stated_before_it():
+    mention, _ = _identity("application", (
+        "Business Name: Orchard Lane Printing Inc\n"
+        "Parent company Halloway Holdings, 82-7654321, guarantees the facility.\n"
+        "EIN: 47-1234567\n"))
+    assert mention.tax_id is None                                 # two candidates, no way to tell

@@ -55,10 +55,22 @@ def create_app(database_url: str,
         with psycopg.connect(request.app.state.database_url) as conn:
             yield conn
 
-    @app.post("/records", response_model=IngestResult)
+    @app.post("/records", response_model=IngestResult,
+              responses={409: {"description": "document_conflict: same id, different text"}})
     def ingest_record(record: RecordIn, conn: psycopg.Connection = Depends(db)):
-        """Ingest one document. Idempotent on (source_system, external_id)."""
-        result = pipeline.ingest_incremental(conn, record)
+        """Ingest one document. Idempotent on (source_system, external_id): the
+        same document again changes nothing and answers `created: false`. The
+        same id with DIFFERENT text is refused (409 `document_conflict`) -
+        stored documents are immutable, because evidence points into them."""
+        try:
+            result = pipeline.ingest_incremental(conn, record)
+        except pipeline.DocumentConflict as conflict:
+            return JSONResponse(status_code=409, content={
+                "error": "document_conflict", "record_id": conflict.record_id,
+                "stored_content_hash": conflict.stored_hash,
+                "sent_content_hash": conflict.sent_hash,
+                "detail": "this document id is already stored with different text; "
+                          "send a revised document under a new external_id"})
         result["reconciliations"] = queries.entity_reconciliations(conn, result["entity_id"])
         result["open_cases"] = [asdict(c) for c in
                                 investigations.cases_for_entity(conn, result["entity_id"])]

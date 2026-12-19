@@ -11,19 +11,24 @@ the exact text that supports it — or that it cannot tell**.
 > applications, bank documents or court records.
 >
 > **One live model evaluation exists** (2026-12-19, `claude-opus-5-5`, 20
-> held-out hand-written cases): recall 0.544 → 0.684 with no false merge, at an
+> hand-written cases that were held out at the time): recall 0.544 → 0.684 with no false merge, at an
 > estimated $1.90. It is one run on a small synthetic sample; see
 > `ENGINEERING_LOG.md`, session 3, for what it does and does not show. Every
 > other "hybrid" number comes from scripted stand-ins and is labelled as such.
 >
 > That run was measured on the engine at commit `d1e10ba`. The engine has
-> changed since (session 4) and **no model has been run on the current one**.
+> changed since (sessions 4 and 5) and **no model has been run on the current one**.
 >
 > **On a second, later-written fixture set the deterministic engine is much
-> weaker**: recall 0.293, precision 1.000, 2 of 16 cases exact (scripted arms
-> only, no model run). **On the first set's test split the current engine
-> wrongly merges one pair of businesses** (precision 0.969) that the earlier
-> engine kept apart; that defect is open. See `WALKTHROUGH.md` §4–§8.
+> weaker**: recall 0.302, precision 1.000, 2 of 16 cases exact (scripted arms
+> only, no model run).
+>
+> **No clean hold-out remains.** The session 4 engine wrongly merged one pair
+> of businesses on the first set's test split. To find the cause, a case of
+> that split was read and the extractor was changed (session 5): the merge is
+> gone (precision 1.000, recall 0.561) and that split is development material
+> from now on. The second set's cases are unread but it has been measured four
+> times. See `WALKTHROUGH.md` §4–§8 and `ENGINEERING_LOG.md` §39–§41.
 
 ## Try it
 
@@ -33,7 +38,7 @@ uv pip install --python .venv/bin/python fastapi uvicorn "psycopg[binary]" pydan
 
 .venv/bin/python -m pytest                          # tests, against a real PostgreSQL
 .venv/bin/python -m evaluation.run --entities 2000  # generate data, run the pipeline, print measured metrics
-.venv/bin/python -m evaluation.compare              # baseline vs hybrid on held-out fixtures (scripted arms; no model)
+.venv/bin/python -m evaluation.compare              # baseline vs hybrid on the hand-written fixtures (scripted arms; no model)
 .venv/bin/python -m synth.load --entities 500       # load synthetic data into the serving database
 .venv/bin/python -m evaluation.load_fixtures --investigate scripted-oracle   # ...or the hard fixtures, with scripted traces to look at
 .venv/bin/python -m resolve.serve                   # API at http://127.0.0.1:8000  (interactive docs: /docs)
@@ -104,13 +109,15 @@ Also working: a React console (`frontend/`: investigations and traces, entity
 profiles with highlighted source text, evidence graph, add-evidence form,
 usage and budget strip, measured-results screen, demo guide); inference
 budgets, token accounting, bounded concurrency and per-request model choice;
-a three-act demonstration (`demo/`); one live model evaluation on the held-out
-fixtures (on the session-3 engine).
+a demonstration with a reconciliation and a counter-example that stays open
+(`demo/`), runnable on its own database from the console or a terminal; an
+external integration client over the HTTP API (`integration/`, see
+`WALKTHROUGH.md` §10); idempotent ingestion that refuses a changed document
+and serialises writers; one live model evaluation (on the session-3 engine).
 
-Open: one wrongly merged business pair on the first set's test split with the
-current engine (undiagnosed — see `ENGINEERING_LOG.md` §35). Not done: any
-model run on the current engine, on the second set, or on prompt v2; a second
-live run for variance; the demonstration with a real model; automated UI tests.
+Not done: any model run on the current engine, on the second set, or on
+prompt v2; a second live run for variance; the demonstration with a real
+model; a fresh hold-out set; authentication; automated UI tests.
 
 Every `evaluation.compare` run uses databases of its own and prints one line
 per investigation, so it can run in a second terminal while the API and UI stay up.

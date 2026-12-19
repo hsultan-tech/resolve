@@ -290,3 +290,24 @@ def test_two_companies_behind_one_front_desk_stay_two_entities(conn):
     for record in records[2:]:
         pipeline.ingest_incremental(conn, record)
     check()
+
+
+def test_a_borrower_is_not_merged_into_the_affiliate_listed_in_its_own_application(conn):
+    """End to end: the affiliate's tax transcript and the borrower's application,
+    which lists the affiliate in a schedule. Same yard, same phone, same family
+    name - two tax ids, two entities."""
+    from resolve import pipeline
+    from resolve.models import RecordIn
+    from tests.test_normalize_extract import AFFILIATE_SCHEDULE
+
+    def doc(kind, ext, text):
+        return RecordIn(source_type=kind, source_system="s", external_id=ext,
+                        document_date="2024-01-01", raw_text=text)
+    pipeline.run_batch(conn, [
+        doc("application", "borrower", AFFILIATE_SCHEDULE),
+        doc("tax_transcript", "affiliate", "Taxpayer Name: HALLOWAY PAPER SUPPLY LLC\nEIN: 82-7654321\n"
+                                           "Address: 88 W Orchard Ln, Boise, ID 83702\n"),
+    ])
+    tax_ids = dict(conn.execute("SELECT external_id, tax_id FROM source_records"))
+    assert tax_ids == {"borrower": "471234567", "affiliate": "827654321"}
+    assert conn.execute("SELECT count(DISTINCT entity_id) FROM entity_records").fetchone()[0] == 2

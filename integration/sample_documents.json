@@ -1,0 +1,17 @@
+[
+  {"source_type": "application", "source_system": "client_crm", "external_id": "crm-application-2023",
+   "document_date": "2023-02-14",
+   "raw_text": "SMALL BUSINESS LOAN APPLICATION\nBusiness Name: Larkfield Canvas & Awning LLC\nEIN: 47-5550831\nPhone: (802) 555-0131\nBusiness Address: 61 Mill Street, Burlington, VT 05401\nDate Established: 2012-06-04\nAnnual Revenue (FY2022): $612,000\n"},
+  {"source_type": "tax_transcript", "source_system": "client_docs", "external_id": "irs-transcript-2022",
+   "document_date": "2023-04-18",
+   "raw_text": "ACCOUNT TRANSCRIPT\nTaxpayer Name: LARKFIELD CANVAS & AWNING LLC\nEIN: 47-5550831\nAddress: 61 Mill Street, Burlington, VT 05401\nTax Period Ending: Dec. 31, 2022\nGross Receipts: $587,300\n"},
+  {"source_type": "registry", "source_system": "client_docs", "external_id": "sos-summary-2025",
+   "document_date": "2025-02-03",
+   "raw_text": "VERMONT SECRETARY OF STATE - BUSINESS ENTITY SUMMARY\nEntity Name: Larkfield Canvas & Awning LLC\nEntity Status: Active\nFormation Date: 2012-06-04\nPrincipal Office: 300 Pine Street, Williston, VT 05495\n"},
+  {"source_type": "bank_statement", "source_system": "client_docs", "external_id": "bank-statement-2025-03",
+   "document_date": "2025-03-31",
+   "raw_text": "Account Holder: Larkfield Canvas & Awning LLC\nMailing Address: 300 Pine Street, Williston, VT 05495\nStatement Period: 2025-03-01 to 2025-03-31\nTotal Deposits: $51,870.25\n"},
+  {"source_type": "directory", "source_system": "web_directory", "external_id": "listing-rutland",
+   "document_date": "2024-11-20",
+   "raw_text": "Listing Name: Larkfield Canvas & Awning\nLocation: 9 Depot Lane, Rutland, VT 05701\nPhone: 802-555-0199\nCategory: Awnings and canopies\n"}
+]

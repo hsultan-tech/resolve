@@ -29,13 +29,13 @@ def test_new_evidence_turns_an_abstention_into_a_verified_merge(conn):
     assert facts(conn, old)["address"][1].startswith("18 wharf")
     assert "business_status" not in facts(conn, old)
 
-    [case], _ = service.select_identity_cases(conn)
-    assert {case.entity_a, case.entity_b} == {old, new}
+    [case] = [c for c in service.select_identity_cases(conn)[0]
+              if {c.entity_a, c.entity_b} == {old, new}]
     first = service.investigate(conn, case, rule_based_adapter())
     assert first["scripted"] is True and first["cost_usd"] is None
     assert (first["proposal"]["decision"], first["outcome"]) == ("undetermined", "abstained")
     assert conn.execute("SELECT count(*) FROM record_links").fetchone()[0] == 0
-    assert service.select_identity_cases(conn)[0] == []        # not asked again without new evidence
+    assert case not in service.select_identity_cases(conn)[0]  # not asked again without new evidence
 
     # ---- act 2: the filing arrives; only its entity is touched; the case re-opens
     result = pipeline.ingest_incremental(conn, RecordIn(**scenario.CHANGE_OF_OFFICE))
@@ -72,3 +72,35 @@ def test_the_demo_server_labels_the_stand_in_and_serves_the_new_document(conn, d
     served = client.get("/demo/scenario").json()
     assert served["new_evidence"] == scenario.CHANGE_OF_OFFICE
     assert "Synthetic" in served["disclosure"]
+
+
+def test_the_counter_example_stays_open_however_often_it_is_asked(conn):
+    """The other half of the demonstration: questions no document decides. A
+    look-alike listing in another town, and two tax transcripts that disagree."""
+    demo_load.load(conn)
+    sailmaker, listing = [conn.execute(
+        "SELECT er.entity_id FROM entity_records er JOIN source_records s ON s.id = er.record_id "
+        "WHERE s.external_id = %s", (external_id,)).fetchone()[0]
+        for external_id in ("demo-bg-1", "demo-lookalike-listing")]
+    assert sailmaker != listing
+    assert facts(conn, sailmaker)["annual_revenue"] == ("UNRESOLVED", None)
+    before = conn.execute("SELECT entity_id, attribute, status, resolved_value FROM reconciliations "
+                          "ORDER BY 1, 2").fetchall()
+
+    [same_business] = [c for c in service.select_identity_cases(conn)[0]
+                       if {c.entity_a, c.entity_b} == {sailmaker, listing}]
+    [which_value], _ = service.select_claim_cases(conn)
+    for case in (same_business, which_value):
+        run = service.investigate(conn, case, rule_based_adapter())
+        assert run["outcome"] == "abstained" and run["scripted"] is True
+
+    assert conn.execute("SELECT entity_id, attribute, status, resolved_value FROM reconciliations "
+                        "ORDER BY 1, 2").fetchall() == before
+    assert conn.execute("SELECT count(*) FROM record_links").fetchone()[0] == 0
+    # both conflicting figures are still shown; neither was published
+    shown = conn.execute(
+        "SELECT c.value_norm FROM claims c JOIN entity_records er ON er.record_id = c.record_id "
+        "JOIN source_records s ON s.id = c.record_id WHERE er.entity_id = %s "
+        "AND c.attribute = 'annual_revenue' AND s.source_type = 'tax_transcript' ORDER BY 1",
+        (sailmaker,)).fetchall()
+    assert [value for (value,) in shown] == ["1034000.00", "1196400.00"]

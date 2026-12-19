@@ -39,6 +39,21 @@ class MergeRefused(Exception):
     """A merge would put two different tax ids into one entity."""
 
 
+class DocumentConflict(Exception):
+    """A document id that is already stored was sent again with different text.
+    Documents are immutable: evidence spans point into the stored text. A
+    revised document needs a new external_id."""
+
+    def __init__(self, record_id: int, stored_hash: str, sent_hash: str):
+        super().__init__(f"record {record_id} is already stored with different text")
+        self.record_id, self.stored_hash, self.sent_hash = record_id, stored_hash, sent_hash
+
+
+def _one_writer(conn: psycopg.Connection) -> None:
+    """Wait for, and hold until this transaction ends, the single write lock."""
+    conn.execute("SELECT pg_advisory_xact_lock(%s)", (config.WRITE_LOCK_KEY,))
+
+
 # ------------------------------------------------------------ helpers ------
 def _reserve_ids(conn: psycopg.Connection, table: str, n: int) -> list[int]:
     """Take n ids from a table's sequence so rows can be bulk-loaded with COPY
@@ -120,6 +135,7 @@ def ingest_batch(conn: psycopg.Connection, records: list[RecordIn]) -> dict:
 # ------------------------------------------------- batch: resolve all ------
 def resolve_all(conn: psycopg.Connection) -> dict:
     """Rebuild every entity from scratch from the stored records."""
+    _one_writer(conn)
     timings: dict[str, float] = {}
     t = time.perf_counter()
     rows = conn.execute(
@@ -308,12 +324,16 @@ def ingest_incremental(conn: psycopg.Connection, r: RecordIn) -> dict:
     whether that entity is new, and which entities were merged because the new
     record connected them.
     """
+    _one_writer(conn)             # two identical requests at once: the second waits, then sees the first
     existing = conn.execute(
-        "SELECT s.id, er.entity_id FROM source_records s "
+        "SELECT s.id, er.entity_id, s.content_hash FROM source_records s "
         "LEFT JOIN entity_records er ON er.record_id = s.id "
         "WHERE s.source_system = %s AND s.external_id = %s",
         (r.source_system, r.external_id)).fetchone()
     if existing:
+        conn.commit()                                 # nothing was written: this releases the lock
+        if existing[2] != content_hash(r.raw_text):
+            raise DocumentConflict(existing[0], existing[2], content_hash(r.raw_text))
         return {"record_id": existing[0], "created": False, "entity_id": existing[1],
                 "entity_created": False, "merged_entity_ids": [], "candidates_compared": 0}
 
@@ -432,6 +452,7 @@ def ingest_incremental(conn: psycopg.Connection, r: RecordIn) -> dict:
 def merge_entities(conn: psycopg.Connection, entity_a: int, entity_b: int) -> int:
     """Merge two entities; returns the surviving id. Re-checks the tax-id rule
     against the database, whatever the caller believes."""
+    _one_writer(conn)
     tax_ids = _entity_tax_ids(conn, [entity_a, entity_b])
     if len(tax_ids[entity_a] | tax_ids[entity_b]) > 1:
         raise MergeRefused(f"entities {entity_a} and {entity_b} carry different tax ids")
@@ -445,6 +466,7 @@ def apply_claim_resolution(conn: psycopg.Connection, reconciliation_id: int, val
                            investigation_id: int, rationale: str) -> None:
     """Publish a candidate value chosen by a verified investigation. The value
     must be one of the stored candidates; its claims become the support."""
+    _one_writer(conn)
     row = conn.execute(
         "SELECT status, candidates, supporting_claim_ids, conflicting_claim_ids "
         "FROM reconciliations WHERE id = %s FOR UPDATE", (reconciliation_id,)).fetchone()

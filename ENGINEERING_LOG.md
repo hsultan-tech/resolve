@@ -886,3 +886,226 @@ seen in a browser: 409, 503, 422 (coded; 422 and 409 are covered by API tests).
 36. The verifier still rejects true merges that have no cross-reference in an
     authoritative source — by design; it is why the oracle stops at 0.509 on
     hard2.
+
+---
+
+## 2026-12-19 — Session 5: the remaining false merge, an integration client, a live-ready demo
+
+Brief: diagnose the remaining false merge (retiring the test split if needed),
+fix it with a regression test, record the contamination; an external client
+over the real HTTP API; verify idempotency, duplicate ingestion, incremental
+updates and provider failure; make the demo show reconciliation *and*
+abstention and ready it for a real model on an isolated database; integration
+section in the walkthrough; final review; commit. **No paid call was made in
+this session** (this shell has no credentials). All data is synthetic.
+
+### 39. The false merge on the first set's test split — root cause
+
+Diagnosed by reading held-out material (see the contamination record, §40).
+Case `17_shared_address_castellano…`: a loan application for one company that
+contains a table of its *affiliates*:
+
+```
+Borrower: <company A>, Inc.              Tax ID <A's id>
+...
+SCHEDULE OF AFFILIATED ENTITIES (not borrowers)
+Name                Tax ID        Ownership      Relationship
+<company B> LLC     <B's id>      ...            ...
+```
+
+The record was extracted with **B's tax id** and the name
+`"<company A>, Inc.              Tax ID <A's id>"`. An equal tax id is +12, so
+the application merged with B's records (edge: tax id equal, name similarity
+0.46, address equal; score 11.0). It was not a matching or clustering error:
+the matcher did what an equal tax id tells it to do. Two extraction defects,
+both introduced in session 4 with structured extraction:
+
+1. `fields()` read a header row plus the row under it as fields **of the
+   document**, wherever the table stood. A table row describes one thing; here
+   it described someone else.
+2. On a colon line, a second pair without a colon (`… Inc.      Tax ID 23-…`)
+   was not split off, so the borrower's own tax id was never read (first
+   occurrence wins) and it polluted the name.
+
+The session-3 engine did not have the defect because it did not read tables at
+all — which is also why it had no false merge there.
+
+Fix (`resolve/extract.py`; nothing in matching, clustering or the verifier changed):
+
+- **A table row is a unit.** `fields()` now yields a `row` number with every
+  cell of a header-row table. If the row has a name cell and the document has
+  already named a different business (similarity < `MATCH_MIN_NAME_SIMILARITY`),
+  the whole row is about someone else: none of its cells is taken, and the
+  fallback searches for a lone tax id or phone skip that line too. A table in
+  a document that has not named anyone yet (a registry search result) is read
+  as before.
+- **A trailing labelled value on a colon line is its own field**:
+  `Label: value      Known Label 12-3456789` (2+ spaces, a known label of at
+  most three words, a value containing a digit).
+- **A labelled tax id is not trusted when a different one is stated earlier in
+  the document**: the record then gets no tax id. Missing costs recall; a wrong
+  one merges two companies.
+
+Regression tests, all on invented documents (an invented printer and its
+invented affiliate; no fixture text): three in `tests/test_normalize_extract.py`
+(the table is not lent to the document; the row is skipped even when it holds
+the only labelled tax id, while a table about the document's own subject is
+still read; a labelled tax id after a foreign one is dropped) and one end to
+end in `tests/test_matching_clustering.py` (the borrower's application and the
+affiliate's transcript stay two entities, each with its own tax id). The second
+extraction test was written before its fix and failed first: the fallback
+"exactly one tax id in the document" search still picked up the skipped row.
+
+### 40. Contamination record for this session
+
+- **Read:** one case file of the first set's **test** split
+  (`evaluation/fixtures/hard/cases/17_…json`: its application document), and
+  the output of a diagnostic script that lists false-merge record pairs with
+  their edges for the whole split (only that case had any). Authorised by the
+  user for this purpose.
+- **Changed afterwards in `resolve/`:** `extract.py`, as described in §39.
+- **Consequence:** the `hard` test split is **retired as held-out data**. With
+  session 3 (traces read) and now this, every number the session-5 engine
+  produces on it is a development number. `CLAUDE.md` rules 11, 12 and 16 say so.
+- **Still valid:** the live result (recall 0.544 → 0.684, engine `d1e10ba`)
+  was measured before either reading and is unaffected — for that engine.
+- **`hard2`** (second set): its case files are still unread. It was measured a
+  **fourth** time in aggregate, after this engine change — a change developed
+  on the first set only, so this measurement is the nearest thing to an unseen
+  test of the fix. It is still not a clean hold-out (four looks, an engine
+  change between each; the guard added in session 4 was a reaction to look 2).
+- No fixture text, case id or truth value was copied into `resolve/` or into a test.
+
+### 41. Measured results (scripted arms only; no model was called)
+
+`python -m evaluation.compare --fixtures <set> --split <split> --quiet --out evaluation/results/compare_<set>_<split>_2026-12-19_s5_scripted.json`
+
+| set | engine | precision | recall | false-merge pairs | cases exact | facts ok / wrong / abstained | scripted oracle recall (NOT AI) |
+|---|---|---|---|---|---|---|---|
+| dev2 (development) | session 4 `890132b` | 1.000 | 0.443 | 0 | 1 of 10 | 36 / 6 / 8 | 0.671 |
+| | session 5 | 1.000 | 0.443 | 0 | 1 of 10 | 36 / 6 / 8 | 0.671 |
+| first set, dev split | session 4 | 1.000 | 0.627 | 0 | 8 of 16 | 43 / 4 / 6 | 0.925 |
+| | session 5 | 1.000 | 0.627 | 0 | 8 of 16 | 43 / 4 / 6 | 0.925 |
+| first set, test split (**development from now on**) | session 3 `d1e10ba` | 1.000 | 0.544 | 0 | 7 of 20 | 44 / 8 / 11 | 0.781 |
+| | session 4 | 0.969 | 0.544 | **2** | 6 of 20 | 42 / 10 / 11 | 0.763 |
+| | session 5 | 1.000 | 0.561 | 0 | 7 of 20 | 44 / 8 / 11 | 0.781 |
+| second set (unread; 4th aggregate look) | session 3 | 0.971 | 0.284 | 1 | 2 of 16 | 35 / 12 / 38 | 0.379 |
+| | session 4 | 1.000 | 0.293 | 0 | 2 of 16 | 55 / 11 / 19 | 0.509 |
+| | session 5 | 1.000 | 0.302 | 0 | 2 of 16 | 55 / 11 / 19 | 0.517 |
+
+- The false merge is gone and nothing else moved on the two development sets.
+- Recall rose slightly on the test split (0.544 → 0.561) and on the second set
+  (0.293 → 0.302): trailing labelled values (a phone, a tax id) are now read.
+- Scripted adversary: no false merge added on any set.
+- Injection guard: unchanged — 1 of 2 planted injections flagged on the first
+  test split and on the second set; on both, a scripted arm's applied proposal
+  cites the unflagged document. No false merge resulted.
+- The second-set run was made before the write-lock change of §42. That change
+  does not touch decisions: the three readable sets were measured before and
+  after it and every score in the saved reports is identical. The second set
+  was deliberately not measured a fifth time.
+
+`python -m evaluation.run --entities 2000 --seed 7 --holdout 500`: precision
+1.000, recall 0.9657, 0 false-merge pairs; reconciliation precision 0.9992,
+coverage 0.897; incremental p50 2.43 ms, p95 3.51 ms.
+`… --seed 2002 --profile hard --holdout 500`: precision 1.000, recall 0.9162, 0
+false-merge pairs; reconciliation precision 0.9977, coverage 0.821; incremental
+p50 2.41 ms, p95 3.47 ms. Entity-resolution and reconciliation figures are
+identical to session 4. **The latencies are noisy:** a first pair of runs in
+this session, while other work was running on the machine, printed p50 2.99 /
+p95 6.32 ms and 3.00 / 4.31 ms; session 4 printed 3.12 / 4.25 and 3.31 / 4.47.
+Read them as "about 3 ms", not as an improvement.
+
+Each saved report belongs to one engine version (the tag in its file name);
+`evaluation/summary.py` now carries that mapping and the console's results
+screen shows, per set, one line per engine version.
+
+### 42. Ingestion: idempotency, duplicates, concurrency (`pipeline.py`, `api.py`)
+
+Checked over real HTTP by `tests/test_integration_client.py` (a uvicorn server
+on a socket, a standard-library client):
+
+- **Same document again** → `created: false`, same record and entity, identical
+  facts, `/stats` unchanged. (Existed; now also tested over HTTP.)
+- **Same id, different text** → was silently answered "already stored" with the
+  old text. Now **409 `document_conflict`** with both content hashes; nothing
+  changes. Stored documents are immutable because evidence spans point into
+  them; a revised document needs a new `external_id`.
+- **The same documents from 8 workers at once** (30 requests, 5 documents) →
+  5 records, the same entities as one worker. This needed a change: canonical
+  writes (`ingest_incremental`, `resolve_all`, `merge_entities`,
+  `apply_claim_resolution`) now take one PostgreSQL advisory lock
+  (`config.WRITE_LOCK_KEY`) for their transaction, so writers are applied one
+  after another. Before, two identical requests in the same instant could both
+  pass the "already stored?" check and one failed on the unique constraint.
+  Reads are not affected. One writer at a time is a throughput ceiling for
+  incremental ingest, set by the per-record time measured in §41; bulk loads
+  use `run_batch`. The ceiling itself was not measured.
+- **Incremental update** → new evidence joins one entity, only that entity is
+  recomputed, the question about it re-opens, and after a verified merge a
+  formerly `INSUFFICIENT_EVIDENCE` fact is resolved.
+- **Provider failure** (a stand-in adapter whose every call raises the
+  retryable error) → the run retries, ends `completed / model_error`, no
+  proposal, no entity or fact changed, nothing left `running`, and ingestion
+  keeps working. **No credentials** → 503 `investigation_unavailable`,
+  profiles still served.
+
+### 43. External integration client (`integration/`)
+
+`integration/client.py`: a client for the HTTP API using only the standard
+library (`urllib`, `json`); it imports nothing from `resolve`.
+`integration/onboarding_service.py`: an example consumer — a client's
+onboarding service that sends its documents (each one twice, as after a
+retry), reads the canonical profile without ever turning an abstention into a
+value, optionally asks for investigations and survives every refusal, sends
+later evidence, and writes what it would store (values with evidence, plus a
+manual-review list). Bundled documents are synthetic. Tested end to end over
+HTTP with the rule-based stand-in: 1 business found in two record sets, an
+abstention, new evidence, a verified merge, and a look-alike listing that
+stays apart.
+
+### 44. Demonstration: reconciliation and abstention, ready for a real model
+
+- **Counter-example added** (`demo/scenario.py`): a sailmaker with a look-alike
+  listing in another town (an identity question no document decides) and two
+  tax transcripts with different receipts for one year (a value conflict of
+  equal authority: `UNRESOLVED`). With the stand-in both investigations
+  abstain; entities and facts are unchanged afterwards (tested).
+  For a value conflict the verifier additionally requires *new* evidence, so
+  even a model that picked a figure could not change it.
+- **Isolated database:** `demo.load` and `demo.serve` take `--pgdata DIR` (a
+  separate embedded PostgreSQL) and `demo.serve` takes `--port`; the budget
+  comes from `RESOLVE_INVESTIGATION_BUDGET_USD` and is printed at start.
+- **`demo/acts.py`:** the acts from a terminal, over HTTP, through
+  `integration/client.py`. It reports what the API answered and decides
+  nothing. Against a server with a real model it starts nothing without
+  `--confirm-live` (tested with a stand-in that fails the test if called).
+- Rehearsed with the stand-in on its own database and ports (API 8790, budget
+  $1.00, console 5191): act 1 abstained → act 2 stored as record 13, question
+  re-opened → act 3 applied, 5 of 5 verifier checks, entity 1 has 7 records →
+  counter-example: 2 abstentions, "UNCHANGED". Seen in Chrome on a snapshot of
+  the committed frontend: the same sequence through the demo guide, the
+  measured-results screen with the engine history, the budget strip showing
+  "$0.0000 of $1.00"; no application errors in the console.
+  **Not verified: any of this with a real model.**
+- While this session ran, a second session was restyling `frontend/` in the
+  same working tree. This commit contains only this session's changes
+  (`api.ts`, `DemoGuide.tsx`, the engine-history table in `MeasuredPage.tsx`,
+  `measured.json`); the visual review was done on that state, not on the
+  restyled one.
+
+### 45. Limitations added or confirmed this session
+37. The first set's test split is no longer held out (§40). The only set whose
+    cases are unread has been measured four times.
+38. The row rule needs the document to have named its subject *before* the
+    table, and the row to have a name cell. A foreign table that comes first,
+    or has no name column, is still read as the document's own.
+39. A document that states two tax ids with the foreign one first now gets no
+    tax id at all — safe, and a loss of recall.
+40. One writer at a time (§42). No queue, no retry-after header.
+41. `document_conflict` means a corrected document must get a new id; there is
+    no versioning of documents and no way to retract one.
+42. The integration client has no authentication because the API has none.
+43. The demonstration with a real model has still not been run; the counter-
+    example's outcome with a real model is expected (the verifier cannot apply
+    a change there) but unobserved.

@@ -21,8 +21,12 @@ uv pip install --python .venv/bin/python fastapi uvicorn "psycopg[binary]" pydan
 .venv/bin/python -m evaluation.compare --fixtures dev2 --split all   # the second DEVELOPMENT set (may be read)
 .venv/bin/python -m evaluation.summary          # saved reports -> frontend/public/measured.json (aggregates only)
 .venv/bin/python -m demo.load                   # the three-act demonstration into the serving DB (wipes it)
+.venv/bin/python -m demo.load --pgdata ~/.cache/resolve/pgdata-demo   # ...or into its own PostgreSQL (use this for recordings)
 .venv/bin/python -m demo.serve --adapter rule-based   # API for rehearsal: SCRIPTED stand-in, no model, no cost
 .venv/bin/python -m demo.serve --adapter live   # API for recording: a real model; needs credentials, costs cents
+.venv/bin/python -m demo.serve --pgdata ~/.cache/resolve/pgdata-demo --adapter rule-based --port 8790   # isolated rehearsal
+.venv/bin/python -m demo.acts --base-url http://127.0.0.1:8790   # the acts from a terminal over HTTP; --confirm-live for a real model
+.venv/bin/python -m integration.onboarding_service --base-url http://127.0.0.1:8790   # an external client; --investigate may cost money on a live server
 cd frontend && npm install && npm run dev       # UI on :5173, forwards /api to RESOLVE_API (default http://127.0.0.1:8000)
 cd frontend && npm run build                    # type-check (strict) and bundle
 .venv/bin/python -m synth.load --entities 500   # put synthetic data into the serving DB (wipes it)
@@ -33,8 +37,9 @@ PostgreSQL: set `RESOLVE_DATABASE_URL` to use your own server. If unset, an
 embedded PostgreSQL 16 (`pgserver`) is started under `~/.cache/resolve/`
 (the data directory must not contain spaces — this repo's path does).
 
-Databases never shared: the serving API uses `~/.cache/resolve/pgdata`;
-`evaluation.run` uses `pgdata-eval`; every `evaluation.compare` arm creates and
+Databases never shared: the serving API uses `~/.cache/resolve/pgdata`; the
+demo, when given `--pgdata`, its own directory (`pgdata-demo`);
+`evaluation.run` uses `pgdata-eval` (one database: never run two at once); every `evaluation.compare` arm creates and
 drops its own database `cmp_<pid>_<arm>` (server under `pgdata-compare`), so
 evaluations can run in parallel with each other and with the API; tests start
 a throwaway server. Never point a test or an evaluation at the serving DB.
@@ -60,12 +65,13 @@ a throwaway server. Never point a test or an evaluation at the serving DB.
 | `resolve/investigate/service.py` | select cases, run, store the trace, apply accepted proposals | yes — investigation tables; canonical writes go through `pipeline.py` |
 | `synth/generate.py` | synthetic world + noisy documents + truth | no |
 | `evaluation/metrics.py`, `run.py` | metrics against generated truth | reads results |
-| `evaluation/fixtures/hard/cases/` | hand-written held-out cases **with truth — never read these from `resolve/`** | no |
+| `evaluation/fixtures/hard/cases/` | first hand-written set **with truth — never read these from `resolve/`**. Both splits are development material now (the test split was retired in session 5) | no |
 | `evaluation/fixtures.py`, `compare.py` | fixture loader/scorer; baseline vs hybrid | reads results |
 | `evaluation/fixtures/hard2/cases/` | second held-out set by a later author; **held out as a whole** (`--fixtures hard2 --split all`) | no |
 | `evaluation/fixtures/dev2/cases/` | second **development** set (10 cases, varied layouts): read it, tune on it | no |
-| `evaluation/summary.py` | saved reports → `frontend/public/measured.json`; aggregates and provenance only | no |
-| `demo/` | hand-written demo scenario, loader, server, and a rule-based SCRIPTED stand-in; not an evaluation; `resolve/` must not import it | writes the serving DB (wipes it) |
+| `evaluation/summary.py` | saved reports → `frontend/public/measured.json`; aggregates and provenance only; `ENGINES` maps each report to its engine version | no |
+| `demo/` | hand-written demo scenario (a reconciliation and a counter-example that must stay open), loader, server, terminal runner (`acts.py`), and a rule-based SCRIPTED stand-in; not an evaluation; `resolve/` must not import it | writes the serving DB, or its own with `--pgdata` (wipes it) |
+| `integration/` | an external system's view: a standard-library HTTP client and an example consumer service. **Imports nothing from `resolve/`** | HTTP only |
 | `evaluation/load_fixtures.py`, `show_run.py` | fill the **serving** DB for the UI: fixture documents, or a saved run restored exactly | writes the serving DB (wipes it) |
 | `evaluation/results/` | saved reports; live ones contain full traces of held-out documents | no |
 | `frontend/src/api.ts` | TypeScript types mirroring `resolve/models.py` — change both together | HTTP only |
@@ -98,12 +104,16 @@ a throwaway server. Never point a test or an evaluation at the serving DB.
 10. **Documents are untrusted.** Document text reaches a model only inside
     `untrusted_document_text`. Never put it in a system prompt or a tool description.
 11. **Scripted is not AI.** A `ScriptedAdapter` result is never described as a
-    model result. The hard fixtures are held out: do not tune `resolve/` on
-    them; if you change the engine after reading their results, say so in the log.
+    model result. If you change the engine after reading an evaluation's
+    results, say so in the log, with what was read.
 12. **Prompts are versioned, never edited.** Add a new entry to
-    `harness.SYSTEM_PROMPTS`; a measurement names its version. The `hard` test
-    split has been read (session 3): validate prompt or verifier changes on
-    `dev`, then once on `hard2`. Do not read `hard2` case files.
+    `harness.SYSTEM_PROMPTS`; a measurement names its version. **Nothing is a
+    clean hold-out any more.** The `hard` test split was read twice (traces in
+    session 3; a case file in session 5, followed by an extractor change): it
+    is development material, and its numbers must not be called held-out.
+    `hard2` is the only set whose case files are unread — **do not read them** —
+    and it has been measured four times in aggregate. A new claim of
+    generalisation needs a new set.
 13. **The UI shows what the API returned.** No mock data; an abstention is
     never shown as a value; document text is rendered as text, never as HTML;
     a scripted run always carries its "SCRIPTED — not AI" label.
@@ -118,8 +128,15 @@ a throwaway server. Never point a test or an evaluation at the serving DB.
     never in Git, never in `frontend/`.
 16. **A number names its engine.** The live result (recall 0.544 → 0.684)
     was measured on commit `d1e10ba`. Do not put it next to a baseline from a
-    later engine. hard2 has been measured three times in aggregate; a fourth
-    look after an engine change must be disclosed the same way.
+    later engine. Saved reports carry an engine tag in their file name
+    (`_scripted` = `d1e10ba`, `_s4b` = `890132b`, `_s5` = the commit after it);
+    a new engine gets a new tag and a new entry in `summary.ENGINES`. hard2 has
+    been measured four times in aggregate; a fifth look after an engine change
+    must be disclosed the same way.
+17. **Stored documents are immutable; one writer at a time.** The same
+    `(source_system, external_id)` with other text is refused (409), because
+    evidence spans point into the stored text. Every function that changes
+    canonical data takes `pipeline._one_writer` first.
 
 ## Conventions
 

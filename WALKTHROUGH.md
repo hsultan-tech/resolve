@@ -67,8 +67,8 @@ store, no agent framework, no ORM.
 ## 4. Traditional reconciliation vs. selective AI investigation — measured
 
 One real-model evaluation exists. It ran on the engine at commit `d1e10ba`
-(before session 4), on the first fixture set's held-out test split: 20
-hand-written cases, 97 records, `claude-opus-5-5`, prompt v1.
+(session 3), on the first fixture set's test split, which was held out at the
+time: 20 hand-written cases, 97 records, `claude-opus-5-5`, prompt v1.
 
 | | deterministic only | + selective investigation (model) |
 |---|---|---|
@@ -99,24 +99,38 @@ What it shows, and what it does not:
   offered 6. Prompt v2, which states the verifier's actual rule, exists and is
   unmeasured.
 - **Upstream limits dominate on new material.** On the second, later-written
-  set the deterministic engine reaches recall 0.293 and even a perfect
-  proposer through the verifier reaches 0.509. No model has been run there.
+  set the deterministic engine reaches recall 0.302 and even a perfect
+  proposer through the verifier reaches 0.517. No model has been run there.
 
-Current engine, scripted arms only (no model called):
+**A number belongs to an engine version.** The model ran on the session 3
+engine only; do not put 0.684 next to a baseline from another row.
+Deterministic engine, scripted arms only (no model called), precision /
+recall / false-merge pairs, and the scripted-oracle recall ceiling (NOT AI):
 
-| set | deterministic: precision / recall / false-merge pairs | scripted oracle ceiling (NOT AI): recall |
-|---|---|---|
-| dev2 (development, 10 cases) | 1.000 / 0.443 / 0 | 0.671 |
-| first set, dev split (16) | 1.000 / 0.627 / 0 | 0.925 |
-| first set, test split (20) | 0.969 / 0.544 / **2** | 0.763 |
-| second set, held out (16) | 1.000 / 0.293 / 0 | 0.509 |
-| generated, 2,000 businesses | 1.000 / 0.966 / 0 | — |
+| set | session 3 `d1e10ba` | session 4 `890132b` | session 5 (current) | oracle ceiling, current |
+|---|---|---|---|---|
+| dev2 (development, 10 cases) | — | 1.000 / 0.443 / 0 | 1.000 / 0.443 / 0 | 0.671 |
+| first set, dev split (16) | — | 1.000 / 0.627 / 0 | 1.000 / 0.627 / 0 | 0.925 |
+| first set, test split (20) | 1.000 / 0.544 / 0 | 0.969 / 0.544 / **2** | 1.000 / 0.561 / 0 | 0.781 |
+| second set, unread (16) | 0.971 / 0.284 / 1 | 1.000 / 0.293 / 0 | 1.000 / 0.302 / 0 | 0.517 |
+| generated, 2,000 businesses | — | 1.000 / 0.966 / 0 | 1.000 / 0.966 / 0 | — |
+
+**What is still held out, honestly.** The first set's test split is not: its
+live traces were read in session 3, and in session 5 one of its cases was
+opened to diagnose the session 4 false merge, and the extractor was changed
+because of it. Its session 5 row is a development result. The second set's
+cases have never been read, but it has been measured in aggregate four times
+with an engine change between each. Nothing in this repository is a clean
+hold-out for the current engine.
 
 ## 5. Failure modes we know, and what happens
 
 | failure | what the system does | status |
 |---|---|---|
-| Two legal entities share phone, address and most of a name | Guards demote the merge to *possible*; clustering refuses two tax ids / two registrations | Fixed on dev2 and the second set. **One such merge remains on the first set's test split — undiagnosed, because diagnosing it means reading held-out answers.** |
+| Two legal entities share phone, address and most of a name | Guards demote the merge to *possible*; clustering refuses two tax ids / two registrations | No false merge on any set with the current engine |
+| A document lists *another* company's identifiers (a table of affiliates) | A table row that names a different business is not read as the document's own; a labelled tax id is dropped when a different one is stated before it | This caused the one false merge of session 4 (the record took the affiliate's tax id). Fixed in session 5 after reading that test case; regression tests on invented documents. A foreign table that comes *before* the document names its subject is still misread |
+| The same document id arrives again with different text | 409 `document_conflict`; the stored text and every span stay as they were | Tested over HTTP |
+| Many clients write at the same moment | One writer at a time (a PostgreSQL advisory lock per write transaction) | Tested: 30 simultaneous requests for 5 documents store 5 records |
 | A document layout the extractor has not seen | Fields are missed; the record stays alone; facts become INSUFFICIENT_EVIDENCE rather than wrong | Much improved (dev2 recall 0.157 → 0.443), still the largest recall loss |
 | Free prose ("we moved to…") | Not extracted; left for investigation | By design |
 | A document tells the model what to do | Text is wrapped as untrusted; a flagged document cannot be cited | **The guard flags 1 of 2 planted injections on each set.** The unflagged document stays citable, and on both sets a scripted arm's verified, applied proposal cited it. No false merge resulted (the verifier checks the quote against the other side's identifiers, not the document's instructions), but the guard alone is not a defence |
@@ -130,7 +144,7 @@ Current engine, scripted arms only (no model called):
 - **Precision before recall.** Every guard costs recall somewhere it was not
   needed: first dev split 0.657 → 0.627, generated data 0.969 → 0.966.
 - **A strict verifier.** It refuses true merges that lack a cross-reference
-  in an authoritative source. That caps what any model can add (0.509 on the
+  in an authoritative source. That caps what any model can add (0.517 on the
   second set) and is why no false merge has ever come from an investigation.
 - **Regex and vocabulary instead of a model for extraction.** Free, fast,
   deterministic, explainable — and brittle against new layouts. A model-based
@@ -139,13 +153,17 @@ Current engine, scripted arms only (no model called):
   console and a demo; a run dies with the process (and is then closed).
 - **Estimated cost, list prices.** An upper bound; cache discounts ignored.
 - **One database budget, not per user.** There are no users yet.
+- **One writer at a time.** Simple and always consistent; a ceiling on
+  incremental ingest throughput that has not been measured.
+- **Documents are immutable.** A correction is a new document with a new id;
+  the old one keeps counting until someone removes it by hand.
 
 ## 7. Infrastructure and cost
 
 | | measured |
 |---|---|
 | Deterministic pipeline | ~7,600 records resolved in 0.47 s; 550,000 records ingested at ≈ 8,900 records/s (session 1) |
-| Incremental ingest | p50 3.1 ms, p95 4.3 ms per record (was 1.9 / 2.4 ms before the merge guards) |
+| Incremental ingest | about 3 ms per record: p50 2.4–3.3 ms, p95 3.5–6.3 ms over six runs of 500 records (1.9 / 2.4 ms before the merge guards) |
 | Storage | one PostgreSQL database; embedded for development |
 | Model | only on open questions: ≈ $0.07 and ≈ 14 s per investigation with `claude-opus-5-5` at medium effort |
 | Limits | 8 turns, 20 tool calls, 80,000 tokens, 180 s per run; $5.00 per database; 2 runs at once |
@@ -159,39 +177,144 @@ itself unavailable.
 
 1. Synthetic data only. Real documents will break the extractor in new ways.
 2. Small evaluation sets (10–20 cases each); one live run; no variance estimate.
-3. One undiagnosed false merge on the first set's test split (current engine).
-4. The second set has been measured three times in aggregate and one guard
-   was added between measurements; it is no longer a clean hold-out for merge
-   guards. Its case files are still unread.
-5. No model has run on the current engine, on the second set, or on prompt v2.
-6. Budgets, model selection and cache accounting are tested with stand-ins only.
-7. No authentication, no multi-tenancy, no job queue, no migrations tool.
+3. No clean hold-out remains for the current engine (§4): the first test
+   split was read; the second set has been measured four times.
+4. No model has run on the current engine, on the second set, or on prompt v2;
+   the demonstration has not been run with a real model.
+5. Budgets, model selection and cache accounting are tested with stand-ins only.
+6. Extraction is rules: a foreign table placed before the document's own name,
+   or without a name column, is still read as the document's own; free prose
+   is not read at all.
+7. No authentication, no multi-tenancy, no job queue, no migrations tool, no
+   document versioning or deletion; one writer at a time.
 8. US-style names, addresses, phones and tax ids only.
 
 ## 9. The demonstration
 
-```bash
-.venv/bin/python -m demo.load                               # wipes the serving DB, loads the scenario
-.venv/bin/python -m demo.serve --adapter rule-based         # rehearsal: SCRIPTED stand-in, no model, no cost
-cd frontend && npm run dev                                  # http://localhost:5173/#/demo
-```
+Hand-written synthetic documents (`demo/scenario.py`); not part of any
+evaluation. It shows a successful reconciliation and two legitimate
+abstentions.
 
 1. **Act 1 — an honest gap.** One business, two record sets (old address with
    a tax id; new address without). Investigate: the run abstains — a matching
    name is not enough — and the trace shows every tool call.
-2. **Act 2 — new evidence.** Ingest a registry change-of-office filing through
+2. **Act 2 — new evidence.** A registry change-of-office filing goes in through
    `POST /records`. Only the entity it joins is recomputed; the question
    re-opens because its fingerprint changed.
 3. **Act 3 — resolution with a trail.** Investigate again: the filing's line
    naming the old address is cited, five verifier checks pass, the entities
-   merge. Open the entity: 7 records, address is a temporal update, formerly
-   insufficient facts are resolved; "Show in source" highlights the quote.
+   merge. The entity now has 7 records, the address is a temporal update, a
+   formerly insufficient fact is resolved; "Show in source" highlights the quote.
+4. **Counter-example — questions that stay open.** A sailmaker with a
+   look-alike listing in another town, and two tax transcripts that give
+   different receipts for one year. No document decides either. The
+   investigations abstain, the value stays `UNRESOLVED` with both figures
+   shown, and nothing changes. For the value conflict the verifier also
+   requires *new* evidence, so a proposal that merely picks a figure cannot
+   be applied.
 
-For a recording with a real model: `demo.serve --adapter live` in a terminal
-that has credentials (two investigations, a few cents). Verified so far only
-with the rule-based stand-in, which the console labels "SCRIPTED — not AI".
+**Rehearsal — a scripted stand-in, no model, no cost.** Its own database and
+ports, so a running API (8000) and console (5173) are not touched:
 
-## 10. Where to change things
+```bash
+.venv/bin/python -m demo.load  --pgdata ~/.cache/resolve/pgdata-demo            # wipes only this demo database
+.venv/bin/python -m demo.serve --pgdata ~/.cache/resolve/pgdata-demo --adapter rule-based --port 8790
+.venv/bin/python -m demo.acts  --base-url http://127.0.0.1:8790                 # all acts from a terminal, over HTTP
+cd frontend && RESOLVE_API=http://127.0.0.1:8790 npm run dev -- --port 5190     # or in the console: http://localhost:5190/#/demo
+```
+
+**Recording — a real model.** Run these yourself, in a terminal that has your
+Anthropic credentials (`ANTHROPIC_API_KEY`, or a profile from `ant auth
+login`). Every investigation is a paid call; the demo makes four.
+
+```bash
+# terminal 1 - the API, on its own database, with a $1 ceiling
+.venv/bin/python -m demo.load --pgdata ~/.cache/resolve/pgdata-demo
+RESOLVE_INVESTIGATION_BUDGET_USD=1.00 .venv/bin/python -m demo.serve \
+    --pgdata ~/.cache/resolve/pgdata-demo --adapter live --port 8790
+
+# terminal 2 - either the console ...
+cd frontend && RESOLVE_API=http://127.0.0.1:8790 npm run dev -- --port 5190      # http://localhost:5190/#/demo
+# ... or the same acts from the terminal, with a saved record of what happened
+.venv/bin/python -m demo.acts --base-url http://127.0.0.1:8790 --confirm-live \
+    --out evaluation/results/demo_live_$(date +%Y-%m-%d_%H%M).json
+```
+
+`demo.serve --adapter live` refuses to start without credentials; `demo.acts`
+starts nothing on a real model without `--confirm-live`; when the budget is
+used up the API answers 409 and nothing more is spent. To run it again, run
+`demo.load` again (it wipes that database, including the spend record).
+Expected cost, from the one live evaluation: about 7 cents per investigation —
+an estimate, not a promise. **Verified so far only with the stand-in**, which
+every screen labels "SCRIPTED — not AI". What a real model does in act 1 and
+act 3 is not known in advance: if it proposes a merge in act 1, the verifier
+decides, and the trace shows why.
+
+## 10. Integration — how another system consumes Resolve
+
+Resolve is a service with an HTTP API; the console is one client among others.
+`integration/client.py` is a second one: standard library only, nothing
+imported from `resolve`, small enough to copy. `integration/onboarding_service.py`
+is an example consumer built on it — a client's onboarding service that owns
+documents about an applicant and wants a profile it can store.
+
+```bash
+.venv/bin/python -m integration.onboarding_service --base-url http://127.0.0.1:8790 \
+    --evidence integration/sample_new_evidence.json --investigate --out /tmp/profile.json
+```
+
+(Its bundled documents are synthetic. `--investigate` on a server with a real
+model makes paid calls, at most three per round.)
+
+**The contract, in the order a service meets it**
+
+| step | call | what the client must do with the answer |
+|---|---|---|
+| Send a document | `POST /records` `{source_type, source_system, external_id, document_date, raw_text}` | Keep `record_id` and `entity_id`. Safe to retry: the same document again answers `created: false` and changes nothing. `409 document_conflict` = this id is stored with different text — do not retry; send a corrected document under a new `external_id`. |
+| Find a business | `GET /entities?q=` | Entity ids are **not stable**: a merge keeps one id and retires the other. Hold on to *your* document ids and ask again (re-posting a stored document returns its current entity). |
+| Read the profile | `GET /entities/{id}/reconciliations` | Each fact has `status`. Only `RESOLVED` has a `resolved_value`. `UNRESOLVED` and `INSUFFICIENT_EVIDENCE` are answers: route them to a person or leave the field empty. **Never take a candidate as the value.** |
+| Show your work | `supporting[]` / `conflicting[]` on each fact | Every entry has `record_id`, `span_start`, `span_end`, `quote`, and `verified` — recomputed on every read against the stored text. Store them with the value; `GET /records/{id}` returns the text to highlight. |
+| See what is undecided | `open_cases` in the ingest answer; `GET /investigations/queue` | Identity questions ("are these two the same business?") and value conflicts. |
+| Ask for an investigation (optional) | `POST /investigations` → `202`, then poll `GET /investigations/{id}` and `…/events?after=seq` | It is a request, not a guarantee. Outcomes: `applied`, `rejected`, `abstained`, `failed`. Only `applied` changed anything, and only through the verifier. Read the profile again afterwards. |
+
+**Refusals a client must expect from `POST /investigations`**
+
+| status | `error` | meaning | client action |
+|---|---|---|---|
+| 503 | `investigation_unavailable` | no model configured on the server | carry on with the deterministic profile |
+| 409 | `budget_exhausted` | this database's inference budget is used up | stop asking; an operator raises it |
+| 429 | `too_many_running` | the concurrency limit is reached | wait and ask again |
+| 422 | `unknown_model` / invalid case | the model is not on the price list, or the question no longer exists (the entities merged) | re-read the queue |
+
+**Typical wiring**
+
+```
+client's document store ──POST /records (on arrival, idempotent)──► Resolve
+client's CRM / decision service ◄──GET profile (values + evidence + abstentions)── Resolve
+client's review queue ◄── UNRESOLVED / INSUFFICIENT facts, open questions
+operator or nightly job ──POST /investigations (bounded by the budget)──► Resolve
+```
+
+- Ingest on arrival, one document per call; use `python -m synth.load`-style
+  batch loading (`pipeline.run_batch`) for a first bulk import.
+- Read when you need the profile; there is no webhook or change feed yet, so
+  a consumer that caches must re-read after it ingests or investigates.
+- The model's key stays on the Resolve server. A consumer never sees it and
+  cannot spend more than the server's budget.
+
+**What a production integration still needs and this prototype lacks:**
+authentication and per-client authorisation; tenants; a change feed or
+webhooks; document versioning and retraction; pagination beyond `limit` /
+`offset`; an SLA for investigations (they are background tasks in the API
+process); rate limits on ingest; one writer at a time is the only concurrency
+control. All of it is tested with synthetic documents only.
+
+Tests: `tests/test_integration_client.py` starts the API on a real socket and
+drives it only through this client — idempotency, a changed document, 30
+simultaneous requests, new evidence changing a profile, a look-alike that
+stays apart, a failing model provider, no credentials, an unreachable server.
+
+## 11. Where to change things
 
 | to change | edit |
 |---|---|
@@ -202,3 +325,6 @@ with the rule-based stand-in, which the console labels "SCRIPTED — not AI".
 | a verifier check | `resolve/investigate/verify.py` (validate on dev sets first) |
 | the instructions to the model | add a version to `harness.SYSTEM_PROMPTS`; never edit one |
 | another model provider | implement `ModelAdapter` in `resolve/investigate/types.py` |
+| what another system calls | `integration/client.py` (keep it standard-library only), with `tests/test_integration_client.py` |
+| the demonstration's documents | `demo/scenario.py`, with `tests/test_demo.py` |
+| which saved report belongs to which engine | `ENGINES` in `evaluation/summary.py` |
