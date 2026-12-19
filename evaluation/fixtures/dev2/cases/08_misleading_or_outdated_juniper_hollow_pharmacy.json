@@ -1,0 +1,209 @@
+{
+  "case_id": "08_misleading_or_outdated_juniper_hollow_pharmacy",
+  "category": "misleading_or_outdated",
+  "description": "One pharmacy corporation. A stale web listing shows its pre-2018 storefront as 'permanently closed' under a misspelled name, and a loan officer's keyed summary transposes the street number (1845 for 1485) and mistypes the incorporation day (19th for 9th). Registry, IRS transcript, bank statement and the owner's correction email agree with each other.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "vt_sos",
+      "document_date": "2025-04-02",
+      "raw_text": "VERMONT SECRETARY OF STATE · CORPORATIONS DIVISION\nBusiness Details as of 2025-04-02\n\nBusiness Name ......... JUNIPER HOLLOW PHARMACY, INC.\nBusiness ID ........... 0284417\nBusiness Type ......... Domestic Profit Corporation\nBusiness Status ....... Active\nDate of Incorporation.. 07/09/2011\nPrincipal Office ...... 1485 Larch St, Montpelier, VT 05602\nNAICS ................. 446110 Pharmacies and Drug Stores\nLast Report Filed ..... 2025 (filed 03/14/2025)\nPresident ............. Anneliese Marchetti, RPh"
+    },
+    {
+      "ref": "r2",
+      "source_type": "directory",
+      "source_system": "maps_listing_scrape",
+      "document_date": "2025-03-28",
+      "raw_text": "Juniper Hallow Drug\nPharmacy · Gifts & Cards\n📍 22 Depot Sq · Montpelier, VT 05602\n📞 (802) 555-0121\n⛔ PERMANENTLY CLOSED\nListing last verified by owner: 11 Jun 2018 · 3 photos · 12 reviews\n\"Sad to see the Depot Square store go, but the new place has parking!\" — review, 2018"
+    },
+    {
+      "ref": "r3",
+      "source_type": "application",
+      "source_system": "lender_summary_sheet",
+      "document_date": "2025-02-10",
+      "raw_text": "GREEN MOUNTAIN SMALL BUSINESS LENDING — APPLICATION SUMMARY SHEET\n(keyed by loan officer from applicant's handwritten form)\n\nApplicant ............ Juniper Hollow Pharmacy Inc\nEIN .................. 03-0471926\nAddress .............. 1845 Larch St, Montpelier, VT 05602\nPhone ................ 802.555.0164\nIncorporated ......... 07/19/2011\nOwner ................ A. Marchetti (100%)\n2023 revenue ......... approx. 2.4M\nRequest .............. $150,000 working capital line"
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript_delivery",
+      "document_date": "2025-02-12",
+      "raw_text": "INTERNAL REVENUE SERVICE                       RETURN TRANSCRIPT\nFORM 1120S         PERIOD ENDING 12-31-2023    REQUEST DATE 02-12-2025\n\nEMPLOYER ID NO.    03-0471926\nJUNIPER HOLLOW PHARMACY INC\n1485 LARCH ST\nMONTPELIER VT 05602\n\nGROSS RECEIPTS OR SALES ..................  $2,417,906\nCOST OF GOODS SOLD .......................  $1,790,233\nTOTAL INCOME .............................    $627,673\nORDINARY BUSINESS INCOME .................     $92,518"
+    },
+    {
+      "ref": "r5",
+      "source_type": "correspondence",
+      "source_system": "lender_mailbox",
+      "document_date": "2025-02-18",
+      "raw_text": "From: Anneliese Marchetti <amarchetti@juniperhollowrx.example>\nTo: loans@greenmountainsbl.example\nDate: Tue, 18 Feb 2025 16:05:51 -0500\nSubject: Corrections to my application summary\n\nHello,\n\nI looked over the summary sheet you sent and two things were keyed wrong. Our street number is 1485 Larch St, not 1845, and the corporation was formed on July 9, 2011, not the 19th. Both are right on the state's website if you want to check.\n\nAlso, you asked about the web listing that says we are permanently closed. That is our old storefront at 22 Depot Sq, which we left in 2018 when we moved to Larch St. It was never a different company — same corporation, same EIN — the listing site just never took it down and they even have our name spelled wrong.\n\nWe are very much open.\n\nAnneliese Marchetti, RPh\nJuniper Hollow Pharmacy, Inc.\n1485 Larch St · Montpelier VT 05602 · 802.555.0164"
+    },
+    {
+      "ref": "r6",
+      "source_type": "bank_statement",
+      "source_system": "bank_core_export",
+      "document_date": "2025-01-31",
+      "raw_text": "CAPITAL CITY SAVINGS BANK\nBusiness Checking Statement\nPeriod: 1 Jan 2025 – 31 Jan 2025\n\nJUNIPER HOLLOW PHARMACY INC\n1485 LARCH ST\nMONTPELIER VT 05602-3117\n\nAccount ****7719\n\nAccount summary\nStarting balance .............. $56,300.41\nDeposits & other credits ...... $211,874.09\nWithdrawals & other debits .... $204,118.66\nEnding balance ................ $64,055.84"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r2",
+          "r1"
+        ],
+        "why": "The listing has a misspelled, shortened name, a different street address and a different phone, and says the business is closed. The owner's email identifies it as this corporation's former storefront.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "That is our old storefront at 22 Depot Sq, which we left in 2018 when we moved to Larch St."
+          },
+          {
+            "ref": "r5",
+            "quote": "It was never a different company — same corporation, same EIN"
+          },
+          {
+            "ref": "r2",
+            "quote": "📍 22 Depot Sq · Montpelier, VT 05602"
+          },
+          {
+            "ref": "r2",
+            "quote": "Listing last verified by owner: 11 Jun 2018 · 3 photos · 12 reviews"
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "1485",
+          "zip": "05602"
+        },
+        "scenario": "transposed_digits_and_stale_listing",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Principal Office ...... 1485 Larch St, Montpelier, VT 05602"
+          },
+          {
+            "ref": "r4",
+            "quote": "1485 LARCH ST"
+          },
+          {
+            "ref": "r6",
+            "quote": "1485 LARCH ST"
+          },
+          {
+            "ref": "r5",
+            "quote": "Our street number is 1485 Larch St, not 1845, and the corporation was formed on July 9, 2011, not the 19th."
+          },
+          {
+            "ref": "r3",
+            "quote": "Address .............. 1845 Larch St, Montpelier, VT 05602"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2011-07-09",
+        "scenario": "typo_in_keyed_application",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Date of Incorporation.. 07/09/2011"
+          },
+          {
+            "ref": "r5",
+            "quote": "Our street number is 1485 Larch St, not 1845, and the corporation was formed on July 9, 2011, not the 19th."
+          },
+          {
+            "ref": "r3",
+            "quote": "Incorporated ......... 07/19/2011"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "stale_listing_says_closed",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Business Status ....... Active"
+          },
+          {
+            "ref": "r1",
+            "quote": "Last Report Filed ..... 2025 (filed 03/14/2025)"
+          },
+          {
+            "ref": "r2",
+            "quote": "⛔ PERMANENTLY CLOSED"
+          },
+          {
+            "ref": "r5",
+            "quote": "That is our old storefront at 22 Depot Sq, which we left in 2018 when we moved to Larch St."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "juniper hollow pharmacy",
+        "scenario": "misspelled_listing_name",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Business Name ......... JUNIPER HOLLOW PHARMACY, INC."
+          },
+          {
+            "ref": "r2",
+            "quote": "Juniper Hallow Drug"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 2417906,
+        "scenario": "rounded_self_report_vs_transcript",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "GROSS RECEIPTS OR SALES ..................  $2,417,906"
+          },
+          {
+            "ref": "r3",
+            "quote": "2023 revenue ......... approx. 2.4M"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

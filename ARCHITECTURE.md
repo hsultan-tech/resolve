@@ -151,6 +151,13 @@ keys*; only records sharing a key are compared:
 | `nz:<name prefix>\|<zip>` | similar name, same area |
 | `az:<street number>\|<zip>` | same premises, name variation |
 | `nm:<sorted name tokens>` | same name after a relocation |
+| `tk:<distinctive name word>` | a shorter or longer form of the name, nothing else shared |
+
+`tk:` keys exist for candidate retrieval only: a pair found this way with
+related names (similarity ≥ 0.75, or one name's distinctive words contained in
+the other's) and no evidence against it becomes a **possible** pair — a
+question for the investigation queue — never a match. Trade words
+(`config.GENERIC_NAME_WORDS`) are not keys.
 
 Keys shared by more than `MAX_BLOCK_SIZE` records are dropped (a registered-agent
 address or "ABC Services" would otherwise generate millions of useless pairs);
@@ -165,11 +172,31 @@ in `match_edges.features`, which is the evidence for the merge.
 Decision zones: `score ≥ MATCH_THRESHOLD` → **match**; between the two thresholds
 → **possible** (stored, never merged automatically); below → discarded.
 
+**Step 3b — Merge guards** (`matching.py`, rules stated in `config.py`). The
+score adds up agreement; the guards say what agreement may not do alone. Each
+turns a would-be match into a *possible* pair. None can create a match.
+
+| guard | refuses an automatic merge when… | because |
+|---|---|---|
+| anchor | no equal tax id and name similarity < 0.75 | a shared phone and address is a shared office |
+| contested identifier | the agreeing phone / premises is used under two tax ids by similarly named businesses (followed one step through whatever else those two share), unless the name picks out exactly one of them and is not a short form of the other's | two companies of one family behind one front desk |
+| legal form | the names state two different legal forms (`LLC` / `Inc`) and no tax id agrees | a new legal entity with the old trade name |
+| one registration | two registry file numbers, or two years of formation stated by a registry | one legal entity has one registration |
+
+`build_holders` (batch) and one indexed query (incremental) answer "which legal
+entities use this phone / these premises". Costs, measured: recall on the
+first dev split 0.657 → 0.627 and on generated data 0.969 → 0.966; incremental
+ingest p50 1.9 → 3.1 ms.
+
 **Step 4 — Cluster with a cannot-link constraint** (`clustering.py`). Plain
 transitive closure is the classic source of catastrophic merges (A≈B, B≈C, so
 A=C, even though A and C are different companies). We use union-find, process
 match edges strongest-first, and **refuse any union that would put two different
 tax IDs in one cluster**. Refused unions are recorded as `conflict` edges.
+The same holds for registrations (file number, registry year of formation) on
+edges the rules produced, so two registered entities cannot be joined through
+a third record that matches both. A link established by a verified
+investigation is exempt from the registration rule, never from the tax-id rule.
 
 **Incremental path.** A new record computes its blocking keys, fetches
 candidates through the `blocking_keys` index, is scored with the *same*
@@ -178,6 +205,25 @@ the constraint allows, or founds a new entity. Only touched entities are
 re-reconciled.
 
 ---
+
+### 3.1 Reading a document as structure (`extract.py`)
+
+Extraction has two stages, so that a new layout and a new label are separate
+problems:
+
+1. `fields(text)` finds (label, value span) pairs, trying in order: `Label:
+   value` (several per line), dot leaders, pipes, a header row with its value
+   row beneath, aligned columns. A line without a colon counts as a field only
+   if its label is a short phrase without digits whose meaning is known —
+   anything else is prose and is left alone.
+2. A label is interpreted by the source type's own table (`LABELS`), then by
+   `classify_label` (a vocabulary with "not this" words: a *registered agent's*
+   address is not the business's address).
+
+Then unlabelled layout: a free-standing address block (two lines, spelled-out
+states, post-office boxes, bullets or icons in front), the name above a
+letterhead address, a lone tax id or phone. Free prose is never interpreted.
+Every claim carries its span; a value that cannot be parsed yields no claim.
 
 ## 4. Claims and the contradiction taxonomy
 
@@ -426,6 +472,21 @@ An accepted claim resolution sets the reconciliation to `RESOLVED` with rule
 `verified_investigation` and the investigation id; losing claims stay attached
 as conflicts. It is valid for the evidence it was computed on: any recompute of
 that entity discards it and the case re-enters the queue.
+
+### 6.8b Limits on spending (`config.py`, `service.py`, `api.py`)
+
+| scope | limit | when reached |
+|---|---|---|
+| one run | 8 model turns, 20 tool calls, 80,000 tokens, 180 s | the loop terminates with a named reason; nothing is applied |
+| one database | `INVESTIGATION_BUDGET_USD` (5.00): estimated cost of all real-model runs stored, failed ones included | `POST /investigations` → 409 `budget_exhausted`; `run_queue` stops |
+| at once | `INVESTIGATION_MAX_CONCURRENT` (2), checked and opened under one lock | 429 `too_many_running` |
+| model | `RESOLVE_INVESTIGATION_MODEL`, or `model` in the request, from the price list only | 422 `unknown_model` |
+
+`GET /investigations/usage` reports tokens (including cache reads and writes)
+and estimated cost by model. Scripted runs cost nothing and do not count. A
+run left `running` by a stopped process is closed as `interrupted` at startup.
+Worst case beyond the budget: the runs already in flight, each bounded by the
+per-run token limit.
 
 ### 6.9 Model adapters (`adapters/`)
 

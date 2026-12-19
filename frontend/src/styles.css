@@ -198,3 +198,58 @@ table { border-collapse: collapse; }
 .claims td div { margin-top: 5px; }
 .claims th { white-space: normal; }
 .claims button { white-space: nowrap; }
+
+/* ---- usage strip, model picker ------------------------------------------- */
+.usage { display: grid; grid-template-columns: 1.5fr 0.8fr 1.1fr 1.6fr; border: 1px solid var(--rule); background: var(--card); margin: 8px 0; }
+.usage-cell { display: flex; flex-direction: column; gap: 3px; padding: 7px 10px; border-right: 1px solid var(--rule-soft); min-width: 0; }
+.usage-cell:last-child { border-right: 0; }
+.usage-label { font: 600 10.5px/1.2 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+.usage-value { font-variant-numeric: tabular-nums; }
+.meter { display: block; height: 6px; background: var(--rule-soft); border-radius: 3px; overflow: hidden; margin-top: 2px; }
+.meter > span { display: block; height: 100%; background: var(--accent); }
+.meter-full > span { background: var(--bad); }
+.model-picker { margin: 6px 0; }
+select, textarea, .evidence-form input { font: inherit; padding: 4px 6px; border: 1px solid var(--ink-soft); border-radius: 3px; background: var(--card); color: var(--ink); }
+
+/* ---- add evidence ---------------------------------------------------------- */
+.evidence-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; background: var(--card); border: 1px solid var(--rule); padding: 12px 14px; max-width: 1100px; }
+.evidence-form label { display: flex; flex-direction: column; gap: 3px; font: 600 11px/1.2 var(--sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); }
+.evidence-form label > * { font: 13.5px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.evidence-text, .evidence-actions { grid-column: 1 / -1; }
+.evidence-form textarea { font: 12.5px/1.5 var(--mono); resize: vertical; }
+.evidence-actions { display: flex; align-items: center; gap: 12px; }
+.evidence-actions button { font-weight: 600; padding: 5px 14px; background: var(--ink); color: var(--card); }
+.changes { margin: 0 0 10px; padding-left: 18px; max-width: 100ch; }
+.changes li { margin: 2px 0; }
+
+/* ---- demo guide ------------------------------------------------------------ */
+.act-text { max-width: 92ch; margin: 0 0 8px; }
+.story-entities { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start; }
+.story-entity h3 { margin-bottom: 0; }
+.open-case { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--rule); border-left: 3px solid var(--warn); padding: 7px 12px; margin: 6px 0; max-width: 100ch; }
+.open-case span { flex: 1; }
+.open-case button { font-weight: 600; }
+
+/* ---- measured results ------------------------------------------------------ */
+.plain-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.plain-list li { margin: 1px 0; }
+.count { display: inline-block; min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.measured td { vertical-align: middle; }
+.arm-name { font-weight: 600; margin-bottom: 3px; }
+.row-scripted td { background: #fdf9e8; }
+.row-notrun td { background: var(--muted-bg); }
+.cell-bad, .text-bad { color: var(--bad); font-weight: 700; }
+.recall { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+.measured th { white-space: normal; }
+.measured td:first-child { max-width: 250px; }
+.recall-track { flex: 1; height: 10px; background: var(--rule-soft); border-radius: 2px; overflow: hidden; }
+.recall-fill { display: block; height: 100%; background: var(--ink-soft); }
+.recall-model { background: var(--accent); }
+.recall-scripted { background: repeating-linear-gradient(-45deg, #d9b93a, #d9b93a 4px, #f3d66b 4px, #f3d66b 8px); }
+.recall-number { font-variant-numeric: tabular-nums; width: 3.2em; text-align: right; }
+.arm-details { display: grid; gap: 10px; margin: 12px 0; }
+.arm-detail { background: var(--card); border: 1px solid var(--rule); border-left: 3px solid var(--ink-soft); padding: 9px 12px; }
+.arm-detail-model { border-left-color: var(--accent); }
+.arm-detail-scripted { border-left-color: #d9b93a; }
+.detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.truth-label { font-size: 12.5px; color: var(--ink-soft); margin-top: 6px; }

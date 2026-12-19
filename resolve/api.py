@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import logging
+import threading
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Callable, Iterator, Optional
 
@@ -9,14 +11,14 @@ import psycopg
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
-from . import pipeline, queries
+from . import config, pipeline, queries
 from .investigate import service as investigations
 from .investigate.adapters.anthropic_adapter import AnthropicAdapter
 from .investigate.types import AdapterUnavailable, Case, ModelAdapter
 from .models import (CaseOut, EntityOut, EntitySummary, GraphOut, IngestResult,
                      InvestigationAvailability, InvestigationEventOut, InvestigationOut,
-                     InvestigationRequest, QueueOut, ReconciliationOut, RecordIn, RecordOut,
-                     StatsOut)
+                     InvestigationRequest, ModelOption, QueueOut, ReconciliationOut, RecordIn,
+                     RecordOut, StatsOut, UsageOut)
 
 log = logging.getLogger("resolve.api")
 
@@ -27,13 +29,25 @@ def create_app(database_url: str,
     """`adapter_factory` returns the model adapter for investigations. The default
     needs real credentials and raises AdapterUnavailable without them; tests pass
     a scripted adapter (and every result is then labelled scripted)."""
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        # Runs live in this process's background tasks; one left 'running' by a
+        # process that stopped would otherwise stay 'running' forever.
+        with psycopg.connect(database_url) as conn:
+            closed = investigations.recover_interrupted(conn)
+        if closed:
+            log.warning("closed %s investigation(s) left running by a stopped process", closed)
+        yield
+
     app = FastAPI(
         title="Resolve",
         description="Entity resolution and evidence reconciliation. "
                     "All data in this system is synthetic.",
         version="0.1.0",
+        lifespan=lifespan,
     )
     app.state.database_url = database_url
+    admission = threading.Lock()      # check-then-open of a run must not interleave
 
     def db(request: Request) -> Iterator[psycopg.Connection]:
         # One short-lived connection per request. Fine for a prototype;
@@ -100,15 +114,31 @@ def create_app(database_url: str,
         return JSONResponse(status_code=503, content={
             "error": "investigation_unavailable", "detail": str(error)})
 
+    def refused(status: int, error: str, **details) -> JSONResponse:
+        return JSONResponse(status_code=status, content={"error": error, **details})
+
     @app.get("/investigations/availability", response_model=InvestigationAvailability)
-    def investigation_availability():
-        """Is a model configured? Nothing is simulated when it is not."""
+    def investigation_availability(conn: psycopg.Connection = Depends(db)):
+        """Is a model configured, which models may be chosen, and what are the limits?
+        Nothing is simulated when no model is configured."""
+        limits = dict(
+            models=[ModelOption(id=name, input_usd_per_mtok=prices[0], output_usd_per_mtok=prices[1],
+                                is_default=name == config.INVESTIGATION_MODEL)
+                    for name, prices in config.MODEL_PRICES_PER_MTOK.items()],
+            prompt_version=config.INVESTIGATION_PROMPT,
+            max_concurrent=config.INVESTIGATION_MAX_CONCURRENT,
+            running=investigations.running_count(conn), budget=investigations.budget(conn))
         try:
             adapter = adapter_factory()
         except AdapterUnavailable as error:
-            return InvestigationAvailability(available=False, reason=str(error))
-        return InvestigationAvailability(available=True, adapter=adapter.name,
-                                         model=adapter.model, scripted=adapter.scripted)
+            return InvestigationAvailability(available=False, reason=str(error), **limits)
+        return InvestigationAvailability(available=True, adapter=adapter.name, model=adapter.model,
+                                         scripted=adapter.scripted, **limits)
+
+    @app.get("/investigations/usage", response_model=UsageOut)
+    def investigation_usage(conn: psycopg.Connection = Depends(db)):
+        """Token and cost accounting, the budget, and how many runs are in flight."""
+        return investigations.usage(conn)
 
     @app.get("/investigations/queue", response_model=QueueOut)
     def investigation_queue(limit: int = Query(20, le=200),
@@ -120,7 +150,10 @@ def create_app(database_url: str,
                         cases=[CaseOut(**asdict(c)) for c in identity + claims])
 
     @app.post("/investigations", response_model=InvestigationOut, status_code=202,
-              responses={503: {"description": "No model credentials: investigation_unavailable"}})
+              responses={503: {"description": "No model credentials: investigation_unavailable"},
+                         422: {"description": "unknown_model, or the case cannot be investigated"},
+                         429: {"description": "too_many_running: the concurrency limit is reached"},
+                         409: {"description": "budget_exhausted: the inference budget is used up"}})
     def start_investigation(body: InvestigationRequest, background: BackgroundTasks,
                             conn: psycopg.Connection = Depends(db)):
         """Start one investigation. Returns at once; follow it with
@@ -134,11 +167,27 @@ def create_app(database_url: str,
         problem = investigations.validate_case(conn, case)
         if problem:
             raise HTTPException(404 if "not found" in problem else 422, problem)
+        if body.model is not None and body.model not in config.MODEL_PRICES_PER_MTOK:
+            return refused(422, "unknown_model", model=body.model,
+                           allowed=sorted(config.MODEL_PRICES_PER_MTOK))
         try:
             adapter = adapter_factory()
         except AdapterUnavailable as error:
             return unavailable(error)
-        investigation_id = investigations.open_investigation(conn, case, adapter)
+        if body.model and hasattr(adapter, "with_model"):
+            adapter = adapter.with_model(body.model)
+
+        # Admission control. The lock makes "count, then open" one step, so two
+        # requests arriving together cannot both take the last free slot.
+        with admission:
+            running = investigations.running_count(conn)
+            if running >= config.INVESTIGATION_MAX_CONCURRENT:
+                return refused(429, "too_many_running", running=running,
+                               max_concurrent=config.INVESTIGATION_MAX_CONCURRENT)
+            spending = investigations.budget(conn)
+            if not adapter.scripted and spending["remaining_usd"] <= 0:
+                return refused(409, "budget_exhausted", **spending)
+            investigation_id = investigations.open_investigation(conn, case, adapter)
 
         def run() -> None:
             with psycopg.connect(app.state.database_url) as worker:

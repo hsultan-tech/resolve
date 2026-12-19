@@ -598,3 +598,117 @@ def test_identity_cases_are_selected_again_only_after_a_merge(bakery, monkeypatc
     summary = service.run_queue(bakery, cite_line_containing("Former office"), kinds=("identity",))
     assert summary["investigations"][0]["outcome"] == "applied"
     assert len(calls) == 2                                   # merged: the queue was looked at again
+
+
+# ------------------------------------- budget, concurrency, model choice ---
+def bakery_case(conn) -> dict:
+    [case], _ = service.select_identity_cases(conn)
+    return {"kind": "identity", "entity_a": case.entity_a, "entity_b": case.entity_b}
+
+
+def test_the_api_states_its_limits_models_and_budget_even_without_credentials(
+        bakery, database_url, monkeypatch):
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", "/nonexistent")
+    client = TestClient(create_app(database_url, lambda: cite_line_containing("x")))
+    body = client.get("/investigations/availability").json()
+
+    assert [m["id"] for m in body["models"] if m["is_default"]] == [config.INVESTIGATION_MODEL]
+    assert {m["id"] for m in body["models"]} == set(config.MODEL_PRICES_PER_MTOK)
+    assert body["budget"] == {"limit_usd": config.INVESTIGATION_BUDGET_USD, "spent_usd": 0.0,
+                              "remaining_usd": config.INVESTIGATION_BUDGET_USD}
+    assert body["max_concurrent"] == config.INVESTIGATION_MAX_CONCURRENT and body["running"] == 0
+    assert body["prompt_version"] == config.INVESTIGATION_PROMPT
+
+
+def test_a_model_that_is_not_on_the_price_list_cannot_be_chosen(bakery, database_url):
+    client = TestClient(create_app(database_url, lambda: cite_line_containing("Former office")))
+    response = client.post("/investigations", json={**bakery_case(bakery), "model": "some-other-model"})
+
+    assert response.status_code == 422 and response.json()["error"] == "unknown_model"
+    assert bakery.execute("SELECT count(*) FROM investigations").fetchone()[0] == 0
+
+
+def test_the_model_named_in_the_request_is_the_one_that_runs_and_is_billed(bakery, database_url):
+    chosen = []
+
+    class Paid(PaidAdapter):
+        def with_model(self, model):
+            chosen.append(model)
+            other = Paid(self._inner)
+            other.model = model
+            return other
+
+    client = TestClient(create_app(database_url, lambda: Paid(cite_line_containing("Former office"))))
+    run = client.post("/investigations", json={**bakery_case(bakery), "model": "claude-haiku-5-5"}).json()
+    done = client.get(f"/investigations/{run['id']}").json()
+
+    assert chosen == ["claude-haiku-5-5"] and done["model"] == "claude-haiku-5-5"
+    opus = estimate_cost_usd("claude-opus-5-5", Usage(done["input_tokens"], done["output_tokens"]))
+    assert 0 < done["cost_usd"] < opus                        # priced as the model that ran
+
+
+def test_no_new_run_starts_when_the_budget_is_used_up(bakery, database_url, monkeypatch):
+    monkeypatch.setattr(config, "INVESTIGATION_BUDGET_USD", 0.000001)
+    # this stand-in crashes on its second turn: a FAILED run must still be charged
+    client = TestClient(create_app(database_url, lambda: PaidAdapter(cite_line_containing("x"))))
+    first = client.post("/investigations", json=bakery_case(bakery))
+    assert first.status_code == 202
+    failed = client.get(f"/investigations/{first.json()['id']}").json()
+    assert failed["outcome"] == "failed" and failed["input_tokens"] > 0 and failed["cost_usd"] > 0
+
+    bakery.commit()
+    second = client.post("/investigations", json=bakery_case(bakery))
+    assert second.status_code == 409 and second.json()["error"] == "budget_exhausted"
+    assert second.json()["remaining_usd"] == 0
+    assert bakery.execute("SELECT count(*) FROM investigations").fetchone()[0] == 1
+
+
+def test_a_scripted_run_costs_nothing_and_ignores_the_budget(bakery, database_url, monkeypatch):
+    monkeypatch.setattr(config, "INVESTIGATION_BUDGET_USD", 0.0)
+    client = TestClient(create_app(database_url, lambda: cite_line_containing("Former office")))
+    assert client.post("/investigations", json=bakery_case(bakery)).status_code == 202
+    usage = client.get("/investigations/usage").json()
+    assert usage["totals"]["estimated_cost_usd"] == 0 and usage["budget"]["spent_usd"] == 0
+    assert usage["by_model"][0]["scripted"] is True and usage["by_model"][0]["investigations"] == 1
+
+
+def test_only_a_bounded_number_of_runs_are_in_flight(bakery, database_url, monkeypatch):
+    monkeypatch.setattr(config, "INVESTIGATION_MAX_CONCURRENT", 1)
+    case = service.select_identity_cases(bakery)[0][0]
+    service.open_investigation(bakery, case, cite_line_containing("x"))     # one run in flight
+    client = TestClient(create_app(database_url, lambda: cite_line_containing("Former office")))
+
+    response = client.post("/investigations", json=bakery_case(bakery))
+    assert response.status_code == 429
+    assert response.json() == {"error": "too_many_running", "running": 1, "max_concurrent": 1}
+    assert client.get("/investigations/usage").json()["running"] == 1
+
+
+def test_a_run_left_behind_by_a_stopped_process_is_closed_at_startup(bakery, database_url):
+    case = service.select_identity_cases(bakery)[0][0]
+    old = service.open_investigation(bakery, case, cite_line_containing("x"))
+    fresh = service.open_investigation(bakery, case, cite_line_containing("x"))
+    bakery.execute("UPDATE investigations SET started_at = now() - interval '1 hour' WHERE id = %s", (old,))
+    bakery.commit()
+
+    with TestClient(create_app(database_url, lambda: cite_line_containing("x"))) as client:
+        closed = client.get(f"/investigations/{old}").json()
+        assert (closed["status"], closed["outcome"], closed["termination"]) == (
+            "completed", "failed", "interrupted")
+        assert client.get(f"/investigations/{fresh}").json()["status"] == "running"   # may be in flight
+
+
+def test_the_queue_stops_at_the_budget_and_accounts_for_cache_tokens(conn, monkeypatch):
+    pipeline.run_batch(conn, BAKERY + moved_business("diner", "Silver Spoon Diner",
+                                                     "45 Pine Road", "310 Lake Boulevard",
+                                                     "(330) 555-0222"))
+    monkeypatch.setattr(config, "INVESTIGATION_BUDGET_USD", 0.000001)
+    summary = service.run_queue(conn, PaidAdapter(cite_line_containing("Former office")))
+
+    assert len(summary["investigations"]) == 1
+    assert "inference budget" in summary["stopped"]
+    totals = service.usage(conn)["totals"]
+    assert totals["input_tokens"] > 0 and totals["estimated_cost_usd"] > 0
+    assert totals["cache_read_tokens"] == 0                   # the stand-in reports no cache use

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Optional
 
+from . import config
 from .config import ATTRIBUTES
 
 # ---------------------------------------------------------------- names ----
@@ -31,6 +32,20 @@ def normalize_name(raw: str) -> str:
     while core and core[-1] in LEGAL_SUFFIXES:  # strip trailing legal suffixes only
         core.pop()
     return " ".join(core or tokens)             # never return '' for a name like 'Co'
+
+
+def legal_form(raw: Optional[str]) -> Optional[str]:
+    """'Harbor Marine, L.L.C.' -> 'llc'; 'Harbor Marine Inc.' -> 'corporation';
+    None when the name states no legal form (most directory listings)."""
+    if not raw:
+        return None
+    tokens = re.sub(r"[^a-z0-9 ]+", " ", raw.lower().replace(".", "")).split()
+    if tokens[-3:] == ["limited", "liability", "company"]:
+        return "llc"
+    for token in reversed(tokens[-2:]):
+        if token in config.LEGAL_FORM_FAMILIES:
+            return config.LEGAL_FORM_FAMILIES[token]
+    return None
 
 
 # ---------------------------------------------------------- identifiers ----
@@ -69,6 +84,30 @@ class Address:
     zip: Optional[str]
 
 
+US_STATES = {
+    "alabama": "al", "alaska": "ak", "arizona": "az", "arkansas": "ar", "california": "ca",
+    "colorado": "co", "connecticut": "ct", "delaware": "de", "florida": "fl", "georgia": "ga",
+    "hawaii": "hi", "idaho": "id", "illinois": "il", "indiana": "in", "iowa": "ia",
+    "kansas": "ks", "kentucky": "ky", "louisiana": "la", "maine": "me", "maryland": "md",
+    "massachusetts": "ma", "michigan": "mi", "minnesota": "mn", "mississippi": "ms",
+    "missouri": "mo", "montana": "mt", "nebraska": "ne", "nevada": "nv", "new hampshire": "nh",
+    "new jersey": "nj", "new mexico": "nm", "new york": "ny", "north carolina": "nc",
+    "north dakota": "nd", "ohio": "oh", "oklahoma": "ok", "oregon": "or", "pennsylvania": "pa",
+    "rhode island": "ri", "south carolina": "sc", "south dakota": "sd", "tennessee": "tn",
+    "texas": "tx", "utah": "ut", "vermont": "vt", "virginia": "va", "washington": "wa",
+    "west virginia": "wv", "wisconsin": "wi", "wyoming": "wy",
+}
+# 'duluth minnesota 55811' -> 'duluth mn 55811'. Only directly before the zip,
+# so 'washington blvd' stays a street. Longest names first ('west virginia').
+_STATE_NAME = re.compile(
+    r"\b(" + "|".join(sorted(US_STATES, key=len, reverse=True)) + r")(?=\s+\d{5}\b)")
+# The label that may start the second line of an address split over two fields:
+# 'City/State/ZIP ........ NEWARK NJ 07105', '2.2 City / State / ZIP: ...'
+CONTINUATION_LABEL = (r"(?:\d+(?:\.\d+)*[ \t]+)?[A-Za-z_][A-Za-z_ /]{0,26}?[ \t]*"
+                      r"(?::|\.{2,}|\|)[ .\t]*")
+_CONTINUATION_LABEL = re.compile(r"\n[ \t]*" + CONTINUATION_LABEL)
+
+
 def parse_address(raw: str) -> Optional[Address]:
     """'4821 Maple Street, Suite 210, Dayton, OH 45402-1234'
        -> norm '4821 maple st dayton oh 45402', street_num '4821', zip '45402'.
@@ -76,11 +115,12 @@ def parse_address(raw: str) -> Optional[Address]:
     The unit ('Suite 210') is dropped: sources include it too inconsistently
     for it to be a reliable part of the comparison. Known simplification.
     """
-    s = raw.lower()
+    s = _CONTINUATION_LABEL.sub("\n", raw).lower()
     s = re.sub(r"(\d{5})-\d{4}\b", r"\1", s)    # zip+4 -> zip
     s = _FIELD_LABEL.sub(" ", s)                 # 'city: akron  state: oh' -> 'akron oh'
     s = s.replace("#", " ste ")
     s = re.sub(r"[^a-z0-9 ]+", " ", s)           # punctuation and line breaks -> space
+    s = _STATE_NAME.sub(lambda m: US_STATES[m.group(1)], " ".join(s.split()))
     tokens = [ADDRESS_ABBREVIATIONS.get(t, t) for t in s.split()]
     if tokens and tokens[-1] == "usa":
         tokens.pop()

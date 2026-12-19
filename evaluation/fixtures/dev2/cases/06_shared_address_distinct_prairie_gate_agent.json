@@ -1,0 +1,252 @@
+{
+  "case_id": "06_shared_address_distinct_prairie_gate_agent",
+  "category": "shared_address_distinct",
+  "description": "Three unrelated companies whose documents all show 1712 Pioneer Ave Ste 500, Cheyenne — the office of a commercial registered agent. One of them also gives the agent's switchboard as its phone. One actually trades from a shop in Lander; its bank statement is addressed c/o the agent.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "wy_sos",
+      "document_date": "2025-02-18",
+      "raw_text": "Wyoming Secretary of State — Business Center\nFiling Details\n\nName: Kestrel Ridge Outfitters LLC           Filing ID: 2017-000761204\nType: Limited Liability Company — Domestic   Status: Active\nSub Status: Current                          Standing - Tax: Good\nInitial Filing: 06/02/2017                   Standing - RA: Good\n\nPrincipal Office:  245 Main St, Lander, WY 82520\nMailing Address:   c/o Prairie Gate Registered Agents, 1712 Pioneer Ave Ste 500, Cheyenne, WY 82001\nRegistered Agent:  Prairie Gate Registered Agents LLC, 1712 Pioneer Ave Ste 500, Cheyenne, WY 82001"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "wy_sos",
+      "document_date": "2025-02-18",
+      "raw_text": "Wyoming Secretary of State — Business Center\nFiling Details\n\nName: Marrow & Finch Consulting, Inc.        Filing ID: 2021-001033918\nType: Profit Corporation — Domestic          Status: Active\nSub Status: Current                          Standing - Tax: Good\nInitial Filing: 09/27/2021                   Standing - RA: Good\n\nPrincipal Office:  1712 Pioneer Ave Ste 500, Cheyenne, WY 82001\nMailing Address:   1712 Pioneer Ave Ste 500, Cheyenne, WY 82001\nRegistered Agent:  Prairie Gate Registered Agents LLC, 1712 Pioneer Ave Ste 500, Cheyenne, WY 82001"
+    },
+    {
+      "ref": "r3",
+      "source_type": "bank_statement",
+      "source_system": "bank_statement_pdf_text",
+      "document_date": "2024-08-31",
+      "raw_text": "WIND RIVER STATE BANK — LANDER BRANCH\nStatement of Account                                   August 2024\n\nKESTREL RIDGE OUTFITTERS LLC\nC/O PRAIRIE GATE REGISTERED AGENTS\n1712 PIONEER AVE STE 500\nCHEYENNE WY 82001-4412\n\nBusiness Checking xxxxxx8840                TIN: XX-XXX7306\n\nSummary\nBalance 08/01 ................. $31,220.19\nDeposits (27) ................. $88,415.60\nWithdrawals (44) .............. $69,903.27\nBalance 08/31 ................. $49,732.52\n\nSelected activity\n08/05  CARD SETTLEMENT  KESTREL RIDGE OUTF  LANDER WY       4,118.20\n08/12  CARD SETTLEMENT  KESTREL RIDGE OUTF  LANDER WY       5,602.75"
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript_delivery",
+      "document_date": "2024-10-02",
+      "raw_text": "INTERNAL REVENUE SERVICE                              TAX RETURN TRANSCRIPT\nFORM 1120            TAX PERIOD ENDING 12-31-2023     REQUESTED 10-02-2024\n\nEIN 87-2640915\nMARROW AND FINCH CONSULTING INCORPORATED\n1712 PIONEER AVE STE 500\nCHEYENNE WY 82001\n\nGROSS RECEIPTS OR SALES ............        418,250.00\nTOTAL INCOME .......................        418,250.00\nTOTAL DEDUCTIONS ...................        377,904.00\nTAXABLE INCOME .....................         40,346.00"
+    },
+    {
+      "ref": "r5",
+      "source_type": "application",
+      "source_system": "vendor_credit_forms",
+      "document_date": "2025-01-22",
+      "raw_text": "VENDOR CREDIT / NET-30 ACCOUNT APPLICATION\n\nCompany (exact legal name): QUILLBACK SOFTWARE, INC.\nState of incorporation: Wyoming            Date of incorporation: 03/15/2022\nFed. ID 88 3175520\nMailing address: 1712 Pioneer Ave #500, Cheyenne, WY 82001 (registered agent; we are a fully remote team)\nPhone: (307) 555-0190  — this is our agent's switchboard, ask for mail forwarding / box 2291\nAP contact: Imani Brooks, ap@quillback.example\nEstimated annual purchases: $40,000\nTrade references: available on request\nSigned: I. Brooks, Controller              22 Jan 2025"
+    },
+    {
+      "ref": "r6",
+      "source_type": "directory",
+      "source_system": "travel_listing_scrape",
+      "document_date": "2024-07-09",
+      "raw_text": "Kestrel Ridge Outfitters\nFly Shop · Guided Float Trips · Gear Rental\n● 245 Main St · Lander, WY 82520\n● 307.555.0147\n● Open daily May–Oct · winter hours vary\n● \"Family-run since 2017\""
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r3",
+        "r6"
+      ],
+      [
+        "r2",
+        "r4"
+      ],
+      [
+        "r5"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r3",
+          "r6"
+        ],
+        "why": "Bank statement is addressed c/o the registered agent in Cheyenne; the listing shows the shop in Lander. No shared address, phone or tax ID between the two documents — the registry gives both addresses for the same LLC and the statement's card settlements come from Lander.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Principal Office:  245 Main St, Lander, WY 82520"
+          },
+          {
+            "ref": "r1",
+            "quote": "Mailing Address:   c/o Prairie Gate Registered Agents, 1712 Pioneer Ave Ste 500, Cheyenne, WY 82001"
+          },
+          {
+            "ref": "r3",
+            "quote": "C/O PRAIRIE GATE REGISTERED AGENTS"
+          },
+          {
+            "ref": "r3",
+            "quote": "08/05  CARD SETTLEMENT  KESTREL RIDGE OUTF  LANDER WY       4,118.20"
+          },
+          {
+            "ref": "r6",
+            "quote": "● 245 Main St · Lander, WY 82520"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Different names, filing IDs, entity types and filing dates. The only thing in common is the registered agent's office address, which is the agent's, not theirs.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Registered Agent:  Prairie Gate Registered Agents LLC, 1712 Pioneer Ave Ste 500, Cheyenne, WY 82001"
+          },
+          {
+            "ref": "r1",
+            "quote": "Name: Kestrel Ridge Outfitters LLC           Filing ID: 2017-000761204"
+          },
+          {
+            "ref": "r2",
+            "quote": "Name: Marrow & Finch Consulting, Inc.        Filing ID: 2021-001033918"
+          }
+        ]
+      },
+      {
+        "groups": [
+          0,
+          2
+        ],
+        "relationship": "distinct",
+        "why": "An outfitter in Lander and a remote software company; they share only the registered agent's mailing address. Different names and tax IDs (…7306 vs 88-3175520).",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Mailing address: 1712 Pioneer Ave #500, Cheyenne, WY 82001 (registered agent; we are a fully remote team)"
+          },
+          {
+            "ref": "r3",
+            "quote": "Business Checking xxxxxx8840                TIN: XX-XXX7306"
+          },
+          {
+            "ref": "r5",
+            "quote": "Fed. ID 88 3175520"
+          }
+        ]
+      },
+      {
+        "groups": [
+          1,
+          2
+        ],
+        "relationship": "distinct",
+        "why": "Both use the agent's office as their only address, but the names, incorporation dates (09/27/2021 vs 03/15/2022) and EINs (87-2640915 vs 88-3175520) differ.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "EIN 87-2640915"
+          },
+          {
+            "ref": "r5",
+            "quote": "Fed. ID 88 3175520"
+          },
+          {
+            "ref": "r2",
+            "quote": "Initial Filing: 09/27/2021                   Standing - RA: Good"
+          },
+          {
+            "ref": "r5",
+            "quote": "State of incorporation: Wyoming            Date of incorporation: 03/15/2022"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "245",
+          "zip": "82520"
+        },
+        "scenario": "principal_office_not_agent_address",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Principal Office:  245 Main St, Lander, WY 82520"
+          },
+          {
+            "ref": "r6",
+            "quote": "● 245 Main St · Lander, WY 82520"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "status_in_second_column",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Type: Limited Liability Company — Domestic   Status: Active"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "marrow and finch consulting",
+        "scenario": "ampersand_vs_and_incorporated",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Name: Marrow & Finch Consulting, Inc.        Filing ID: 2021-001033918"
+          },
+          {
+            "ref": "r4",
+            "quote": "MARROW AND FINCH CONSULTING INCORPORATED"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 418250,
+        "scenario": "revenue_must_not_spread_across_address",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "GROSS RECEIPTS OR SALES ............        418,250.00"
+          }
+        ]
+      },
+      {
+        "group": 2,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2022-03-15",
+        "scenario": "only_source_is_application",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "State of incorporation: Wyoming            Date of incorporation: 03/15/2022"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

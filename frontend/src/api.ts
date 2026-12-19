@@ -132,12 +132,91 @@ export interface Queue {
   cases: Case[];
 }
 
+export interface ModelChoice {
+  id: string;
+  input_usd_per_mtok: number;
+  output_usd_per_mtok: number;
+  is_default: boolean;
+}
+
+/** Estimated spend of model runs against the configured ceiling. */
+export interface Budget {
+  limit_usd: number | null;
+  spent_usd: number;
+  remaining_usd: number | null;
+}
+
 export interface Availability {
   available: boolean;
   adapter: string | null;
   model: string | null;
   scripted: boolean | null;
   reason: string | null;
+  // Present when the API supports model selection, budgets and a concurrency bound.
+  models?: ModelChoice[];
+  prompt_version?: string | null;
+  max_concurrent?: number | null;
+  running?: number | null;
+  budget?: Budget | null;
+}
+
+export interface UsageTotals {
+  investigations: number;
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_tokens: number;
+  cache_write_tokens: number;
+  estimated_cost_usd: number | null;
+}
+
+export interface UsageByModel {
+  model: string | null;
+  adapter: string;
+  scripted: boolean;
+  investigations: number;
+  input_tokens: number;
+  output_tokens: number;
+  estimated_cost_usd: number | null;
+}
+
+export interface Usage {
+  budget: Budget;
+  running: number;
+  max_concurrent: number;
+  totals: UsageTotals;
+  by_model: UsageByModel[];
+}
+
+// ----------------------------------------------------------- new evidence --
+export interface RecordIn {
+  source_type: string;
+  source_system: string;
+  external_id: string;
+  document_date: string; // YYYY-MM-DD
+  raw_text: string;
+}
+
+/** What one incremental ingest changed. */
+export interface IngestResult {
+  record_id: number;
+  created: boolean; // false if this document was already ingested
+  entity_id: number;
+  entity_created: boolean;
+  merged_entity_ids: number[];
+  candidates_compared: number;
+  reconciliations: Reconciliation[];
+  open_cases: Case[];
+}
+
+/** Served only by `python -m demo.serve`: the inputs of the demonstration. */
+export interface DemoScenario {
+  disclosure: string;
+  business: string;
+  search: string;
+  old_address: string;
+  new_address: string;
+  new_evidence: RecordIn;
+  adapter: string;
 }
 
 export interface ProposalEvidence {
@@ -191,6 +270,8 @@ export interface Investigation {
   tool_calls: number;
   input_tokens: number;
   output_tokens: number;
+  cache_read_tokens?: number;
+  cache_write_tokens?: number;
   cost_usd: number | null; // estimate from list prices; null for scripted runs
   latency_ms: number | null;
   started_at: string;
@@ -217,11 +298,26 @@ export class ApiError extends Error {
   }
 }
 
+/** The JSON object of an error answer, whether the API sent it bare or under "detail". */
+export function errorFields(body: unknown): Record<string, unknown> {
+  if (!body || typeof body !== "object") return {};
+  const b = body as Record<string, unknown>;
+  return b.detail && typeof b.detail === "object" && !Array.isArray(b.detail)
+    ? (b.detail as Record<string, unknown>)
+    : b;
+}
+
 function describeError(status: number, body: unknown): string {
-  if (body && typeof body === "object") {
-    const b = body as Record<string, unknown>;
-    if (typeof b.detail === "string") return `${status}: ${b.detail}`;
-    if (typeof b.error === "string") return `${status}: ${b.error}`;
+  const b = errorFields(body);
+  if (typeof b.detail === "string") return `${status}: ${b.detail}`;
+  if (typeof b.error === "string") return `${status}: ${b.error}`;
+  if (Array.isArray(b.detail)) {
+    // FastAPI validation errors: [{loc: [...], msg: "..."}]
+    const parts = b.detail.map((d) => {
+      const item = d as { loc?: unknown[]; msg?: string };
+      return `${(item.loc ?? []).slice(1).join(".")}: ${item.msg ?? "invalid"}`;
+    });
+    return `${status}: ${parts.join("; ")}`;
   }
   return `request failed with status ${status}`;
 }
@@ -260,12 +356,25 @@ export const api = {
   events: (id: number, after = 0) =>
     request<InvestigationEvent[]>(`/investigations/${id}/events` + query({ after })),
 
+  usage: () => request<Usage>("/investigations/usage"),
+
   /** Start one investigation. Returns at once (202); follow it with `events`.
-   *  Throws ApiError(503) when no model credentials are configured. */
-  startInvestigation: (c: Case) =>
+   *  Refusals arrive as ApiError: 503 no credentials, 429 too many running,
+   *  409 budget used up, 422 unknown model or invalid case. */
+  startInvestigation: (c: Case, model?: string) =>
     request<Investigation>("/investigations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(c),
+      body: JSON.stringify(model ? { ...c, model } : c),
     }),
+
+  /** Ingest one new document. Only the entity it touches is recomputed. */
+  addRecord: (record: RecordIn) =>
+    request<IngestResult>("/records", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(record),
+    }),
+
+  demoScenario: () => request<DemoScenario>("/demo/scenario"),
 };

@@ -1,0 +1,169 @@
+{
+  "case_id": "09_insufficient_evidence_corbin_lake_marina",
+  "category": "insufficient_evidence",
+  "description": "An LLC named 'Corbin Lake Marine Services' at 5 Dock Rd was administratively dissolved in 2023. Something called 'Corbin Lake Marina' is operating in 2025 with a PO box, a phone number, a first name and no entity type, tax ID or street address. It may be the dissolved LLC still trading, or a different operator on the same lake; the documents do not say.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "wi_dfi",
+      "document_date": "2025-04-01",
+      "raw_text": "Wisconsin Department of Financial Institutions — Corporate Records Search\nEntity ID: C078812\nRegistered Effective Date: 04/30/2015\nEntity Name: CORBIN LAKE MARINE SERVICES LLC\nStatus: Administratively Dissolved\nStatus Date: 09/18/2023\nEntity Type: Domestic Limited Liability Company\nPrincipal Office: 5 DOCK RD, HAYWARD, WI 54843\nRegistered Agent: RUSSELL D. NYGAARD, 5 DOCK RD, HAYWARD, WI 54843\nAnnual Report: delinquent — last report filed for 2021"
+    },
+    {
+      "ref": "r2",
+      "source_type": "tax_transcript",
+      "source_system": "irs_return_transcript",
+      "document_date": "2022-10-20",
+      "raw_text": "IRS RETURN TRANSCRIPT\nForm 1065            Tax period ending: 12/31/2021         Request date: 10/20/2022\n\nEIN 47-3359018\nCORBIN LAKE MARINE SERVICES LLC\n5 DOCK RD\nHAYWARD WI 54843\n\nGross receipts or sales ..........  $388,460.00\nTotal income .....................  $241,075.00\nOrdinary business income (loss) ..  ($12,940.00)"
+    },
+    {
+      "ref": "r3",
+      "source_type": "directory",
+      "source_system": "tourism_listing_scrape",
+      "document_date": "2025-05-10",
+      "raw_text": "Corbin Lake Marina\nMarinas · Boat Storage · Bait & Tackle\n📍 Corbin Lake, east shore · mail: PO Box 88, Hayward, WI 54843\n📞 (715) 555-0155\n• 42 seasonal slips · pontoon rentals · winter shrink-wrap\n• Open for the 2025 season from May 3"
+    },
+    {
+      "ref": "r4",
+      "source_type": "correspondence",
+      "source_system": "credit_union_inbox",
+      "document_date": "2025-04-22",
+      "raw_text": "From: Dale <corbinlakemarina@lakemail.example>\nTo: commercial@northwoodscu.example\nDate: Tue, 22 Apr 2025 19:31:02 -0500\nSubject: dock replacement loan\n\nHi,\n\nI run Corbin Lake Marina and want to replace about 300 ft of dock before the season. Looking for maybe $60,000. We've been on the lake a long time and are open same as every year. Last year we took in somewhere between 400 and 600 thousand, I would have to dig out the paperwork to say closer than that.\n\nWhat do you need from me to get started? Best number is 715-555-0155, mail goes to PO Box 88 Hayward.\n\nDale\nCorbin Lake Marina"
+    },
+    {
+      "ref": "r5",
+      "source_type": "bank_statement",
+      "source_system": "bank_statement_pdf_text",
+      "document_date": "2025-03-31",
+      "raw_text": "NORTHWOODS CREDIT UNION\nSmall Business Checking — monthly statement\n03/01/2025 to 03/31/2025\n\nCORBIN LAKE MARINA\nPO BOX 88\nHAYWARD WI 54843-0088\n\nMember no. ending 4402\n\nBeginning balance ............ $7,915.03\nDeposits (3) ................. $2,240.00\nWithdrawals (11) ............. $4,871.56\nEnding balance ............... $5,283.47"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2"
+      ],
+      [
+        "r3",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "undeterminable",
+        "why": "Similar names on the same lake in the same town, but 'Marine Services LLC' at 5 Dock Rd with agent Russell Nygaard versus 'Marina' with a PO box, a different contact (Dale) and no entity type, tax ID or street address. The LLC was dissolved in 2023 and last reported for 2021, while the marina is open in 2025. Nothing ties PO Box 88 or 715-555-0155 to the LLC, and nothing rules it out.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Status: Administratively Dissolved"
+          },
+          {
+            "ref": "r1",
+            "quote": "Annual Report: delinquent — last report filed for 2021"
+          },
+          {
+            "ref": "r1",
+            "quote": "Registered Agent: RUSSELL D. NYGAARD, 5 DOCK RD, HAYWARD, WI 54843"
+          },
+          {
+            "ref": "r4",
+            "quote": "I run Corbin Lake Marina and want to replace about 300 ft of dock before the season."
+          },
+          {
+            "ref": "r3",
+            "quote": "📍 Corbin Lake, east shore · mail: PO Box 88, Hayward, WI 54843"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "corbin lake marine services",
+        "scenario": "registry_name_is_clear",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Entity Name: CORBIN LAKE MARINE SERVICES LLC"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "dissolved",
+        "scenario": "must_not_be_overridden_by_unlinked_marina",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Status: Administratively Dissolved"
+          },
+          {
+            "ref": "r1",
+            "quote": "Status Date: 09/18/2023"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "trade_name_only_no_legal_entity_stated",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "CORBIN LAKE MARINA"
+          },
+          {
+            "ref": "r3",
+            "quote": "📍 Corbin Lake, east shore · mail: PO Box 88, Hayward, WI 54843"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "vague_range_in_email",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Last year we took in somewhere between 400 and 600 thousand, I would have to dig out the paperwork to say closer than that."
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "no_formation_document",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "We've been on the lake a long time and are open same as every year."
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

@@ -5,7 +5,13 @@
 //   /investigations/:id    one run with its execution trace
 //   /entities              search and list
 //   /entities/:id          facts, claims, source text, evidence graph
+//   /evidence              add one new document
+//   /measured              measured results: rules alone vs selective investigation
+//   /demo                  guide for the recorded demonstration
 import { api, Stats } from "./api";
+import { AddEvidencePage } from "./components/AddEvidence";
+import { DemoGuide } from "./components/DemoGuide";
+import { MeasuredPage } from "./components/MeasuredPage";
 import { EntitiesPage } from "./components/EntitiesPage";
 import { EntityDetail } from "./components/EntityDetail";
 import { InvestigationDetail } from "./components/InvestigationDetail";
@@ -35,6 +41,15 @@ export function App() {
           <a href="#/entities" className={route.startsWith("/entities") ? "current" : ""}>
             Entities
           </a>
+          <a href="#/evidence" className={route.startsWith("/evidence") ? "current" : ""}>
+            Add evidence
+          </a>
+          <a href="#/measured" className={route.startsWith("/measured") ? "current" : ""}>
+            Measured results
+          </a>
+          <a href="#/demo" className={route.startsWith("/demo") ? "current" : ""}>
+            Demo
+          </a>
         </nav>
         <StatsStrip stats={stats.data} error={stats.error} />
       </header>
@@ -62,6 +77,9 @@ function Page({ route, names }: { route: string; names: EntityNames }) {
   if (section === "entities") {
     return id === null ? <EntitiesPage /> : <EntityDetail key={id} id={id} />;
   }
+  if (section === "evidence") return <AddEvidencePage names={names} />;
+  if (section === "measured") return <MeasuredPage />;
+  if (section === "demo") return <DemoGuide names={names} />;
   return <p className="error-note">No such page: {route}</p>;
 }
 

@@ -233,3 +233,125 @@ def test_registry_status_wording_maps_to_three_states():
     assert normalize_status("Inactive") == "dissolved"
     assert normalize_status("Not in Good Standing") == "suspended"
     assert normalize_status("Pending review") is None
+
+
+# ---------------------------------------------- structured extraction ------
+# One business, written the ways different sources lay a record out. Every
+# layout must give the same identity fields, and every claim a true span.
+def _identity(source_type: str, text: str):
+    from resolve.extract import extract
+    mention, claims = extract(source_type, text)
+    for claim in claims:
+        assert text[claim.span_start:claim.span_end] == claim.quote
+    return mention, {c.attribute: c for c in claims}
+
+
+def test_dot_leaders_section_numbers_and_an_address_split_over_two_fields():
+    mention, claims = _identity("application", (
+        "SECTION 1. APPLICANT\n"
+        "1.1 Legal name of business ........ Orchard Lane Printing LLC\n"
+        "1.2 Trade name, if any ............ OL Print\n"
+        "1.4 Tax ID No.: 471234567\n"
+        "1.5 Date business formed .......... May 6, 2019\n"
+        "2.1 Street address ................ 88 W. Orchard Lane, Ste. 4\n"
+        "2.2 City / State / ZIP ............ Boise, Idaho 83702\n"
+        "2.3 Business telephone ............ 208.555.0144\n"
+        "4.1 Gross sales, last fiscal year (2024) .... $742,300\n"))
+    assert (mention.name_norm, mention.tax_id, mention.phone) == (
+        "orchard lane printing", "471234567", "2085550144")
+    assert (mention.street_num, mention.zip, mention.state) == ("88", "83702", "id")
+    assert claims["incorporation_date"].value_norm == "2019-05-06"
+    assert claims["annual_revenue"].period == "FY2024" and claims["annual_revenue"].value_num == 742300
+
+
+def test_pipes_aligned_columns_and_a_header_row_above_its_values():
+    piped, _ = _identity("registry", (
+        "Business Name | Orchard Lane Printing LLC\n"
+        "Business Type | Limited Liability Company\n"
+        "Registered Office Address | 88 W Orchard Ln, Boise, ID 83702\n"
+        "Manager | Erin Halloway\n"))
+    columns, _ = _identity("registry", (
+        "Legal Name       Orchard Lane Printing, L.L.C.\n"
+        "SosId            1049337\n"
+        "Date Formed      5/6/2019\n"
+        "Principal Office 88 W Orchard Ln\n"
+        "                 Boise, ID 83702\n"))
+    table, table_claims = _identity("registry", (
+        "ENTITY NAME                     FILE NO.      TYPE                 STATUS\n"
+        "ORCHARD LANE PRINTING, LLC      C128845       Limited Liability    Active\n"
+        "\n"
+        "DATE OF FORMATION    STATE OF ORIGIN    LAST ANNUAL REPORT\n"
+        "05/06/2019           IDAHO              11/02/2024\n"
+        "\n"
+        "PRINCIPAL OFFICE ADDRESS\n"
+        "88 W Orchard Ln\n"
+        "Boise, ID 83702-1100\n"))
+    for mention in (piped, columns, table):
+        assert (mention.name_norm, mention.street_num, mention.zip) == (
+            "orchard lane printing", "88", "83702")
+    assert table_claims["incorporation_date"].value_norm == "2019-05-06"
+
+
+def test_two_labelled_values_on_one_line_are_two_fields():
+    mention, _ = _identity("registry", (
+        "Name: Orchard Lane Printing LLC           Filing ID: 2017-000761204\n"
+        "Type: Limited Liability Company           Status: Active\n"
+        "Principal Office:  88 W Orchard Ln, Boise, ID 83702\n"
+        "Registered Agent:  Capitol Agents LLC, 1712 Pioneer Ave, Cheyenne, WY 82001\n"))
+    assert mention.name_norm == "orchard lane printing" and mention.zip == "83702"
+
+
+def test_a_letterhead_gives_name_and_address_past_its_tagline_and_icons():
+    letter, _ = _identity("correspondence", (
+        "                ORCHARD LANE PRINTING\n"
+        "        Offset  •  Digital  •  Large Format\n"
+        "   88 West Orchard Lane, Boise, Idaho 83702\n"
+        "   Tel. 208.555.0144\n\n"
+        "To whom it may concern:\n\nWe have moved from 12 Mill Road, Nampa, ID 83651 to the address above.\n"))
+    listing, _ = _identity("directory", (
+        "★ Orchard Lane Printing\n"
+        "Printers · Signs · Banners\n"
+        "📍 88 W Orchard Ln · Boise, ID 83702\n"
+        "☎ (208) 555-0144\n"))
+    for mention in (letter, listing):
+        assert (mention.name_norm, mention.street_num, mention.zip, mention.phone) == (
+            "orchard lane printing", "88", "83702", "2085550144")
+    assert listing.name_raw == "Orchard Lane Printing"          # the star is not part of the name
+
+
+def test_an_alias_is_not_part_of_the_name_and_a_named_tax_id_is_read_from_text():
+    mention, _ = _identity("tax_transcript", (
+        "Internal Revenue Service — Return Transcript\n"
+        "Fed. ID 47 1234567\n\n"
+        "Name(s) shown on return:   ORCHARD LANE PRINTING LLC (f/k/a Halloway Press)\n"
+        "Address:                   88 W ORCHARD LN\n"
+        "                           BOISE, ID 83702\n"))
+    assert (mention.name_norm, mention.tax_id, mention.zip) == (
+        "orchard lane printing", "471234567", "83702")
+
+
+def test_prose_and_other_peoples_labels_are_still_left_alone():
+    """What structured reading must NOT do: take a sentence, an agent, a trade
+    name or a history row for the business's own fields."""
+    mention, _ = _identity("registry", (
+        "Trade name ........ OL Print\n"
+        "Registered Agent | Capitol Agents LLC\n"
+        "Case Name: Smith v. Orchard Lane Printing LLC\n"
+        "Change of Registered Office     01/16/2024     from 12 Mill Rd, Nampa, ID 83651\n"
+        "were duly filed in this  office on  March 4, 1987  and that said company\n"
+        "The owner said the shop is located at 9 Elm St, Boise, ID 83702 and will stay there.\n"))
+    assert mention.name_norm is None and mention.zip is None and mention.phone is None
+
+
+def test_a_distinctive_word_of_the_name_is_enough_to_compare_two_records():
+    from resolve.blocking import blocking_keys
+    from resolve.extract import Mention
+    from resolve.matching import POSSIBLE, score_pair
+    short = Mention(name_norm="thornapple mechanical")
+    long = Mention(name_norm="thornapple mechanical contractors", tax_id="311620457")
+    assert set(blocking_keys(short)) & set(blocking_keys(long)) == {"tk:thornapple"}
+    pair = score_pair(short, long)
+    assert pair.decision == POSSIBLE and pair.notes["candidate"] == "related_names_only"   # queued, never merged
+    other = Mention(name_norm="thornapple mechanical", tax_id="999999999")
+    assert score_pair(long, other).decision == "non_match"      # two tax ids: nothing to investigate
+    assert "tk:mechanical" not in blocking_keys(short)          # a trade is not an identity

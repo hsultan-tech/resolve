@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Iterable
 
+from . import config
 from .extract import Mention
 
 NAME_PREFIX_LENGTH = 5
@@ -28,7 +29,16 @@ def blocking_keys(m: Mention) -> list[str]:
         keys.append(f"az:{m.street_num}|{m.zip}")            # same premises
     if m.name_norm:
         keys.append("nm:" + " ".join(sorted(m.name_norm.split())))  # same name anywhere
+        for token in sorted(set(distinctive_tokens(m.name_norm))):
+            keys.append(f"tk:{token}")                       # a distinctive word of the name
     return keys
+
+
+def distinctive_tokens(name_norm: str) -> list[str]:
+    """The words of a name that identify a business rather than describe its trade."""
+    return [t for t in name_norm.split()
+            if len(t) >= config.NAME_TOKEN_MIN_LENGTH and not t.isdigit()
+            and t not in config.GENERIC_NAME_WORDS]
 
 
 def candidate_pairs(

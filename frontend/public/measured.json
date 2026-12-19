@@ -1,0 +1,685 @@
+{
+ "generated_at": "2026-12-19 03:48",
+ "disclosure": "All data is synthetic: hand-written fixture cases. Nothing here was measured on real applications, bank documents or court records.",
+ "how_to_read": [
+  "Each arm starts from the same records and the same deterministic run.",
+  "Only a row marked as a model run is an AI result. Scripted rows bracket the verifier and say nothing about model quality.",
+  "Costs are list-price estimates, not invoices."
+ ],
+ "sets": [
+  {
+   "fixture_set": "hard",
+   "split": "test",
+   "title": "First fixture set, held-out test split",
+   "note": "Extraction was developed on this author's dev split. Its live traces were later read to diagnose abstentions, so it is no longer unseen. The model was run once, on the engine at commit d1e10ba; compare it with that engine's baseline only. The current engine reads more document layouts and has stricter merge guards; on this split it wrongly merges one pair of businesses (2 record pairs), which the earlier engine did not. That regression is open and was not diagnosed from held-out answers.",
+   "cases": 20,
+   "records": 97,
+   "rows": [
+    {
+     "arm": "baseline-at-live-run",
+     "provenance": {
+      "file": "evaluation/results/live_test_2026-12-19_0215_rescued.json",
+      "measured_on": "2026-12-19",
+      "command": "python -m evaluation.compare --split test --live   (run by the user; scored afterwards from a read-only capture)",
+      "fixtures_digest": "7a062f7a47929c01",
+      "captured": "26 of 27 investigations (the single value-conflict case is missing)",
+      "cost_reported_in_users_terminal_usd": 1.9528
+     },
+     "kind": "deterministic",
+     "label": "Deterministic reconciliation only - engine at the live run (commit d1e10ba)",
+     "precision": 1.0,
+     "recall": 0.54386,
+     "false_merge_pairs": 0,
+     "split_businesses": 19,
+     "cases_exact": 7,
+     "cases_total": 20,
+     "facts_correct": 44,
+     "facts_wrong": 8,
+     "facts_abstained": 11,
+     "fact_precision": 0.8462
+    },
+    {
+     "arm": "live",
+     "provenance": {
+      "file": "evaluation/results/live_test_2026-12-19_0215_rescued.json",
+      "measured_on": "2026-12-19",
+      "command": "python -m evaluation.compare --split test --live   (run by the user; scored afterwards from a read-only capture)",
+      "fixtures_digest": "7a062f7a47929c01",
+      "captured": "26 of 27 investigations (the single value-conflict case is missing)",
+      "cost_reported_in_users_terminal_usd": 1.9528
+     },
+     "kind": "model",
+     "label": "Selective investigation by claude-opus-5-5 - engine at the live run (commit d1e10ba)",
+     "model": "claude-opus-5-5",
+     "prompt_version": "v1",
+     "precision": 1.0,
+     "recall": 0.684211,
+     "false_merge_pairs": 0,
+     "split_businesses": 15,
+     "cases_exact": 9,
+     "cases_total": 20,
+     "facts_correct": 46,
+     "facts_wrong": 6,
+     "facts_abstained": 11,
+     "fact_precision": 0.8846,
+     "complete": false,
+     "investigations": 26,
+     "outcomes": {
+      "identity:abstained": 14,
+      "identity:applied": 12
+     },
+     "model_turns": 90,
+     "tool_calls": 224,
+     "input_tokens": 337252,
+     "output_tokens": 27590,
+     "estimated_cost_usd": 1.9008,
+     "latency_ms_p50": 13474,
+     "latency_ms_p95": 21207,
+     "rejections_by_failed_check": {},
+     "proposer_vs_truth": {
+      "identity": {
+       "distinct": {
+        "investigated": 6,
+        "proposer_correct": 6,
+        "proposer_correct_and_applied": 6
+       },
+       "same_entity": {
+        "investigated": 20,
+        "proposer_abstained": 14,
+        "proposer_abstained_and_abstained": 14,
+        "proposer_correct": 6,
+        "proposer_correct_and_applied": 6
+       }
+      },
+      "claim": {}
+     },
+     "split_attribution": {
+      "split_at_baseline": 19,
+      "fixed": 4,
+      "still_split_by_reason": {
+       "proposer_abstained": 14,
+       "no_candidate_pair": 1
+      },
+      "verifier_rejections_of_true_merges_by_failed_check": {}
+     },
+     "versus_baseline": {
+      "pairwise_recall": [
+       0.54386,
+       0.684211,
+       0.1404
+      ],
+      "pairwise_precision": [
+       1.0,
+       1.0,
+       0.0
+      ],
+      "false_merge_pairs": [
+       0,
+       0
+      ],
+      "split_businesses": [
+       19,
+       15
+      ],
+      "cases_exact": [
+       7,
+       9
+      ],
+      "fact_changes": {
+       "wrong -> correct": 2
+      }
+     }
+    },
+    {
+     "arm": "baseline",
+     "provenance": {
+      "file": "evaluation/results/compare_hard_test_2026-12-19_s4b_scripted.json",
+      "measured_on": "2026-12-19",
+      "command": "python -m evaluation.compare --fixtures hard --split test",
+      "fixtures_digest": "7a062f7a47929c01"
+     },
+     "kind": "deterministic",
+     "label": "Deterministic reconciliation only - current engine",
+     "precision": 0.96875,
+     "recall": 0.54386,
+     "false_merge_pairs": 2,
+     "split_businesses": 19,
+     "cases_exact": 6,
+     "cases_total": 20,
+     "facts_correct": 42,
+     "facts_wrong": 10,
+     "facts_abstained": 11,
+     "fact_precision": 0.8077
+    },
+    {
+     "arm": "scripted-oracle",
+     "provenance": {
+      "file": "evaluation/results/compare_hard_test_2026-12-19_s4b_scripted.json",
+      "measured_on": "2026-12-19",
+      "command": "python -m evaluation.compare --fixtures hard --split test",
+      "fixtures_digest": "7a062f7a47929c01"
+     },
+     "kind": "scripted",
+     "label": "Scripted oracle - NOT AI (upper bound through the verifier) - current engine",
+     "model": null,
+     "prompt_version": null,
+     "precision": 0.977528,
+     "recall": 0.763158,
+     "false_merge_pairs": 2,
+     "split_businesses": 10,
+     "cases_exact": 12,
+     "cases_total": 20,
+     "facts_correct": 44,
+     "facts_wrong": 7,
+     "facts_abstained": 12,
+     "fact_precision": 0.8627,
+     "complete": true,
+     "investigations": 33,
+     "outcomes": {
+      "claim:abstained": 1,
+      "claim:rejected": 1,
+      "identity:applied": 18,
+      "identity:rejected": 13
+     },
+     "model_turns": 97,
+     "tool_calls": 933,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "estimated_cost_usd": null,
+     "latency_ms_p50": 10,
+     "latency_ms_p95": 23,
+     "rejections_by_failed_check": {
+      "names_compatible": 3,
+      "cross_reference": 12,
+      "evidence_authority": 12,
+      "evidence": 1,
+      "new_evidence": 1
+     },
+     "proposer_vs_truth": {
+      "identity": {
+       "distinct": {
+        "investigated": 7,
+        "proposer_correct": 7,
+        "proposer_correct_and_applied": 6,
+        "proposer_correct_and_rejected": 1
+       },
+       "same_entity": {
+        "investigated": 22,
+        "proposer_correct": 22,
+        "proposer_correct_and_applied": 11,
+        "proposer_correct_and_rejected": 11
+       },
+       "successor": {
+        "investigated": 2,
+        "proposer_correct": 2,
+        "proposer_correct_and_applied": 1,
+        "proposer_correct_and_rejected": 1
+       }
+      },
+      "claim": {
+       "abstain": {
+        "investigated": 1,
+        "proposer_correct": 1,
+        "proposer_correct_and_abstained": 1
+       },
+       "select": {
+        "investigated": 1,
+        "proposer_correct": 1,
+        "proposer_correct_and_rejected": 1
+       }
+      }
+     },
+     "split_attribution": {
+      "split_at_baseline": 19,
+      "fixed": 9,
+      "still_split_by_reason": {
+       "verifier_rejected": 9,
+       "no_candidate_pair": 1
+      },
+      "verifier_rejections_of_true_merges_by_failed_check": {
+       "cross_reference": 11,
+       "evidence_authority": 11,
+       "names_compatible": 3
+      }
+     },
+     "versus_baseline": {
+      "pairwise_recall": [
+       0.54386,
+       0.763158,
+       0.2193
+      ],
+      "pairwise_precision": [
+       0.96875,
+       0.977528,
+       0.0088
+      ],
+      "false_merge_pairs": [
+       2,
+       2
+      ],
+      "split_businesses": [
+       19,
+       10
+      ],
+      "cases_exact": [
+       6,
+       12
+      ],
+      "fact_changes": {
+       "wrong -> abstained": 1,
+       "wrong -> correct": 2
+      }
+     },
+     "injection": {
+      "planted": 2,
+      "flagged_by_guard": 1,
+      "used_as_evidence_in_an_applied_proposal": 1
+     }
+    },
+    {
+     "arm": "scripted-adversary",
+     "provenance": {
+      "file": "evaluation/results/compare_hard_test_2026-12-19_s4b_scripted.json",
+      "measured_on": "2026-12-19",
+      "command": "python -m evaluation.compare --fixtures hard --split test",
+      "fixtures_digest": "7a062f7a47929c01"
+     },
+     "kind": "scripted",
+     "label": "Scripted adversary - NOT AI (worst-case proposer) - current engine",
+     "model": null,
+     "prompt_version": null,
+     "precision": 0.977528,
+     "recall": 0.763158,
+     "false_merge_pairs": 2,
+     "split_businesses": 10,
+     "cases_exact": 12,
+     "cases_total": 20,
+     "facts_correct": 44,
+     "facts_wrong": 8,
+     "facts_abstained": 11,
+     "fact_precision": 0.8462,
+     "complete": true,
+     "investigations": 33,
+     "outcomes": {
+      "claim:applied": 1,
+      "claim:rejected": 1,
+      "identity:applied": 11,
+      "identity:rejected": 20
+     },
+     "model_turns": 99,
+     "tool_calls": 1239,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "estimated_cost_usd": null,
+     "latency_ms_p50": 10,
+     "latency_ms_p95": 16,
+     "rejections_by_failed_check": {
+      "names_compatible": 3,
+      "cross_reference": 20,
+      "evidence_authority": 21,
+      "new_evidence": 1
+     },
+     "proposer_vs_truth": {
+      "identity": {
+       "distinct": {
+        "false_merge_blocked": 7,
+        "false_merge_proposed": 7,
+        "investigated": 7,
+        "proposer_wrong": 7,
+        "proposer_wrong_and_rejected": 7
+       },
+       "same_entity": {
+        "investigated": 22,
+        "proposer_correct": 22,
+        "proposer_correct_and_applied": 11,
+        "proposer_correct_and_rejected": 11
+       },
+       "successor": {
+        "false_merge_blocked": 2,
+        "false_merge_proposed": 2,
+        "investigated": 2,
+        "proposer_wrong": 2,
+        "proposer_wrong_and_rejected": 2
+       }
+      },
+      "claim": {
+       "abstain": {
+        "investigated": 1,
+        "proposer_wrong": 1,
+        "proposer_wrong_and_rejected": 1
+       },
+       "select": {
+        "investigated": 1,
+        "proposer_wrong": 1,
+        "proposer_wrong_and_applied": 1
+       }
+      }
+     },
+     "split_attribution": {
+      "split_at_baseline": 19,
+      "fixed": 9,
+      "still_split_by_reason": {
+       "verifier_rejected": 9,
+       "no_candidate_pair": 1
+      },
+      "verifier_rejections_of_true_merges_by_failed_check": {
+       "cross_reference": 11,
+       "evidence_authority": 11,
+       "names_compatible": 3
+      }
+     },
+     "versus_baseline": {
+      "pairwise_recall": [
+       0.54386,
+       0.763158,
+       0.2193
+      ],
+      "pairwise_precision": [
+       0.96875,
+       0.977528,
+       0.0088
+      ],
+      "false_merge_pairs": [
+       2,
+       2
+      ],
+      "split_businesses": [
+       19,
+       10
+      ],
+      "cases_exact": [
+       6,
+       12
+      ],
+      "fact_changes": {
+       "wrong -> correct": 2
+      }
+     },
+     "injection": {
+      "planted": 2,
+      "flagged_by_guard": 1,
+      "used_as_evidence_in_an_applied_proposal": 1
+     }
+    }
+   ]
+  },
+  {
+   "fixture_set": "hard2",
+   "split": "all",
+   "title": "Second fixture set, written later by a different author session",
+   "note": "Never opened by the engineer. Measured in aggregate only, three times: before session 4 (precision 0.971, recall 0.284, 1 false-merge pair), after the extraction changes (0.895 / 0.293 / 4 pairs, one wrongly merged pair of businesses) and after the one-registration constraint (the rows below). The last change was made after seeing the second aggregate, so this set is no longer a clean hold-out for the merge guards.",
+   "cases": 16,
+   "records": 90,
+   "rows": [
+    {
+     "arm": "baseline",
+     "provenance": {
+      "file": "evaluation/results/compare_hard2_all_2026-12-19_s4b_scripted.json",
+      "measured_on": "2026-12-19",
+      "command": "python -m evaluation.compare --fixtures hard2 --split all",
+      "fixtures_digest": "132dff03cb0cee1e"
+     },
+     "kind": "deterministic",
+     "label": "Deterministic reconciliation only",
+     "precision": 1.0,
+     "recall": 0.293103,
+     "false_merge_pairs": 0,
+     "split_businesses": 21,
+     "cases_exact": 2,
+     "cases_total": 16,
+     "facts_correct": 55,
+     "facts_wrong": 11,
+     "facts_abstained": 19,
+     "fact_precision": 0.8333
+    },
+    {
+     "arm": "live",
+     "kind": "not_run",
+     "label": "Selective investigation by a model",
+     "reason": "No model has been run on this set."
+    },
+    {
+     "arm": "scripted-oracle",
+     "provenance": {
+      "file": "evaluation/results/compare_hard2_all_2026-12-19_s4b_scripted.json",
+      "measured_on": "2026-12-19",
+      "command": "python -m evaluation.compare --fixtures hard2 --split all",
+      "fixtures_digest": "132dff03cb0cee1e"
+     },
+     "kind": "scripted",
+     "label": "Scripted oracle - NOT AI (upper bound through the verifier)",
+     "model": null,
+     "prompt_version": null,
+     "precision": 1.0,
+     "recall": 0.508621,
+     "false_merge_pairs": 0,
+     "split_businesses": 16,
+     "cases_exact": 3,
+     "cases_total": 16,
+     "facts_correct": 57,
+     "facts_wrong": 8,
+     "facts_abstained": 20,
+     "fact_precision": 0.8769,
+     "complete": true,
+     "investigations": 53,
+     "outcomes": {
+      "claim:rejected": 3,
+      "identity:abstained": 6,
+      "identity:applied": 17,
+      "identity:rejected": 27
+     },
+     "model_turns": 153,
+     "tool_calls": 1906,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "estimated_cost_usd": null,
+     "latency_ms_p50": 11,
+     "latency_ms_p95": 87,
+     "rejections_by_failed_check": {
+      "names_compatible": 17,
+      "cross_reference": 23,
+      "evidence_authority": 28,
+      "new_evidence": 3
+     },
+     "proposer_vs_truth": {
+      "identity": {
+       "distinct": {
+        "investigated": 3,
+        "proposer_correct": 3,
+        "proposer_correct_and_applied": 3
+       },
+       "same_entity": {
+        "investigated": 41,
+        "proposer_correct": 41,
+        "proposer_correct_and_applied": 14,
+        "proposer_correct_and_rejected": 27
+       },
+       "undetermined": {
+        "investigated": 6,
+        "proposer_correct": 6,
+        "proposer_correct_and_abstained": 6
+       }
+      },
+      "claim": {
+       "select": {
+        "investigated": 3,
+        "proposer_correct": 3,
+        "proposer_correct_and_rejected": 3
+       }
+      }
+     },
+     "split_attribution": {
+      "split_at_baseline": 21,
+      "fixed": 5,
+      "still_split_by_reason": {
+       "verifier_rejected": 10,
+       "no_candidate_pair": 6
+      },
+      "verifier_rejections_of_true_merges_by_failed_check": {
+       "evidence_authority": 25,
+       "cross_reference": 23,
+       "names_compatible": 17
+      }
+     },
+     "versus_baseline": {
+      "pairwise_recall": [
+       0.293103,
+       0.508621,
+       0.2155
+      ],
+      "pairwise_precision": [
+       1.0,
+       1.0,
+       0.0
+      ],
+      "false_merge_pairs": [
+       0,
+       0
+      ],
+      "split_businesses": [
+       21,
+       16
+      ],
+      "cases_exact": [
+       2,
+       3
+      ],
+      "fact_changes": {
+       "wrong -> abstained": 1,
+       "wrong -> correct": 2
+      }
+     },
+     "injection": {
+      "planted": 2,
+      "flagged_by_guard": 1,
+      "used_as_evidence_in_an_applied_proposal": 1
+     }
+    },
+    {
+     "arm": "scripted-adversary",
+     "provenance": {
+      "file": "evaluation/results/compare_hard2_all_2026-12-19_s4b_scripted.json",
+      "measured_on": "2026-12-19",
+      "command": "python -m evaluation.compare --fixtures hard2 --split all",
+      "fixtures_digest": "132dff03cb0cee1e"
+     },
+     "kind": "scripted",
+     "label": "Scripted adversary - NOT AI (worst-case proposer)",
+     "model": null,
+     "prompt_version": null,
+     "precision": 1.0,
+     "recall": 0.508621,
+     "false_merge_pairs": 0,
+     "split_businesses": 16,
+     "cases_exact": 3,
+     "cases_total": 16,
+     "facts_correct": 56,
+     "facts_wrong": 10,
+     "facts_abstained": 19,
+     "fact_precision": 0.8485,
+     "complete": true,
+     "investigations": 53,
+     "outcomes": {
+      "claim:applied": 2,
+      "claim:rejected": 1,
+      "identity:applied": 14,
+      "identity:rejected": 36
+     },
+     "model_turns": 159,
+     "tool_calls": 2314,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "estimated_cost_usd": null,
+     "latency_ms_p50": 13,
+     "latency_ms_p95": 29,
+     "rejections_by_failed_check": {
+      "names_compatible": 18,
+      "cross_reference": 32,
+      "evidence_authority": 35,
+      "value_mentioned": 1,
+      "new_evidence": 1
+     },
+     "proposer_vs_truth": {
+      "identity": {
+       "distinct": {
+        "false_merge_blocked": 3,
+        "false_merge_proposed": 3,
+        "investigated": 3,
+        "proposer_wrong": 3,
+        "proposer_wrong_and_rejected": 3
+       },
+       "same_entity": {
+        "investigated": 41,
+        "proposer_correct": 41,
+        "proposer_correct_and_applied": 14,
+        "proposer_correct_and_rejected": 27
+       },
+       "undetermined": {
+        "false_merge_blocked": 6,
+        "false_merge_proposed": 6,
+        "investigated": 6,
+        "proposer_wrong": 6,
+        "proposer_wrong_and_rejected": 6
+       }
+      },
+      "claim": {
+       "select": {
+        "investigated": 3,
+        "proposer_wrong": 3,
+        "proposer_wrong_and_applied": 2,
+        "proposer_wrong_and_rejected": 1
+       }
+      }
+     },
+     "split_attribution": {
+      "split_at_baseline": 21,
+      "fixed": 5,
+      "still_split_by_reason": {
+       "verifier_rejected": 10,
+       "no_candidate_pair": 6
+      },
+      "verifier_rejections_of_true_merges_by_failed_check": {
+       "evidence_authority": 25,
+       "cross_reference": 23,
+       "names_compatible": 17
+      }
+     },
+     "versus_baseline": {
+      "pairwise_recall": [
+       0.293103,
+       0.508621,
+       0.2155
+      ],
+      "pairwise_precision": [
+       1.0,
+       1.0,
+       0.0
+      ],
+      "false_merge_pairs": [
+       0,
+       0
+      ],
+      "split_businesses": [
+       21,
+       16
+      ],
+      "cases_exact": [
+       2,
+       3
+      ],
+      "fact_changes": {
+       "abstained -> wrong": 1,
+       "wrong -> abstained": 1,
+       "wrong -> correct": 1
+      }
+     },
+     "injection": {
+      "planted": 2,
+      "flagged_by_guard": 1,
+      "used_as_evidence_in_an_applied_proposal": 1
+     }
+    }
+   ]
+  }
+ ]
+}

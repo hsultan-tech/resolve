@@ -1,0 +1,236 @@
+{
+  "case_id": "03_relocation_no_shared_id_brightwater_vet",
+  "category": "relocation_no_shared_id",
+  "description": "A veterinary practice moved from Asheville to Arden and could not keep its phone number. Old-address documents (registry, directory, FY2022 transcript) and new-address documents (bank statement) share no phone and no full tax ID; a change-of-address letter in free prose establishes the move. A new, unrelated practice has since registered at the old address.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "nc_sos",
+      "document_date": "2022-09-12",
+      "raw_text": "North Carolina Secretary of State — Business Registration\nSearch Results > Entity Profile\n\nLegal Name       Brightwater Veterinary Clinic, P.C.\nSosId            1049337\nStatus           Current-Active\nDate Formed      8/22/2011\nCitizenship      Domestic\nAnnual Report    Due April 15th\nReg Office       715 Old Mill Rd\n                 Asheville, NC 28806\nPrincipal Office 715 Old Mill Rd\n                 Asheville, NC 28806\nOfficers         President: Naomi K. Ferreira, DVM"
+    },
+    {
+      "ref": "r2",
+      "source_type": "correspondence",
+      "source_system": "vendor_ar_inbox",
+      "document_date": "2024-02-12",
+      "raw_text": "                BRIGHTWATER VETERINARY CLINIC\n        Small Animal Medicine  •  Surgery  •  Dentistry\n   2280 Hendersonville Road, Arden, North Carolina 28704\n   Tel. 828.555.0136      frontdesk@brightwatervet.example\n\n\nFebruary 12, 2024\n\nBlue Ridge Veterinary Supply\nAttn: Accounts Receivable\nPO Box 4410\nHickory, NC 28603\n\nRe: Change of address — account no. BRV-20771\n\nTo whom it may concern:\n\nAfter twelve years on Old Mill Road we have outgrown the building. As of March 4, 2024, Brightwater Veterinary Clinic, P.C. will see patients only at our new hospital at 2280 Hendersonville Road in Arden, and the Asheville location at 715 Old Mill Rd will be closed to our clients. Our old telephone number could not be carried over to the new exchange; please use 828.555.0136 from now on. Nothing else about the practice has changed: same corporation, same doctors, same tax identification number already on your records.\n\nWe understand the Old Mill Road building has been leased to another veterinary practice. That practice is not affiliated with us in any way and should not be billed on our account.\n\nKindly update your records and send all invoices to the Arden address.\n\nSincerely,\n\nNaomi K. Ferreira, DVM\nPresident"
+    },
+    {
+      "ref": "r3",
+      "source_type": "bank_statement",
+      "source_system": "bank_statement_pdf_text",
+      "document_date": "2024-06-30",
+      "raw_text": "FIRST PISGAH BANK & TRUST            BUSINESS ANALYSIS CHECKING\n                                      Statement: June 1 – June 30, 2024\n\nBRIGHTWATER VETERINARY CLINIC PC\n2280 HENDERSONVILLE RD\nARDEN NC 28704-9361\n\nAccount number ending 2058     Tax ID on file: XX-XXX4410\n\nAccount Summary\n  Opening balance 06/01 ................ $ 84,117.20\n  + 22 deposits ........................ $196,440.75\n  - 61 withdrawals ..................... $171,008.33\n  Closing balance 06/30 ................ $109,549.62"
+    },
+    {
+      "ref": "r4",
+      "source_type": "directory",
+      "source_system": "maps_listing_scrape",
+      "document_date": "2023-05-02",
+      "raw_text": "Brightwater Vet Clinic\nVeterinarians · Pet Boarding\n📍 715 Old Mill Rd, Asheville, NC 28806\n📞 (828) 555-0109\n🌐 brightwatervet.example\nOpen now · Closes 6 PM\n• Dr. Ferreira and team · \"Caring for Asheville pets since 2011\""
+    },
+    {
+      "ref": "r5",
+      "source_type": "tax_transcript",
+      "source_system": "irs_return_transcript",
+      "document_date": "2023-04-18",
+      "raw_text": "IRS  TAX RETURN TRANSCRIPT                                Tracking Number: 100482217734\nForm 1120       Tax Period Ending 12-31-2022              Request Date 04-18-2023\n\nEIN 56-2274410\nBRIGHTWATER VETERINARY CLINIC PC\n715 OLD MILL RD\nASHEVILLE NC 28806\n\nGROSS RECEIPTS OR SALES                 $2,146,883.00\nCOST OF GOODS SOLD                        $512,907.00\nTOTAL INCOME                            $1,633,976.00\nTAXABLE INCOME                             $74,318.00"
+    },
+    {
+      "ref": "r6",
+      "source_type": "registry",
+      "source_system": "nc_sos",
+      "document_date": "2024-07-01",
+      "raw_text": "North Carolina Secretary of State — Business Registration\nSearch Results > Entity Profile\n\nLegal Name       Old Mill Animal Hospital, PLLC\nSosId            2781164\nStatus           Current-Active\nDate Formed      3/19/2024\nCitizenship      Domestic\nReg Office       715 Old Mill Rd\n                 Asheville, NC 28806\nPrincipal Office 715 Old Mill Rd\n                 Asheville, NC 28806\nCompany Officials  Member/Manager: Gregory T. Aldous, DVM"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ],
+      [
+        "r6"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r3"
+        ],
+        "why": "Registry (715 Old Mill Rd, Asheville, no EIN, no phone) and bank statement (2280 Hendersonville Rd, Arden) share only the name. The letter states that this corporation moved from the one address to the other and is otherwise unchanged.",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "As of March 4, 2024, Brightwater Veterinary Clinic, P.C. will see patients only at our new hospital at 2280 Hendersonville Road in Arden, and the Asheville location at 715 Old Mill Rd will be closed to our clients."
+          },
+          {
+            "ref": "r2",
+            "quote": "same corporation, same doctors, same tax identification number already on your records"
+          },
+          {
+            "ref": "r3",
+            "quote": "2280 HENDERSONVILLE RD"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r4",
+          "r2"
+        ],
+        "why": "Old listing (old address, old phone, shortened name) and the letter (new address, new phone): the letter says the old number could not be carried over; both use the brightwatervet.example domain and name Dr. Ferreira.",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Our old telephone number could not be carried over to the new exchange; please use 828.555.0136 from now on."
+          },
+          {
+            "ref": "r4",
+            "quote": "📞 (828) 555-0109"
+          },
+          {
+            "ref": "r4",
+            "quote": "• Dr. Ferreira and team · \"Caring for Asheville pets since 2011\""
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r5",
+          "r3"
+        ],
+        "why": "FY2022 transcript at the old address shows EIN 56-2274410; the bank statement at the new address shows only the masked XX-XXX4410. Same name; the last four digits agree.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "EIN 56-2274410"
+          },
+          {
+            "ref": "r3",
+            "quote": "Account number ending 2058     Tax ID on file: XX-XXX4410"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Old Mill Animal Hospital, PLLC was formed in March 2024, after Brightwater announced it was leaving, under a different name, SosId and manager. Brightwater's letter says the practice taking over the building is not affiliated. Same address and same trade, different legal entity; not a successor.",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "That practice is not affiliated with us in any way and should not be billed on our account."
+          },
+          {
+            "ref": "r6",
+            "quote": "Date Formed      3/19/2024"
+          },
+          {
+            "ref": "r6",
+            "quote": "SosId            2781164"
+          },
+          {
+            "ref": "r1",
+            "quote": "SosId            1049337"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "2280",
+          "zip": "28704"
+        },
+        "scenario": "moved_newer_address_wins",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "As of March 4, 2024, Brightwater Veterinary Clinic, P.C. will see patients only at our new hospital at 2280 Hendersonville Road in Arden, and the Asheville location at 715 Old Mill Rd will be closed to our clients."
+          },
+          {
+            "ref": "r3",
+            "quote": "ARDEN NC 28704-9361"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "brightwater veterinary clinic",
+        "scenario": "pc_suffix_and_trade_name_variants",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Legal Name       Brightwater Veterinary Clinic, P.C."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2011-08-22",
+        "scenario": "must_not_take_new_tenant_date",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Date Formed      8/22/2011"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2022",
+        "determinable": true,
+        "true_value": 2146883,
+        "scenario": "transcript_at_old_address",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "GROSS RECEIPTS OR SALES                 $2,146,883.00"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "closed_location_is_not_closed_business",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Status           Current-Active"
+          },
+          {
+            "ref": "r2",
+            "quote": "Nothing else about the practice has changed"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

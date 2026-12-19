@@ -149,3 +149,17 @@ CREATE TABLE IF NOT EXISTS record_links (
     PRIMARY KEY (record_a, record_b),
     CHECK (record_a < record_b)
 );
+
+-- Token accounting: how much of the input was served from / written to the prompt cache.
+ALTER TABLE investigations ADD COLUMN IF NOT EXISTS cache_read_tokens  INT NOT NULL DEFAULT 0;
+ALTER TABLE investigations ADD COLUMN IF NOT EXISTS cache_write_tokens INT NOT NULL DEFAULT 0;
+
+-- "Which legal entities use this phone / these premises?" (merge guard, incremental path)
+CREATE INDEX IF NOT EXISTS source_records_tax_id_idx ON source_records (tax_id) WHERE tax_id IS NOT NULL;
+
+-- What a registry says identifies the legal entity (merge guard: one entity, one registration)
+ALTER TABLE source_records ADD COLUMN IF NOT EXISTS registry_id     TEXT;
+ALTER TABLE source_records ADD COLUMN IF NOT EXISTS registered_year INT;
+
+-- "Which other phones / premises does this legal entity use?" (merge guard, incremental path)
+CREATE INDEX IF NOT EXISTS blocking_keys_record_idx ON blocking_keys (record_id);

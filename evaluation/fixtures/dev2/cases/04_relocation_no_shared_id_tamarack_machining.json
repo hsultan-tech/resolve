@@ -1,0 +1,215 @@
+{
+  "case_id": "04_relocation_no_shared_id_tamarack_machining",
+  "category": "relocation_no_shared_id",
+  "description": "A machine shop moved from Erie to Meadville, Pennsylvania and changed phone numbers. The old documents (2021 loan application, FY2020 transcript) carry the EIN and the Erie address; the new ones (registry extract, directory, bank statement) carry neither the EIN nor the old phone. The link is one row in the registry's filing-history table (change of registered office) plus the f/k/a name and the 1994 formation year.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "application",
+      "source_system": "development_fund_forms",
+      "document_date": "2021-06-15",
+      "raw_text": "KEYSTONE INDUSTRIAL DEVELOPMENT FUND\nEQUIPMENT LOAN APPLICATION (Form EL-2)\n\n1. BORROWER\n   (a) Name: Tamarack Precision Machining Co. (f/k/a Tamarack Tool & Die Co.)\n   (b) Form of organization: Pennsylvania business corporation\n   (c) Year organized: 1994\n   (d) Federal employer identification no.: 25-1890342\n\n2. PLACE OF BUSINESS\n   (a) 1190 West 12th Street\n       Erie, Pennsylvania 16501\n   (b) Owned / leased: Leased (lease expires 12/31/2023)\n   (c) Telephone: +1 814 555 0127\n\n3. PRINCIPALS\n   (a) Walter Brzezinski — President — 60%\n   (b) Carol Brzezinski-Tate — Treasurer — 40%\n\n4. REQUEST\n   (a) Amount: USD 640,000.00\n   (b) Use of proceeds: 5-axis machining center\n   (c) Net sales, most recent fiscal year (2020): USD 5,204,118.00\n\n5. CERTIFICATION\n   Signed: W. Brzezinski          Date: June 15, 2021"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "pa_dos",
+      "document_date": "2025-03-10",
+      "raw_text": "PENNSYLVANIA DEPARTMENT OF STATE · BUREAU OF CORPORATIONS AND CHARITABLE ORGANIZATIONS\nBusiness Entity Filing History — certified extract\n\nENTITY NUMBER     ENTITY NAME                              ENTITY TYPE              STATUS\n2584170           TAMARACK PRECISION MACHINING CO.         Business Corporation     Active\n\nCREATION DATE     CITIZENSHIP     EFFECTIVE DATE\n08/22/1994        Domestic        08/22/1994\n\nREGISTERED OFFICE (CURRENT)\n6400 Industrial Park Dr\nMeadville PA 16335\n\nFILING HISTORY\nDOC TYPE                             FILED          MICROFILM       DETAIL\nArticles of Incorporation            08/22/1994     9458-1120       name: TAMARACK TOOL & DIE CO.\nArticles of Amendment                02/09/2007     2007011-644     name changed to TAMARACK PRECISION MACHINING CO.\nChange of Registered Office          01/16/2024     2024003-218     from: 1190 W 12th St, Erie PA 16501   to: 6400 Industrial Park Dr, Meadville PA 16335\n\nOFFICERS\nPRESIDENT          TREASURER\nWALTER BRZEZINSKI  CAROL BRZEZINSKI-TATE"
+    },
+    {
+      "ref": "r3",
+      "source_type": "directory",
+      "source_system": "manufacturer_index_scrape",
+      "document_date": "2025-02-01",
+      "raw_text": "Tamarack Precision Machining\nMachine Shops · CNC Machining · Swiss Turning\n◆ 6400 Industrial Park Dr · Meadville, PA 16335\n◆ (814) 555-0188\n◆ ISO 9001:2015 · 48 employees · est. 1994\n◆ Hours: Mon–Fri 6:00 AM – 11:00 PM (two shifts)\nUnclaimed listing · Source: state manufacturer index"
+    },
+    {
+      "ref": "r4",
+      "source_type": "bank_statement",
+      "source_system": "bank_core_export",
+      "document_date": "2025-01-31",
+      "raw_text": "ALLEGHENY VALLEY NATIONAL BANK\nCommercial Banking Statement                Period 01/01/2025 through 01/31/2025\n\nTAMARACK PRECISION MACHINING CO\nATTN CONTROLLER\n6400 INDUSTRIAL PARK DR\nMEADVILLE PA 16335-7702\n\nOPERATING ACCOUNT  ...4471\n\nBalance summary\n  Balance forward ....................  USD 412,906.14\n  Credits (31) .......................  USD 587,220.00\n  Debits (118) .......................  USD 531,648.92\n  Ending balance .....................  USD 468,477.22"
+    },
+    {
+      "ref": "r5",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript_delivery",
+      "document_date": "2021-05-27",
+      "raw_text": "INTERNAL REVENUE SERVICE          RETURN TRANSCRIPT          FORM 1120\nTAX PERIOD ENDING   12-31-2020            REQUEST DATE   05-27-2021\n\nEIN:        25-1890342\nNAME:       TAMARACK PRECISION MACHINING CO\nADDRESS:    1190 W 12TH ST\n            ERIE PA 16501-1514\n\n1A  GROSS RECEIPTS OR SALES            5,204,118.\n2   COST OF GOODS SOLD                 3,611,870.\n11  TOTAL INCOME                       1,592,248.\n30  TAXABLE INCOME                       306,412."
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r2"
+        ],
+        "why": "Application (Erie address, EIN, old phone) and registry extract (Meadville address, entity number, no EIN) share no identifier. The registry's filing history records the registered office moving from 1190 W 12th St, Erie to 6400 Industrial Park Dr, Meadville; the former name Tamarack Tool & Die Co., the 1994 formation and both officers also agree.",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Change of Registered Office          01/16/2024     2024003-218     from: 1190 W 12th St, Erie PA 16501   to: 6400 Industrial Park Dr, Meadville PA 16335"
+          },
+          {
+            "ref": "r2",
+            "quote": "Articles of Incorporation            08/22/1994     9458-1120       name: TAMARACK TOOL & DIE CO."
+          },
+          {
+            "ref": "r1",
+            "quote": "(a) Name: Tamarack Precision Machining Co. (f/k/a Tamarack Tool & Die Co.)"
+          },
+          {
+            "ref": "r1",
+            "quote": "(a) Walter Brzezinski — President — 60%"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r5",
+          "r4"
+        ],
+        "why": "Transcript (Erie, EIN) and bank statement (Meadville, no tax ID): same name; the two addresses are tied together only by the registry's change-of-office row.",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Change of Registered Office          01/16/2024     2024003-218     from: 1190 W 12th St, Erie PA 16501   to: 6400 Industrial Park Dr, Meadville PA 16335"
+          },
+          {
+            "ref": "r5",
+            "quote": "ADDRESS:    1190 W 12TH ST"
+          },
+          {
+            "ref": "r4",
+            "quote": "6400 INDUSTRIAL PARK DR"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r3",
+          "r1"
+        ],
+        "why": "Directory listing has the new address and a new phone number, no legal suffix; 'est. 1994' matches the year organized on the application.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "◆ ISO 9001:2015 · 48 employees · est. 1994"
+          },
+          {
+            "ref": "r1",
+            "quote": "(c) Year organized: 1994"
+          },
+          {
+            "ref": "r2",
+            "quote": "Change of Registered Office          01/16/2024     2024003-218     from: 1190 W 12th St, Erie PA 16501   to: 6400 Industrial Park Dr, Meadville PA 16335"
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "6400",
+          "zip": "16335"
+        },
+        "scenario": "moved_newer_address_wins",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Change of Registered Office          01/16/2024     2024003-218     from: 1190 W 12th St, Erie PA 16501   to: 6400 Industrial Park Dr, Meadville PA 16335"
+          },
+          {
+            "ref": "r2",
+            "quote": "Meadville PA 16335"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "1994-08-22",
+        "scenario": "table_value_below_header_vs_year_only",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "08/22/1994        Domestic        08/22/1994"
+          },
+          {
+            "ref": "r1",
+            "quote": "(c) Year organized: 1994"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "tamarack precision machining",
+        "scenario": "former_name_must_not_win",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "2584170           TAMARACK PRECISION MACHINING CO.         Business Corporation     Active"
+          },
+          {
+            "ref": "r2",
+            "quote": "Articles of Amendment                02/09/2007     2007011-644     name changed to TAMARACK PRECISION MACHINING CO."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2020",
+        "determinable": true,
+        "true_value": 5204118,
+        "scenario": "transcript_and_application_agree",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "1A  GROSS RECEIPTS OR SALES            5,204,118."
+          },
+          {
+            "ref": "r1",
+            "quote": "(c) Net sales, most recent fiscal year (2020): USD 5,204,118.00"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "status_in_table_column",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "2584170           TAMARACK PRECISION MACHINING CO.         Business Corporation     Active"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

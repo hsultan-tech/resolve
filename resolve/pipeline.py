@@ -26,7 +26,8 @@ from .blocking import blocking_keys, candidate_pairs
 from .clustering import cluster
 from .evidence import content_hash
 from .extract import Mention, extract
-from .matching import MATCH, NON_MATCH, PairScore, score_pair
+from .matching import (MATCH, NON_MATCH, PairScore, build_holders, registration_conflict,
+                       registration_labels, score_pair, shared_identifier_keys)
 from .models import RecordIn
 from .reconcile import ClaimView, Verdict, reconcile
 
@@ -63,12 +64,14 @@ def _array_literal(ids: list[int]) -> str:
 def _record_row(record_id: int, r: RecordIn, m: Mention) -> tuple:
     return (record_id, r.source_type, r.source_system, r.external_id, r.document_date,
             r.raw_text, content_hash(r.raw_text), m.name_raw, m.name_norm, m.tax_id,
-            m.phone, m.address_norm, m.street_num, m.street, m.zip, m.state)
+            m.phone, m.address_norm, m.street_num, m.street, m.zip, m.state,
+            m.registry_id, m.registered_year)
 
 
 _RECORD_COLUMNS = ("source_records (id, source_type, source_system, external_id, "
                    "document_date, raw_text, content_hash, name_raw, name_norm, tax_id, "
-                   "phone, address_norm, street_num, street, zip, state)")
+                   "phone, address_norm, street_num, street, zip, state, "
+                   "registry_id, registered_year)")
 _CLAIM_COLUMNS = ("claims (record_id, attribute, period, value_norm, value_num, as_of, "
                   "span_start, span_end, quote)")
 _RECON_COLUMNS = ("reconciliations (entity_id, attribute, period, status, "
@@ -120,13 +123,15 @@ def resolve_all(conn: psycopg.Connection) -> dict:
     timings: dict[str, float] = {}
     t = time.perf_counter()
     rows = conn.execute(
-        "SELECT id, source_type, name_raw, name_norm, tax_id, phone, street_num, street, zip "
-        "FROM source_records ORDER BY id").fetchall()
+        "SELECT id, source_type, name_raw, name_norm, tax_id, phone, street_num, street, zip, "
+        "       registry_id, registered_year FROM source_records ORDER BY id").fetchall()
     mentions: dict[int, Mention] = {}
     source_type_of: dict[int, str] = {}
-    for rid, source_type, name_raw, name_norm, tax_id, phone, street_num, street, zip_code in rows:
+    for (rid, source_type, name_raw, name_norm, tax_id, phone, street_num, street, zip_code,
+         registry_id, registered_year) in rows:
         mentions[rid] = Mention(name_raw=name_raw, name_norm=name_norm, tax_id=tax_id,
-                                phone=phone, street_num=street_num, street=street, zip=zip_code)
+                                phone=phone, street_num=street_num, street=street, zip=zip_code,
+                                registry_id=registry_id, registered_year=registered_year)
         source_type_of[rid] = source_type
     timings["load_s"] = time.perf_counter() - t
 
@@ -136,9 +141,12 @@ def resolve_all(conn: psycopg.Connection) -> dict:
     timings["blocking_s"] = time.perf_counter() - t
 
     t = time.perf_counter()
+    # A phone or premises used by records with two different tax ids belongs to
+    # more than one legal entity; agreement on it is not evidence of identity.
+    holders = build_holders([mentions[rid] for rid in sorted(mentions)], config.MAX_BLOCK_SIZE)
     scored = []
     for a, b in pairs:
-        ps = score_pair(mentions[a], mentions[b])
+        ps = score_pair(mentions[a], mentions[b], holders)
         if ps.decision != NON_MATCH:
             scored.append((a, b, ps))
     timings["scoring_s"] = time.perf_counter() - t
@@ -160,7 +168,9 @@ def resolve_all(conn: psycopg.Connection) -> dict:
     assignment, refused = cluster(
         {rid: m.tax_id for rid, m in mentions.items()},
         [(a, b, VERIFIED_LINK_SCORE if (a, b) in verified_pairs else ps.score)
-         for a, b, ps in scored if ps.decision == MATCH or (a, b) in verified_pairs])
+         for a, b, ps in scored if ps.decision == MATCH or (a, b) in verified_pairs],
+        registration_of={rid: registration_labels(m) for rid, m in mentions.items()},
+        verified=frozenset(verified_pairs))
     refused_pairs = set(refused)
     members: dict[int, list[int]] = defaultdict(list)
     for rid, root in assignment.items():
@@ -280,6 +290,17 @@ def _entity_tax_ids(conn: psycopg.Connection, entity_ids: list[int]) -> dict[int
     return result
 
 
+def _entity_registrations(conn: psycopg.Connection, entity_ids: list[int]) -> dict[int, set[str]]:
+    result: dict[int, set[str]] = {e: set() for e in entity_ids}
+    for entity_id, registry_id, registered_year in conn.execute(
+            "SELECT DISTINCT er.entity_id, s.registry_id, s.registered_year FROM entity_records er "
+            "JOIN source_records s ON s.id = er.record_id WHERE er.entity_id = ANY(%s) "
+            "AND (s.registry_id IS NOT NULL OR s.registered_year IS NOT NULL)", (entity_ids,)):
+        result[entity_id] |= registration_labels(
+            Mention(registry_id=registry_id, registered_year=registered_year))
+    return result
+
+
 def ingest_incremental(conn: psycopg.Connection, r: RecordIn) -> dict:
     """Add one record to an already-resolved database.
 
@@ -323,14 +344,35 @@ def ingest_incremental(conn: psycopg.Connection, r: RecordIn) -> dict:
     matches: list[tuple[float, int, int]] = []       # (score, candidate record, its entity)
     edge_rows = []
     if candidate_ids:
-        for cid, name_norm, tax_id, phone, street_num, street, zip_code, entity_id in conn.execute(
-                "SELECT s.id, s.name_norm, s.tax_id, s.phone, s.street_num, s.street, s.zip, "
-                "       er.entity_id "
+        # the new record's phone / premises: used by two different tax ids? (index lookup)
+        # ...and the entities those share another phone / premises with (one step,
+        # as in matching.build_holders). One family for all of this record's keys.
+        own_keys = shared_identifier_keys(mention)
+        family = {tax_id: name or "" for tax_id, name in conn.execute(
+            "WITH direct AS (SELECT DISTINCT s.tax_id FROM blocking_keys k "
+            "                JOIN source_records s ON s.id = k.record_id "
+            "                WHERE k.key = ANY(%s) AND s.tax_id IS NOT NULL LIMIT %s), "
+            "family_keys AS (SELECT DISTINCT k.key FROM blocking_keys k "
+            "                JOIN source_records s ON s.id = k.record_id "
+            "                WHERE s.tax_id IN (SELECT tax_id FROM direct) "
+            "                  AND (k.key LIKE 'ph:%%' OR k.key LIKE 'az:%%') "
+            "                UNION SELECT unnest(%s::text[])) "
+            "SELECT s.tax_id, min(s.name_norm) FROM family_keys f "
+            "JOIN blocking_keys k ON k.key = f.key "          # index lookups, never a scan
+            "JOIN source_records s ON s.id = k.record_id "
+            "WHERE s.tax_id IS NOT NULL GROUP BY s.tax_id ORDER BY s.tax_id LIMIT %s",
+            (own_keys, config.MAX_BLOCK_SIZE, own_keys, config.MAX_BLOCK_SIZE))}
+        holders = {key: family for key in own_keys} if len(family) > 1 else {}
+        for (cid, name_raw, name_norm, tax_id, phone, street_num, street, zip_code, registry_id,
+             registered_year, entity_id) in conn.execute(
+                "SELECT s.id, s.name_raw, s.name_norm, s.tax_id, s.phone, s.street_num, s.street, "
+                "       s.zip, s.registry_id, s.registered_year, er.entity_id "
                 "FROM source_records s JOIN entity_records er ON er.record_id = s.id "
                 "WHERE s.id = ANY(%s)", (candidate_ids,)):
-            other = Mention(name_norm=name_norm, tax_id=tax_id, phone=phone,
-                            street_num=street_num, street=street, zip=zip_code)
-            ps = score_pair(mention, other)
+            other = Mention(name_raw=name_raw, name_norm=name_norm, tax_id=tax_id, phone=phone,
+                            street_num=street_num, street=street, zip=zip_code,
+                            registry_id=registry_id, registered_year=registered_year)
+            ps = score_pair(mention, other, holders)
             if ps.decision == NON_MATCH:
                 continue
             edge_rows.append([cid, record_id, ps.score, ps.decision,
@@ -341,17 +383,21 @@ def ingest_incremental(conn: psycopg.Connection, r: RecordIn) -> dict:
     # 4. join the best-matching entity; bridge others if the tax-id rule allows
     matches.sort(key=lambda m: (-m[0], m[1]))
     tax_ids = _entity_tax_ids(conn, sorted({m[2] for m in matches}))
+    registrations = _entity_registrations(conn, sorted({m[2] for m in matches}))
     target: Optional[int] = None
     target_tax_ids = {mention.tax_id} if mention.tax_id else set()
+    target_registrations = registration_labels(mention)
     merged: list[int] = []
     refused_candidates: set[int] = set()
     for _score, cid, entity_id in matches:
         if entity_id == target or entity_id in merged:
             continue
-        if len(target_tax_ids | tax_ids[entity_id]) > 1:
-            refused_candidates.add(cid)              # would mix two tax ids: refuse
+        if (len(target_tax_ids | tax_ids[entity_id]) > 1
+                or registration_conflict(target_registrations, registrations[entity_id])):
+            refused_candidates.add(cid)              # two tax ids or two registrations: refuse
             continue
         target_tax_ids |= tax_ids[entity_id]
+        target_registrations |= registrations[entity_id]
         if target is None:
             target = entity_id
         else:

@@ -117,3 +117,27 @@ Original list:
 4. Extraction: registered-agent and care-of addresses are still read as business
    addresses when they carry a business-address label.
 5. React UI over `/investigations/*` and `/entities/{id}/graph`.
+
+## State after session 4 (final delivery), and what is next
+
+Done: structured extraction, broader candidate retrieval, four merge guards
+with regression tests, budgets / accounting / concurrency / model choice,
+console and demonstration, `WALKTHROUGH.md`. Measured results and the
+unfavourable ones are in `ENGINEERING_LOG.md` §35.
+
+Next, in this order:
+
+1. **The false merge on the first set's test split.** Decide how to diagnose
+   it: either retire that split to development (read it, fix, and stop quoting
+   it as held out), or have an independent author write cases around
+   "extraction got better, a merge appeared" and fix it there.
+2. **Spend the live budget (≤ $5, user-run, user-approved)** — see the
+   proposal at the end of the session-4 report: the demonstration with a real
+   model; the current engine on the second set; prompt v1 vs v2 on dev.
+3. **A fresh hold-out.** hard2 has been measured three times; the next engine
+   change needs a set nobody has measured.
+4. Positive use of registry file numbers (an equal number as evidence, and as
+   a blocking key), validated on development cases.
+5. A model-based extractor behind the same span check, compared with the
+   deterministic one on dev2.
+

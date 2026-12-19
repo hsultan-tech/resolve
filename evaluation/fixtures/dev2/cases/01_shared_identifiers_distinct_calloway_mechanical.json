@@ -1,0 +1,216 @@
+{
+  "case_id": "01_shared_identifiers_distinct_calloway_mechanical",
+  "category": "shared_identifiers_distinct",
+  "description": "Father's corporation and son's LLC work out of the same shop in Garden City, Idaho: same street address and suite, same front-desk phone, names that differ by one word. Only state file numbers, formation dates (1998 vs 2019), entity type and tax IDs separate them. The directory listing shows only the short trade name and the shared phone.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "id_sos",
+      "document_date": "2025-01-14",
+      "raw_text": "IDAHO SECRETARY OF STATE\nBusiness Entity Detail — printed 2025-01-14\n\nEntity Name:            CALLOWAY MECHANICAL LLC\nFile Number:            0003471926\nEntity Type:            Limited Liability Company (Domestic)\nStatus:                 Active-Good Standing\nFormed:                 2019-05-06\nPrincipal Address:      4417 W CHINDEN BLVD STE B, GARDEN CITY, ID 83714\nRegistered Agent:       TREVOR J. CALLOWAY\nAgent Address:          4417 W CHINDEN BLVD STE B, GARDEN CITY, ID 83714\nGovernor / Manager:     TREVOR J. CALLOWAY (Member)\nAnnual Report Due:      05/31/2025"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "id_sos",
+      "document_date": "2025-01-14",
+      "raw_text": "IDAHO SECRETARY OF STATE — BUSINESS SEARCH RESULT (1 of 1)\n\nENTITY NAME                              FILE NO.      TYPE                 STATUS\nCALLOWAY MECHANICAL SERVICES, INC.       C128845       General Business     Active-Good Standing\n                                                       Corporation\n\nDATE OF INCORPORATION    STATE OF ORIGIN    LAST ANNUAL REPORT\n11/17/1998               IDAHO              11/02/2024\n\nPRINCIPAL OFFICE ADDRESS\n4417 W Chinden Blvd, Suite B\nGarden City, ID 83714-2206\n\nREGISTERED AGENT                 OFFICERS\nDouglas R. Calloway              Douglas R. Calloway, President\n(same address)                   Marlene Calloway, Secretary"
+    },
+    {
+      "ref": "r3",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript_delivery",
+      "document_date": "2025-02-20",
+      "raw_text": "INTERNAL REVENUE SERVICE                         ACCOUNT TRANSCRIPT\nFORM NUMBER: 1120-S        TAX PERIOD: Dec. 31, 2023\nREQUEST DATE: 02-20-2025   RESPONSE DATE: 02-20-2025\n\nTAXPAYER IDENTIFICATION NUMBER:   82-0417733\nCALLOWAY MECHANICAL SERVICES INC\n4417 W CHINDEN BLVD STE B\nGARDEN CITY ID 83714-2206\n\nGROSS RECEIPTS OR SALES . . . . . . . . . .     3,962,510.00\nRETURNS AND ALLOWANCES  . . . . . . . . . .        14,220.00\nTOTAL INCOME  . . . . . . . . . . . . . . .     1,406,377.00\nORDINARY BUSINESS INCOME  . . . . . . . . .       211,049.00\nRETURN RECEIVED DATE                            03-11-2024"
+    },
+    {
+      "ref": "r4",
+      "source_type": "application",
+      "source_system": "credit_union_los",
+      "document_date": "2025-03-03",
+      "raw_text": "MOUNTAIN WEST CREDIT UNION — BUSINESS TERM LOAN APPLICATION\nApplication no. BL-2025-00417            Received: 03/03/2025\n\nSECTION 1. APPLICANT\n1.1 Legal name of business ........ Calloway Mechanical LLC\n1.2 Trade name, if any ............ Calloway Mechanical\n1.3 Entity type ................... LLC (single member)\n1.4 Tax ID No.: 843159027\n1.5 Date business formed .......... May 6, 2019\n1.6 State file number ............. 0003471926\n\nSECTION 2. LOCATION AND CONTACT\n2.1 Street address ................ 4417 W. Chinden Boulevard, Ste. B\n2.2 City / State / ZIP ............ Garden City, Idaho 83714\n2.3 Business telephone ............ 208.555.0163\n2.4 Email ......................... trevor@callowaymech.example\n\nSECTION 3. OWNERSHIP\n3.1 Trevor J. Calloway, Member, 100%\n\nSECTION 4. FINANCIAL SUMMARY (applicant-prepared)\n4.1 Gross sales, last fiscal year (2024) .... $742,300\n4.2 Amount requested ........................ $120,000\n4.3 Purpose ................................. two service vans, sheet-metal brake\n\nSECTION 5. AFFILIATES AND REMARKS\n5.1 Is the applicant affiliated with any other business? Yes.\n5.2 Explain: My father's company, Calloway Mechanical Services, Inc., rents me half of the same shop and we share the front desk and its phone line. It is a separate corporation with its own tax ID, its own books and its own customers (commercial boilers); I do residential heat pumps. He is not an owner or guarantor of the LLC."
+    },
+    {
+      "ref": "r5",
+      "source_type": "directory",
+      "source_system": "local_listings_crawl",
+      "document_date": "2024-03-04",
+      "raw_text": "★ Calloway Mechanical\nHeating & Air Conditioning · Boiler Repair · Commercial Refrigeration\n📍 4417 W Chinden Blvd #B · Garden City, ID\n☎ (208) 555-0163\n🕒 Mon–Fri 7:00–4:30 · 24-hr emergency line\n• Serving Treasure Valley schools, hospitals and plants since 1998\n• Licensed boiler contractor · Doug Calloway, owner\n4.4 ★ (87 reviews) · Claimed listing · Updated 4 Mar 2024"
+    },
+    {
+      "ref": "r6",
+      "source_type": "bank_statement",
+      "source_system": "bank_core_export",
+      "document_date": "2025-01-31",
+      "raw_text": "CASCADE COMMUNITY BANK                                   Statement Period\nPO Box 9900, Boise, ID 83707                             01/01/2025 – 01/31/2025\n\n        CALLOWAY MECHANICAL LLC\n        4417 W CHINDEN BLVD STE B\n        GARDEN CITY ID 83714\n\nBusiness Checking ....... Account ending 6612          TIN: XX-XXX9027\n\nACCOUNT SUMMARY\nBeginning balance                  $18,204.55\nDeposits and credits (14)          $61,872.10\nChecks and debits (39)             $57,330.48\nEnding balance                     $22,746.17"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r4",
+        "r6"
+      ],
+      [
+        "r2",
+        "r3",
+        "r5"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r2",
+          "r5"
+        ],
+        "why": "The listing gives only the trade name, the shared address and the shared phone, which fit both companies. 'Since 1998', boiler and commercial work and 'Doug Calloway, owner' identify the 1998 corporation whose president is Douglas R. Calloway, not the 2019 LLC owned by Trevor.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "• Serving Treasure Valley schools, hospitals and plants since 1998"
+          },
+          {
+            "ref": "r5",
+            "quote": "• Licensed boiler contractor · Doug Calloway, owner"
+          },
+          {
+            "ref": "r2",
+            "quote": "Douglas R. Calloway              Douglas R. Calloway, President"
+          },
+          {
+            "ref": "r2",
+            "quote": "11/17/1998               IDAHO              11/02/2024"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r1",
+          "r6"
+        ],
+        "why": "Exact legal name including 'LLC' at the shared address; the masked TIN ends in 9027 like the LLC's tax ID 843159027 on its application.",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "Business Checking ....... Account ending 6612          TIN: XX-XXX9027"
+          },
+          {
+            "ref": "r4",
+            "quote": "1.4 Tax ID No.: 843159027"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Two legal entities sharing a shop: an LLC formed 2019 (file 0003471926, tax ID 84-3159027, owner Trevor) and a corporation formed 1998 (file C128845, EIN 82-0417733, president Douglas). The applicant states the shared address and phone line and says the companies are separate.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "It is a separate corporation with its own tax ID, its own books and its own customers (commercial boilers); I do residential heat pumps."
+          },
+          {
+            "ref": "r1",
+            "quote": "File Number:            0003471926"
+          },
+          {
+            "ref": "r2",
+            "quote": "CALLOWAY MECHANICAL SERVICES, INC.       C128845       General Business     Active-Good Standing"
+          },
+          {
+            "ref": "r3",
+            "quote": "TAXPAYER IDENTIFICATION NUMBER:   82-0417733"
+          },
+          {
+            "ref": "r4",
+            "quote": "1.4 Tax ID No.: 843159027"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "calloway mechanical",
+        "scenario": "near_identical_names_same_address",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Entity Name:            CALLOWAY MECHANICAL LLC"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "calloway mechanical services",
+        "scenario": "near_identical_names_same_address",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "CALLOWAY MECHANICAL SERVICES, INC.       C128845       General Business     Active-Good Standing"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2019-05-06",
+        "scenario": "must_not_borrow_from_cotenant",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Formed:                 2019-05-06"
+          },
+          {
+            "ref": "r4",
+            "quote": "1.5 Date business formed .......... May 6, 2019"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "1998-11-17",
+        "scenario": "table_value_on_line_below_header",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "11/17/1998               IDAHO              11/02/2024"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 3962510,
+        "scenario": "revenue_belongs_to_corporation_only",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "GROSS RECEIPTS OR SALES . . . . . . . . . .     3,962,510.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

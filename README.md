@@ -16,10 +16,14 @@ the exact text that supports it — or that it cannot tell**.
 > `ENGINEERING_LOG.md`, session 3, for what it does and does not show. Every
 > other "hybrid" number comes from scripted stand-ins and is labelled as such.
 >
-> **On a second, later-written fixture set the deterministic baseline is much
-> weaker** (recall 0.284, one false merge, 2 of 16 cases exact; scripted arms
-> only, no model run yet). The engine's extraction was developed against the
-> first author's style. Treat the first set's numbers as optimistic.
+> That run was measured on the engine at commit `d1e10ba`. The engine has
+> changed since (session 4) and **no model has been run on the current one**.
+>
+> **On a second, later-written fixture set the deterministic engine is much
+> weaker**: recall 0.293, precision 1.000, 2 of 16 cases exact (scripted arms
+> only, no model run). **On the first set's test split the current engine
+> wrongly merges one pair of businesses** (precision 0.969) that the earlier
+> engine kept apart; that defect is open. See `WALKTHROUGH.md` §4–§8.
 
 ## Try it
 
@@ -34,6 +38,11 @@ uv pip install --python .venv/bin/python fastapi uvicorn "psycopg[binary]" pydan
 .venv/bin/python -m evaluation.load_fixtures --investigate scripted-oracle   # ...or the hard fixtures, with scripted traces to look at
 .venv/bin/python -m resolve.serve                   # API at http://127.0.0.1:8000  (interactive docs: /docs)
 cd frontend && npm install && npm run dev           # UI at http://localhost:5173 (forwards /api to the API)
+
+# the demonstration: new evidence changes an unresolved profile
+.venv/bin/python -m demo.load                       # wipes the serving database, loads the scenario
+.venv/bin/python -m demo.serve --adapter rule-based # SCRIPTED stand-in: no model, no cost  (--adapter live: a real model)
+cd frontend && npm run dev                          # http://localhost:5173/#/demo
 ```
 
 No PostgreSQL install is needed: an embedded PostgreSQL 16 starts automatically.
@@ -71,6 +80,7 @@ Without credentials these endpoints answer `available: false` /
 
 | if you want to understand… | read |
 |---|---|
+| the system in fifteen minutes: design, measured comparison, failure modes, costs, limits | `WALKTHROUGH.md` |
 | the whole design and its weaknesses | `ARCHITECTURE.md` |
 | what was built, measured, and what failed | `ENGINEERING_LOG.md` |
 | what comes next | `IMPLEMENTATION_PLAN.md` |
@@ -90,11 +100,17 @@ abstention, evidence verification, incremental updates, selective investigation
 harness with a deterministic verifier, investigation trace and evidence-graph
 API, generated and hand-written ground truth, baseline-vs-hybrid evaluation.
 
-Also working: a React UI (`frontend/`) over the investigation and evidence
-endpoints, and one live model evaluation on the held-out fixtures.
+Also working: a React console (`frontend/`: investigations and traces, entity
+profiles with highlighted source text, evidence graph, add-evidence form,
+usage and budget strip, measured-results screen, demo guide); inference
+budgets, token accounting, bounded concurrency and per-request model choice;
+a three-act demonstration (`demo/`); one live model evaluation on the held-out
+fixtures (on the session-3 engine).
 
-Not done: validation of prompt v2 (written after the live run; unmeasured),
-a second live run for variance, automated UI tests.
+Open: one wrongly merged business pair on the first set's test split with the
+current engine (undiagnosed — see `ENGINEERING_LOG.md` §35). Not done: any
+model run on the current engine, on the second set, or on prompt v2; a second
+live run for variance; the demonstration with a real model; automated UI tests.
 
 Every `evaluation.compare` run uses databases of its own and prints one line
 per investigation, so it can run in a second terminal while the API and UI stay up.

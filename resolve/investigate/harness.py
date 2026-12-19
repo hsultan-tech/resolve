@@ -208,6 +208,8 @@ def run_investigation(ctx: CaseContext, adapter: ModelAdapter, limits: Optional[
         counters["steps"] += 1
         usage.input_tokens += turn.usage.input_tokens
         usage.output_tokens += turn.usage.output_tokens
+        usage.cache_read_tokens += turn.usage.cache_read_tokens
+        usage.cache_write_tokens += turn.usage.cache_write_tokens
         emit("model_turn", step=counters["steps"], stop_reason=turn.stop_reason, text=turn.text,
              tool_calls=[{"id": c.id, "name": c.name, "arguments": c.arguments}
                          for c in turn.tool_calls],

@@ -1,14 +1,18 @@
 // Investigations: what is waiting, and what has been run.
 import { useState } from "react";
-import { api, ApiError, Availability, Case, Investigation, Queue } from "../api";
+import { api, Availability, Case, Investigation, Queue } from "../api";
 import { useLoad } from "../hooks";
 import { EntityNames, entityLabel } from "../names";
+import { describeStartFailure } from "./start";
 import { ErrorNote, formatDuration, formatInt, formatTime, Loading, OutcomeBadge, ScriptedBadge, Section } from "./ui";
+import { UsageStrip } from "./UsageStrip";
 
 export function InvestigationsPage({ names }: { names: EntityNames }) {
   const availability = useLoad(api.availability, []);
   const queue = useLoad(() => api.queue(50), []);
   const runs = useLoad(() => api.investigations(200), []);
+  // "" means: let the server use its configured default model.
+  const [model, setModel] = useState("");
 
   return (
     <>
@@ -20,6 +24,8 @@ export function InvestigationsPage({ names }: { names: EntityNames }) {
       </p>
 
       <AvailabilityNote state={availability.data} error={availability.error} />
+      <UsageStrip refreshKey={runs.data?.length} />
+      {availability.data?.available && <ModelPicker state={availability.data} model={model} onChange={setModel} />}
 
       <Section title="Open queue" aside={<button onClick={queue.reload}>Refresh</button>}>
         {queue.error && <ErrorNote message={queue.error} />}
@@ -29,6 +35,7 @@ export function InvestigationsPage({ names }: { names: EntityNames }) {
             queue={queue.data}
             names={names}
             canStart={availability.data?.available === true}
+            model={model}
             onStarted={(id) => {
               window.location.hash = `#/investigations/${id}`;
             }}
@@ -69,6 +76,33 @@ function AvailabilityNote({ state, error }: { state: Availability | null; error:
   );
 }
 
+/** Which model the next investigation uses. The choices and prices come from the API. */
+function ModelPicker(props: { state: Availability; model: string; onChange: (model: string) => void }) {
+  const models = props.state.models ?? [];
+  const chosen = models.find((m) => m.id === props.model) ?? models.find((m) => m.is_default) ?? models[0];
+  if (!chosen) return null;
+  return (
+    <p className="model-picker">
+      <label>
+        Model for the next investigation{" "}
+        <select value={chosen.id} onChange={(e) => props.onChange(e.target.value)} disabled={props.state.scripted === true}>
+          {models.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.id}
+              {m.is_default ? " (default)" : ""}
+            </option>
+          ))}
+        </select>
+      </label>{" "}
+      <span className="quiet">
+        list price ${chosen.input_usd_per_mtok} in / ${chosen.output_usd_per_mtok} out per million tokens
+        {props.state.prompt_version ? ` · prompt ${props.state.prompt_version}` : ""}
+        {props.state.scripted ? " · not used: this server runs a scripted adapter, no model is called" : ""}
+      </span>
+    </p>
+  );
+}
+
 // ------------------------------------------------------------------- queue --
 const FUNNEL_LABELS: Record<string, string> = {
   undecided_pairs: "undecided entity pairs",
@@ -80,7 +114,13 @@ const FUNNEL_LABELS: Record<string, string> = {
   over_limit: "over the page limit",
 };
 
-function QueueView(props: { queue: Queue; names: EntityNames; canStart: boolean; onStarted: (id: number) => void }) {
+function QueueView(props: {
+  queue: Queue;
+  names: EntityNames;
+  canStart: boolean;
+  model: string;
+  onStarted: (id: number) => void;
+}) {
   const { queue, names, canStart, onStarted } = props;
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -89,16 +129,9 @@ function QueueView(props: { queue: Queue; names: EntityNames; canStart: boolean;
     setBusy(key);
     setError(null);
     try {
-      onStarted((await api.startInvestigation(c)).id);
+      onStarted((await api.startInvestigation(c, props.model || undefined)).id);
     } catch (failure) {
-      const unavailable = failure instanceof ApiError && failure.status === 503;
-      setError(
-        unavailable
-          ? "The API answered 503 investigation_unavailable: no model credentials are configured."
-          : failure instanceof Error
-            ? failure.message
-            : String(failure),
-      );
+      setError(describeStartFailure(failure));
     } finally {
       setBusy(null);
     }

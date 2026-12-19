@@ -7,7 +7,7 @@ import { Trace } from "./Trace";
 import { Badge, ErrorNote, formatDuration, formatInt, formatTime, Loading, Metric, OutcomeBadge, Section } from "./ui";
 
 export function InvestigationDetail({ id, names }: { id: number; names: EntityNames }) {
-  const { investigation, events, error, polling } = useTrace(id);
+  const { investigation, events, error, polling, stalled } = useTrace(id);
 
   if (error) return <ErrorNote message={error} />;
   if (!investigation) return <Loading />;
@@ -38,6 +38,14 @@ export function InvestigationDetail({ id, names }: { id: number; names: EntityNa
       )}
 
       <RunMetrics run={run} />
+
+      {stalled && (
+        <p className="notice notice-warn">
+          <strong>This run never completed.</strong> It has been marked "running" for longer than a run is allowed
+          to take, so it was probably interrupted (for example by an API restart). Polling has stopped; the events
+          below are everything that was stored.
+        </p>
+      )}
 
       {run.validation?.error && (
         <p className="error-note">The run failed before a verdict: {run.validation.error}</p>
@@ -74,6 +82,11 @@ function RunMetrics({ run }: { run: Investigation }) {
       <Metric label="Tokens in / out">
         {formatInt(run.input_tokens)} / {formatInt(run.output_tokens)}
       </Metric>
+      {(run.cache_read_tokens ?? 0) + (run.cache_write_tokens ?? 0) > 0 && (
+        <Metric label="Cache read / write">
+          {formatInt(run.cache_read_tokens ?? 0)} / {formatInt(run.cache_write_tokens ?? 0)}
+        </Metric>
+      )}
       <Metric label="Cost (estimate)">
         {run.cost_usd === null ? (run.scripted ? "none (scripted)" : "not available") : `$${run.cost_usd.toFixed(4)}`}
       </Metric>

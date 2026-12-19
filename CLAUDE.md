@@ -1,7 +1,7 @@
 # Resolve — working notes for Claude and for humans
 
 Resolve is an entity-resolution and evidence-reconciliation layer for fragmented
-business records. Read `ARCHITECTURE.md` first; it explains every algorithm.
+business records. Read `WALKTHROUGH.md` (15 minutes), then `ARCHITECTURE.md`; it explains every algorithm.
 **All data is synthetic.**
 
 ## Commands
@@ -18,6 +18,11 @@ uv pip install --python .venv/bin/python fastapi uvicorn "psycopg[binary]" pydan
 .venv/bin/python -m evaluation.compare --split dev --live --prompt v1,v2   # one live arm per prompt version
 .venv/bin/python -m evaluation.load_fixtures    # hard fixtures into the serving DB (wipes it); --investigate scripted-oracle|live
 .venv/bin/python -m evaluation.show_run evaluation/results/<report>.json   # show a saved run in the UI (wipes the serving DB)
+.venv/bin/python -m evaluation.compare --fixtures dev2 --split all   # the second DEVELOPMENT set (may be read)
+.venv/bin/python -m evaluation.summary          # saved reports -> frontend/public/measured.json (aggregates only)
+.venv/bin/python -m demo.load                   # the three-act demonstration into the serving DB (wipes it)
+.venv/bin/python -m demo.serve --adapter rule-based   # API for rehearsal: SCRIPTED stand-in, no model, no cost
+.venv/bin/python -m demo.serve --adapter live   # API for recording: a real model; needs credentials, costs cents
 cd frontend && npm install && npm run dev       # UI on :5173, forwards /api to RESOLVE_API (default http://127.0.0.1:8000)
 cd frontend && npm run build                    # type-check (strict) and bundle
 .venv/bin/python -m synth.load --entities 500   # put synthetic data into the serving DB (wipes it)
@@ -58,6 +63,9 @@ a throwaway server. Never point a test or an evaluation at the serving DB.
 | `evaluation/fixtures/hard/cases/` | hand-written held-out cases **with truth — never read these from `resolve/`** | no |
 | `evaluation/fixtures.py`, `compare.py` | fixture loader/scorer; baseline vs hybrid | reads results |
 | `evaluation/fixtures/hard2/cases/` | second held-out set by a later author; **held out as a whole** (`--fixtures hard2 --split all`) | no |
+| `evaluation/fixtures/dev2/cases/` | second **development** set (10 cases, varied layouts): read it, tune on it | no |
+| `evaluation/summary.py` | saved reports → `frontend/public/measured.json`; aggregates and provenance only | no |
+| `demo/` | hand-written demo scenario, loader, server, and a rule-based SCRIPTED stand-in; not an evaluation; `resolve/` must not import it | writes the serving DB (wipes it) |
 | `evaluation/load_fixtures.py`, `show_run.py` | fill the **serving** DB for the UI: fixture documents, or a saved run restored exactly | writes the serving DB (wipes it) |
 | `evaluation/results/` | saved reports; live ones contain full traces of held-out documents | no |
 | `frontend/src/api.ts` | TypeScript types mirroring `resolve/models.py` — change both together | HTTP only |
@@ -99,6 +107,19 @@ a throwaway server. Never point a test or an evaluation at the serving DB.
 13. **The UI shows what the API returned.** No mock data; an abstention is
     never shown as a value; document text is rendered as text, never as HTML;
     a scripted run always carries its "SCRIPTED — not AI" label.
+14. **Guards demote, they never merge.** A merge guard in `matching.py` may
+    turn a match into `possible`; nothing but the score may create a match,
+    and nothing but `verify.py` may accept an investigated merge. Never loosen
+    the verifier to gain recall. Every guard has a regression test built from
+    invented documents.
+15. **No paid call without the user.** Tests and development use scripted or
+    stand-in adapters. Live runs are started by the user, under
+    `config.INVESTIGATION_BUDGET_USD`. Keys stay in the server's environment:
+    never in Git, never in `frontend/`.
+16. **A number names its engine.** The live result (recall 0.544 → 0.684)
+    was measured on commit `d1e10ba`. Do not put it next to a baseline from a
+    later engine. hard2 has been measured three times in aggregate; a fourth
+    look after an engine change must be disclosed the same way.
 
 ## Conventions
 
@@ -108,6 +129,9 @@ a throwaway server. Never point a test or an evaluation at the serving DB.
 - Prefer a 20-line function a student can trace over a clever 5-line one.
 - When adding an attribute: add its spec in `config.py`, a label in
   `extract.py`, a normalizer if needed, and a reconciliation test.
+- When a document layout is not read: add it to `fields()` in `extract.py`
+  with a test in `tests/test_normalize_extract.py` that also shows what must
+  NOT be taken. Develop on `dev2` / the `hard` dev split.
 
 ## AI usage
 
@@ -116,6 +140,9 @@ rules could not decide (`possible` entity pairs, `UNRESOLVED` source conflicts),
 through a manual tool loop on the Anthropic Messages API (`claude-opus-5-5`),
 with the system prompt version named by `config.INVESTIGATION_PROMPT`.
 It proposes; `investigate/verify.py` decides; rejected proposals change
-nothing. Without credentials the feature reports itself unavailable — never
+nothing. Limits: per run (turns, tool calls, tokens, timeout), per database
+(`INVESTIGATION_BUDGET_USD`, 409 when used up), at once
+(`INVESTIGATION_MAX_CONCURRENT`, 429). Model: `RESOLVE_INVESTIGATION_MODEL`
+or `model` per request, from `config.MODEL_PRICES_PER_MTOK` only. Without credentials the feature reports itself unavailable — never
 simulate a result. To add another provider, implement the four-member
 `ModelAdapter` protocol in `investigate/types.py`.

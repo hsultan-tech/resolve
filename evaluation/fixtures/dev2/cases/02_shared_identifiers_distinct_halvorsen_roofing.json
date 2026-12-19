@@ -1,0 +1,202 @@
+{
+  "case_id": "02_shared_identifiers_distinct_halvorsen_roofing",
+  "category": "shared_identifiers_distinct",
+  "description": "Uncle's roofing corporation (1987) and nephew's roofing LLC (2020) in the same Duluth ZIP code. Same surname, near-identical names, and the same after-hours phone number because both forward to one answering service. Different street addresses, EINs and formation dates. The 1987 certificate is a noisy scan.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "mn_sos_archive_scan",
+      "document_date": "2024-10-08",
+      "raw_text": "STATE  OF  MINNES0TA\nOFFICE 0F THE SECRETARY  OF STATE\n\nCERT1FICATE   0F  INCORPORATION\n\nI, the undersigned, Secretary of State of Minnesota, do hereby cer-\ntify that Articles of Incorporation for\n\n        HALVORSEN & SONS ROOFING INCORPORATED\n\nwere duly filed in this  office on  March 4, 1987  and that said corp-\noration is legally organized under Minnesota Statutes Chapter 302A.\n\nCharter N o.   5K-1147            Registered  0ffice:\n                                  3920 Haines Road\n                                  Duluth,  Minnesota  55811\n\n[seal]                 (signature illegible)\nCertified c0py issued  2024-10-08 —  status of record:  ACTIVE / IN G00D STANDING"
+    },
+    {
+      "ref": "r2",
+      "source_type": "correspondence",
+      "source_system": "lender_mailbox",
+      "document_date": "2025-03-11",
+      "raw_text": "From: Erik Halvorsen <erik@halvorsenroofingsiding.example>\nTo: Priya Raman <praman@lakeheadbusinessbank.example>\nDate: Tue, 11 Mar 2025 08:42:17 -0500\nSubject: RE: duplicate phone number on your file?\n\nPriya,\n\nGood catch but no, that's not a mistake. 218-555-0118 is NorthShore Answering — half the contractors in Duluth forward their lines to them after 4pm, including my uncle Lars's company, Halvorsen & Sons Roofing out on Haines Rd. Same last name, same answering service, same zip, totally separate businesses. I worked for him until 2019 and then started my own LLC in 2020. He has no stake in mine and I have none in his.\n\nFor your file, ours is Halvorsen Roofing and Siding LLC, EIN 85-0932164, 1502 Maple Grove Rd.\n\nThanks,\nErik\n\n--\nErik Halvorsen | Owner\nHalvorsen Roofing and Siding LLC\n1502 Maple Grove Rd, Duluth MN 55811\noffice +1 218 555 0118 | cell +1 218 555 0171"
+    },
+    {
+      "ref": "r3",
+      "source_type": "bank_statement",
+      "source_system": "bank_statement_pdf_text",
+      "document_date": "2025-02-28",
+      "raw_text": "LAKEHEAD BUSINESS BANK\nMember FDIC\n\nStatement date: 02/28/2025                 Page 1 of 4\n\nHALVORSEN ROOFING AND SIDING LLC\n1502 MAPLE GROVE RD\nDULUTH MN 55811-1820\n\nPrimary account: Business Checking ****3307\nTaxpayer ID on file: XX-XXX2164\n\nSUMMARY OF ACCOUNT ACTIVITY\nPrevious balance on 01/31/2025 ............ 9,418.77\nTotal deposits (6) ........................ 23,150.00\nTotal withdrawals (21) .................... 19,902.36\nEnding balance on 02/28/2025 .............. 12,666.41"
+    },
+    {
+      "ref": "r4",
+      "source_type": "directory",
+      "source_system": "contractor_directory_feed",
+      "document_date": "2025-01-19",
+      "raw_text": "Halvorsen & Sons Roofing\nRoofing Contractors · Gutters · Ice Dam Removal\n▸ 3920 Haines Rd · Duluth, MN 55811\n▸ tel 2185550118 (after hours) · tel 2185550104 (shop)\n▸ In business 38 yrs · 3rd generation · BBB A+\n▸ \"Lars and his crew re-did our whole roof after the hail\" — verified review\nListing ID 77120934 · last refreshed 2025-01-19"
+    },
+    {
+      "ref": "r5",
+      "source_type": "tax_transcript",
+      "source_system": "irs_return_transcript",
+      "document_date": "2024-11-05",
+      "raw_text": "Internal Revenue Service — Return Transcript\nProduct requested: Form 1120            Period ending: 12/31/2023\nFed. ID 41 1583302\n\nName(s) shown on return:   HALVORSEN & SONS ROOFING INC\nAddress:                   3920 HAINES RD\n                           DULUTH, MN 55811\n\nLine 1a  Gross receipts or sales ............ $2,874,115\nLine 11  Total income ....................... $1,012,660\nLine 30  Taxable income ..................... $188,204"
+    },
+    {
+      "ref": "r6",
+      "source_type": "registry",
+      "source_system": "mn_sos",
+      "document_date": "2025-02-03",
+      "raw_text": "Minnesota Business & Lien System — Business Record Details\nBusiness Name | Halvorsen Roofing and Siding LLC\nBusiness Type | Limited Liability Company (Domestic)\nMN Statute | 322C\nFile Number | 1167342900028\nHome Jurisdiction | Minnesota\nFiling Date | 2/18/2020\nStatus | Active / In Good Standing\nRenewal Due Date | 12/31/2025\nRegistered Office Address | 1502 Maple Grove Rd, Duluth, MN 55811\nManager | Erik Halvorsen"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r4",
+        "r5"
+      ],
+      [
+        "r2",
+        "r3",
+        "r6"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r5"
+        ],
+        "why": "Scanned certificate ('INCORPORATED', 'Haines Road', no EIN) and the transcript ('INC', 'HAINES RD', Fed. ID) carry the same name and street address but no common identifier.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "HALVORSEN & SONS ROOFING INCORPORATED"
+          },
+          {
+            "ref": "r1",
+            "quote": "3920 Haines Road"
+          },
+          {
+            "ref": "r5",
+            "quote": "Name(s) shown on return:   HALVORSEN & SONS ROOFING INC"
+          },
+          {
+            "ref": "r5",
+            "quote": "Address:                   3920 HAINES RD"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "The shared number 218-555-0118 belongs to an answering service used by both. Different legal names, entity types, street addresses (3920 Haines Rd vs 1502 Maple Grove Rd), EINs (41-1583302 vs 85-0932164) and formation dates (1987 vs 2020); the LLC's owner says neither has a stake in the other.",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Same last name, same answering service, same zip, totally separate businesses."
+          },
+          {
+            "ref": "r2",
+            "quote": "218-555-0118 is NorthShore Answering"
+          },
+          {
+            "ref": "r5",
+            "quote": "Fed. ID 41 1583302"
+          },
+          {
+            "ref": "r2",
+            "quote": "ours is Halvorsen Roofing and Siding LLC, EIN 85-0932164, 1502 Maple Grove Rd."
+          },
+          {
+            "ref": "r6",
+            "quote": "Filing Date | 2/18/2020"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "halvorsen and sons roofing",
+        "scenario": "ampersand_and_incorporated_spelled_out",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "HALVORSEN & SONS ROOFING INCORPORATED"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "1987-03-04",
+        "scenario": "date_inside_ocr_prose_sentence",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "were duly filed in this  office on  March 4, 1987  and that said corp-"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2020-02-18",
+        "scenario": "must_not_borrow_from_namesake",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "Filing Date | 2/18/2020"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 2874115,
+        "scenario": "revenue_belongs_to_namesake_only",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Line 1a  Gross receipts or sales ............ $2,874,115"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "1502",
+          "zip": "55811"
+        },
+        "scenario": "same_zip_different_street",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "Registered Office Address | 1502 Maple Grove Rd, Duluth, MN 55811"
+          },
+          {
+            "ref": "r3",
+            "quote": "1502 MAPLE GROVE RD"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

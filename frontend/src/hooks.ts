@@ -57,12 +57,17 @@ export function useHashRoute(): string {
 
 // ------------------------------------------------------- investigation trace --
 const POLL_MS = 1000;
+// The server ends a run after 180 s (config.INVESTIGATION_TIMEOUT_SECONDS). A run
+// that is still "running" well past that was interrupted (for example the API
+// was restarted); we stop asking instead of polling forever.
+const GIVE_UP_MS = 240_000;
 
 export interface Trace {
   investigation: Investigation | null;
   events: InvestigationEvent[];
   error: string | null;
   polling: boolean; // true while the run is still executing on the server
+  stalled: boolean; // true when we stopped polling a run that never completed
 }
 
 /**
@@ -77,6 +82,7 @@ export function useTrace(id: number): Trace {
   const [investigation, setInvestigation] = useState<Investigation | null>(null);
   const [events, setEvents] = useState<InvestigationEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [stalled, setStalled] = useState(false);
   const lastSeq = useRef(0);
 
   useEffect(() => {
@@ -86,6 +92,7 @@ export function useTrace(id: number): Trace {
     setInvestigation(null);
     setEvents([]);
     setError(null);
+    setStalled(false);
 
     async function tick() {
       try {
@@ -101,7 +108,11 @@ export function useTrace(id: number): Trace {
           setEvents((previous) => [...previous, ...newer]);
         }
         setInvestigation(row);
-        if (row.status === "running") timer = window.setTimeout(tick, POLL_MS);
+        if (row.status === "running") {
+          const age = Date.now() - new Date(row.started_at).getTime();
+          if (Number.isFinite(age) && age > GIVE_UP_MS) setStalled(true);
+          else timer = window.setTimeout(tick, POLL_MS);
+        }
       } catch (failure) {
         if (current) setError(failure instanceof Error ? failure.message : String(failure));
       }
@@ -113,5 +124,5 @@ export function useTrace(id: number): Trace {
     };
   }, [id]);
 
-  return { investigation, events, error, polling: investigation?.status === "running" };
+  return { investigation, events, error, polling: investigation?.status === "running" && !stalled, stalled };
 }

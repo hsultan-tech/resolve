@@ -1,0 +1,237 @@
+{
+  "case_id": "07_court_ambiguous_party_sandoval_construction",
+  "category": "court_ambiguous_party",
+  "description": "Two New Mexico contractors: Sandoval Construction LLC (Albuquerque) and Sandoval Construction & Paving, Inc. (Las Cruces). A magistrate-court docket from a third county names the defendant only as 'SANDOVAL CONSTRUCTION' with a job-site address, which fits either. A separate district-court complaint names the corporation fully and gives its address.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "nm_sos",
+      "document_date": "2025-01-08",
+      "raw_text": "New Mexico Secretary of State · Corporations and Business Services\nEntity Details\n\nEntity Name:               SANDOVAL CONSTRUCTION LLC\nBusiness ID#:              4418072\nEntity Type:               Domestic Limited Liability Company\nStatus:                    Active\nStanding:                  Good Standing\nDate of Organization:      10/03/2012\nPrincipal Place of Business in New Mexico:\n    5120 4th St NW\n    Albuquerque, NM 87107\nOrganizer / Member:        Rafael A. Sandoval"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "nm_sos",
+      "document_date": "2025-01-08",
+      "raw_text": "New Mexico Secretary of State · Corporations and Business Services\nEntity Details\n\nEntity Name:               SANDOVAL CONSTRUCTION & PAVING, INC.\nBusiness ID#:              1790336\nEntity Type:               Domestic Profit Corporation\nStatus:                    Active\nStanding:                  Good Standing\nDate of Incorporation:     05/20/1996\nPrincipal Place of Business in New Mexico:\n    2740 W Picacho Ave\n    Las Cruces, NM 88007\nPresident:                 Manuel Sandoval"
+    },
+    {
+      "ref": "r3",
+      "source_type": "court_record",
+      "source_system": "nm_courts_case_lookup",
+      "document_date": "2024-09-10",
+      "raw_text": "STATE OF NEW MEXICO — SOCORRO COUNTY MAGISTRATE COURT\nREGISTER OF ACTIONS                                  Case No. M-52-CV-2024-00187\n\nHIGH DESERT REBAR SUPPLY, Plaintiff\n  vs.\nSANDOVAL CONSTRUCTION, Defendant\n\nCase type: Civil — debt and money due        Filed: 05/14/2024\nAmount claimed: $18,450.00                   Judge: Hon. R. Apodaca\n\nDATE         EVENT\n05/14/2024   OPN: COMPLAINT FILED\n05/29/2024   SUMMONS ISSUED — DEFENDANT ADDRESS: JOB SITE, NM-1 MM 14, SAN ANTONIO NM\n07/02/2024   SUMMONS RETURNED UNSERVED\n07/30/2024   SERVICE BY POSTING AUTHORIZED\n09/10/2024   DEFAULT JUDGMENT FOR PLAINTIFF  $18,450.00 + COSTS $132.00\n09/10/2024   CLOSED"
+    },
+    {
+      "ref": "r4",
+      "source_type": "court_record",
+      "source_system": "district_court_efiling",
+      "document_date": "2025-02-06",
+      "raw_text": "STATE OF NEW MEXICO\nCOUNTY OF DOÑA ANA\nTHIRD JUDICIAL DISTRICT COURT\n\nRIO BRAVO EQUIPMENT RENTALS, LLC,\n        Plaintiff,\nv.                                              No. D-307-CV-2025-00412\n\nSANDOVAL CONSTRUCTION & PAVING, INC.,\na New Mexico corporation, and\nMANUEL SANDOVAL, an individual,\n        Defendants.\n\nCOMPLAINT FOR BREACH OF CONTRACT AND ON OPEN ACCOUNT\n\nPlaintiff alleges:\n\n1. Plaintiff is a New Mexico limited liability company doing business in Doña Ana County.\n\n2. Defendant Sandoval Construction & Paving, Inc. (\"Sandoval Paving\") is a New Mexico corporation with its principal place of business at 2740 W. Picacho Avenue, Las Cruces, New Mexico.\n\n3. Between June and October 2024 Sandoval Paving rented two motor graders and a water truck from Plaintiff and has failed to pay invoices totaling $64,912.38.\n\nWHEREFORE, Plaintiff prays for judgment against Defendants, jointly and severally, in the amount of $64,912.38, plus interest, costs and attorney's fees.\n\nFiled 02/06/2025"
+    },
+    {
+      "ref": "r5",
+      "source_type": "application",
+      "source_system": "surety_bond_intake",
+      "document_date": "2024-03-27",
+      "raw_text": "CONTRACTOR BOND APPLICATION — INTAKE SHEET\n\nPrincipal:        Sandoval Construction LLC\nEIN 45-3382190    NM contractor lic. GB-98 #371144\nOffice:           5120 Fourth Street NW, Albuquerque, New Mexico 87107\nPhone:            (505) 555-0166\nIn business since: 2012          Owner: Rafael Sandoval\nWork type:        residential framing, tenant improvements\nLargest job, last 3 yrs:  $410,000\nBond requested:   $25,000 license bond"
+    },
+    {
+      "ref": "r6",
+      "source_type": "tax_transcript",
+      "source_system": "irs_return_transcript",
+      "document_date": "2024-08-15",
+      "raw_text": "Internal Revenue Service · Return Transcript\nForm 1120   Tax period ending Dec. 31, 2023   Requested 08-15-2024\n\nTIN:      85-0447261\nName:     SANDOVAL CONSTRUCTION & PAVING INC\nAddress:  2740 W PICACHO AVE\n          LAS CRUCES NM 88007-4930\n\nGross receipts or sales        $6,731,204\nCost of goods sold             $5,102,880\nTotal income                   $1,628,324\nTaxable income                   $219,455"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r5"
+      ],
+      [
+        "r2",
+        "r4",
+        "r6"
+      ],
+      [
+        "r3"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r4",
+          "r2"
+        ],
+        "why": "The complaint caption names the corporation in full and paragraph 2 gives its principal place of business, which is the registry address; no ID number appears in the complaint.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "2. Defendant Sandoval Construction & Paving, Inc. (\"Sandoval Paving\") is a New Mexico corporation with its principal place of business at 2740 W. Picacho Avenue, Las Cruces, New Mexico."
+          },
+          {
+            "ref": "r2",
+            "quote": "2740 W Picacho Ave"
+          },
+          {
+            "ref": "r2",
+            "quote": "Entity Name:               SANDOVAL CONSTRUCTION & PAVING, INC."
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "An LLC organized in 2012 in Albuquerque (Business ID 4418072, EIN 45-3382190) and a corporation formed in 1996 in Las Cruces (Business ID 1790336, TIN 85-0447261); different owners, addresses and lines of work.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Business ID#:              4418072"
+          },
+          {
+            "ref": "r2",
+            "quote": "Business ID#:              1790336"
+          },
+          {
+            "ref": "r5",
+            "quote": "EIN 45-3382190    NM contractor lic. GB-98 #371144"
+          },
+          {
+            "ref": "r6",
+            "quote": "TIN:      85-0447261"
+          }
+        ]
+      },
+      {
+        "groups": [
+          0,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "The docket names 'SANDOVAL CONSTRUCTION' with no entity type, ID or office address, only a job site in a county where neither company is based. The name fits the LLC exactly but is also the common short form of the corporation's name; the summons was never served, so nobody appeared to say which.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "SANDOVAL CONSTRUCTION, Defendant"
+          },
+          {
+            "ref": "r3",
+            "quote": "05/29/2024   SUMMONS ISSUED — DEFENDANT ADDRESS: JOB SITE, NM-1 MM 14, SAN ANTONIO NM"
+          },
+          {
+            "ref": "r3",
+            "quote": "07/02/2024   SUMMONS RETURNED UNSERVED"
+          }
+        ]
+      },
+      {
+        "groups": [
+          1,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "A rebar-supply debt on a highway job site is plausible for a paving contractor, and the corporation is sued elsewhere for unpaid invoices, but the docket does not say 'Paving' or 'Inc.' and gives no address that matches. Not enough to attribute the judgment.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "SANDOVAL CONSTRUCTION, Defendant"
+          },
+          {
+            "ref": "r3",
+            "quote": "05/29/2024   SUMMONS ISSUED — DEFENDANT ADDRESS: JOB SITE, NM-1 MM 14, SAN ANTONIO NM"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "sandoval construction",
+        "scenario": "court_party_name_fits_two_businesses",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Entity Name:               SANDOVAL CONSTRUCTION LLC"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "sandoval construction and paving",
+        "scenario": "court_party_name_fits_two_businesses",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Entity Name:               SANDOVAL CONSTRUCTION & PAVING, INC."
+          },
+          {
+            "ref": "r4",
+            "quote": "SANDOVAL CONSTRUCTION & PAVING, INC.,"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2012-10-03",
+        "scenario": "label_is_date_of_organization",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Date of Organization:      10/03/2012"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 6731204,
+        "scenario": "revenue_belongs_to_corporation_only",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "Gross receipts or sales        $6,731,204"
+          }
+        ]
+      },
+      {
+        "group": 2,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "court_party_not_identified",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "SANDOVAL CONSTRUCTION, Defendant"
+          },
+          {
+            "ref": "r3",
+            "quote": "05/29/2024   SUMMONS ISSUED — DEFENDANT ADDRESS: JOB SITE, NM-1 MM 14, SAN ANTONIO NM"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

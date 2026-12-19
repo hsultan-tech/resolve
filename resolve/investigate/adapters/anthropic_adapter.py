@@ -58,11 +58,12 @@ def to_turn(response: Any) -> ModelTurn:
     text = "".join(b.text for b in response.content if b.type == "text")
     calls = [ToolCall(id=b.id, name=b.name, arguments=dict(b.input))
              for b in response.content if b.type == "tool_use"]
+    cache_read = getattr(response.usage, "cache_read_input_tokens", 0) or 0
+    cache_write = getattr(response.usage, "cache_creation_input_tokens", 0) or 0
     usage = Usage(
-        input_tokens=(response.usage.input_tokens
-                      + (getattr(response.usage, "cache_read_input_tokens", 0) or 0)
-                      + (getattr(response.usage, "cache_creation_input_tokens", 0) or 0)),
-        output_tokens=response.usage.output_tokens)
+        input_tokens=response.usage.input_tokens + cache_read + cache_write,
+        output_tokens=response.usage.output_tokens,
+        cache_read_tokens=cache_read, cache_write_tokens=cache_write)
     return ModelTurn(text, calls, usage, _STOP_REASONS.get(response.stop_reason, "other"),
                      raw=response.content)
 
@@ -92,6 +93,10 @@ class AnthropicAdapter:
             raise AdapterUnavailable(
                 "no Anthropic credentials found (run `ant auth login`, or set ANTHROPIC_API_KEY)")
         return cls(client, model or config.INVESTIGATION_MODEL)
+
+    def with_model(self, model: str) -> "AnthropicAdapter":
+        """The same client and settings, another model (chosen per request)."""
+        return AnthropicAdapter(self.client, model, self.effort, self.use_fallbacks)
 
     def complete(self, system: str, transcript: Transcript, tools: list[ToolSpec],
                  max_output_tokens: int) -> ModelTurn:

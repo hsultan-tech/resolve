@@ -136,6 +136,7 @@ class InvestigationRequest(BaseModel):
     entity_a: Optional[int] = None
     entity_b: Optional[int] = None
     reconciliation_id: Optional[int] = None
+    model: Optional[str] = None       # one of availability.models; default: the configured model
 
 
 class InvestigationOut(BaseModel):
@@ -152,8 +153,10 @@ class InvestigationOut(BaseModel):
     validation: Optional[dict]        # the verifier's checks, one by one
     steps: int
     tool_calls: int
-    input_tokens: int
+    input_tokens: int                 # all input tokens, cached or not
     output_tokens: int
+    cache_read_tokens: int = 0        # part of input_tokens served from the prompt cache
+    cache_write_tokens: int = 0
     cost_usd: Optional[float]         # estimate from list prices; null for scripted runs
     latency_ms: Optional[int]
     started_at: datetime
@@ -168,12 +171,59 @@ class InvestigationEventOut(BaseModel):
     at: datetime
 
 
+class BudgetOut(BaseModel):
+    limit_usd: float                  # config.INVESTIGATION_BUDGET_USD
+    spent_usd: float                  # estimated cost of all real-model runs stored
+    remaining_usd: float
+
+
+class ModelOption(BaseModel):
+    id: str
+    input_usd_per_mtok: float
+    output_usd_per_mtok: float
+    is_default: bool
+
+
 class InvestigationAvailability(BaseModel):
     available: bool
     adapter: Optional[str] = None
     model: Optional[str] = None
     scripted: Optional[bool] = None
     reason: Optional[str] = None      # why not, when unavailable
+    models: list[ModelOption] = []    # what may be chosen per request
+    prompt_version: str = ""
+    max_concurrent: int = 0
+    running: int = 0
+    budget: Optional[BudgetOut] = None
+
+
+class UsageByModel(BaseModel):
+    model: Optional[str]
+    adapter: str
+    scripted: bool
+    investigations: int
+    input_tokens: int
+    output_tokens: int
+    cache_read_tokens: int
+    cache_write_tokens: int
+    estimated_cost_usd: Optional[float]
+
+
+class UsageTotals(BaseModel):
+    investigations: int
+    input_tokens: int
+    output_tokens: int
+    cache_read_tokens: int
+    cache_write_tokens: int
+    estimated_cost_usd: float
+
+
+class UsageOut(BaseModel):
+    budget: BudgetOut
+    running: int
+    max_concurrent: int
+    totals: UsageTotals
+    by_model: list[UsageByModel]
 
 
 class GraphNode(BaseModel):

@@ -22,8 +22,10 @@ class ToolCall:
 
 @dataclass
 class Usage:
-    input_tokens: int = 0
+    input_tokens: int = 0          # ALL input tokens, cached or not
     output_tokens: int = 0
+    cache_read_tokens: int = 0     # the part of input_tokens served from the prompt cache
+    cache_write_tokens: int = 0    # the part of input_tokens written to the prompt cache
 
 
 @dataclass

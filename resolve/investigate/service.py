@@ -15,7 +15,7 @@ from ..extract import Mention
 from .adapters.anthropic_adapter import estimate_cost_usd
 from .context import CaseContext, ClaimView, EdgeView, ReconciliationView, RecordView
 from .harness import run_investigation
-from .types import Case, Limits, ModelAdapter, Outcome, Validation
+from .types import Case, Limits, ModelAdapter, Outcome, Usage, Validation
 from .verify import verify
 
 
@@ -201,11 +201,7 @@ def investigate(conn, case: Case, adapter: ModelAdapter, limits: Optional[Limits
     try:
         outcome = run_investigation(ctx, adapter, limits, on_event=store_event)
     except Exception as error:                       # adapter unavailable, bug in a request...
-        conn.rollback()
-        conn.execute("UPDATE investigations SET status = 'completed', termination = 'error', "
-                     "outcome = 'failed', validation = %s, finished_at = now() WHERE id = %s",
-                     (json.dumps({"error": f"{type(error).__name__}: {error}"}), investigation_id))
-        conn.commit()
+        _record_failure(conn, investigation_id, error)
         raise
 
     validation: Optional[Validation] = None
@@ -235,7 +231,8 @@ def investigate(conn, case: Case, adapter: ModelAdapter, limits: Optional[Limits
     conn.execute(
         "UPDATE investigations SET status = 'completed', termination = %s, outcome = %s, "
         "proposal = %s, validation = %s, steps = %s, tool_calls = %s, input_tokens = %s, "
-        "output_tokens = %s, cost_usd = %s, latency_ms = %s, finished_at = now() WHERE id = %s",
+        "output_tokens = %s, cache_read_tokens = %s, cache_write_tokens = %s, cost_usd = %s, "
+        "latency_ms = %s, finished_at = now() WHERE id = %s",
         (outcome.termination, result,
          json.dumps({**asdict(outcome.proposal),
                      "evidence": [asdict(outcome.evidence[e]) for e in outcome.proposal.evidence_ids
@@ -244,7 +241,8 @@ def investigate(conn, case: Case, adapter: ModelAdapter, limits: Optional[Limits
                      "basis": validation.basis, "applied": applied,
                      "checks": [asdict(c) for c in validation.checks]}) if validation else None,
          outcome.steps, outcome.tool_calls, outcome.usage.input_tokens,
-         outcome.usage.output_tokens, cost, outcome.latency_ms, investigation_id))
+         outcome.usage.output_tokens, outcome.usage.cache_read_tokens,
+         outcome.usage.cache_write_tokens, cost, outcome.latency_ms, investigation_id))
     conn.commit()
     return get_investigation(conn, investigation_id)
 
@@ -293,7 +291,7 @@ def _apply(conn, ctx: CaseContext, outcome: Outcome, validation: Validation,
 # ------------------------------------------------------------- reading -----
 _COLUMNS = ("id, kind, subject, subject_key, adapter, model, scripted, status, termination, "
             "outcome, proposal, validation, steps, tool_calls, input_tokens, output_tokens, "
-            "cost_usd, latency_ms, started_at, finished_at")
+            "cache_read_tokens, cache_write_tokens, cost_usd, latency_ms, started_at, finished_at")
 
 
 def _row_to_dict(row) -> dict:
@@ -312,6 +310,58 @@ def list_investigations(conn, limit: int = 50, offset: int = 0) -> list[dict]:
     return [_row_to_dict(r) for r in conn.execute(
         f"SELECT {_COLUMNS} FROM investigations ORDER BY id DESC LIMIT %s OFFSET %s",
         (limit, offset))]
+
+
+# ------------------------------------------------ budget and accounting ----
+def budget(conn) -> dict:
+    """The spending limit of this database and what real-model runs have used of it.
+    Scripted runs cost nothing and do not count."""
+    spent = float(conn.execute(
+        "SELECT coalesce(sum(cost_usd), 0) FROM investigations WHERE NOT scripted").fetchone()[0])
+    limit = config.INVESTIGATION_BUDGET_USD
+    return {"limit_usd": limit, "spent_usd": round(spent, 6),
+            "remaining_usd": round(max(limit - spent, 0.0), 6)}
+
+
+def running_count(conn) -> int:
+    return conn.execute("SELECT count(*) FROM investigations WHERE status = 'running'").fetchone()[0]
+
+
+def usage(conn) -> dict:
+    """Token and cost accounting over every stored investigation, by model."""
+    rows = conn.execute(
+        "SELECT model, adapter, scripted, count(*), coalesce(sum(input_tokens), 0), "
+        "coalesce(sum(output_tokens), 0), coalesce(sum(cache_read_tokens), 0), "
+        "coalesce(sum(cache_write_tokens), 0), sum(cost_usd) "
+        "FROM investigations GROUP BY model, adapter, scripted ORDER BY scripted, model, adapter"
+    ).fetchall()
+    by_model = [{"model": model, "adapter": adapter, "scripted": scripted, "investigations": n,
+                 "input_tokens": int(tokens_in), "output_tokens": int(tokens_out),
+                 "cache_read_tokens": int(cache_read), "cache_write_tokens": int(cache_write),
+                 "estimated_cost_usd": float(cost) if cost is not None else None}
+                for model, adapter, scripted, n, tokens_in, tokens_out, cache_read, cache_write, cost
+                in rows]
+    totals = {key: sum(row[key] for row in by_model)
+              for key in ("investigations", "input_tokens", "output_tokens",
+                          "cache_read_tokens", "cache_write_tokens")}
+    totals["estimated_cost_usd"] = round(sum(row["estimated_cost_usd"] or 0 for row in by_model), 6)
+    return {"budget": budget(conn), "running": running_count(conn),
+            "max_concurrent": config.INVESTIGATION_MAX_CONCURRENT,
+            "totals": totals, "by_model": by_model}
+
+
+def recover_interrupted(conn) -> int:
+    """Close runs left 'running' by a process that died (the API runs them in its
+    own background tasks). Only runs older than the per-run timeout are touched,
+    so a run that is genuinely in flight elsewhere is left alone."""
+    closed = conn.execute(
+        "UPDATE investigations SET status = 'completed', termination = 'interrupted', "
+        "outcome = 'failed', validation = %s, finished_at = now() "
+        "WHERE status = 'running' AND started_at < now() - make_interval(secs => %s) RETURNING id",
+        (json.dumps({"error": "the process running this investigation stopped before it finished"}),
+         config.INVESTIGATION_TIMEOUT_SECONDS + 60)).fetchall()
+    conn.commit()
+    return len(closed)
 
 
 def get_events(conn, investigation_id: int, after: int = 0) -> list[dict]:
@@ -372,6 +422,11 @@ def run_queue(conn, adapter: ModelAdapter, limit: int = 50, kinds=("identity", "
                 if kind == "identity" and not _entities_exist(conn, case):
                     funnel["absorbed_by_earlier_merge"] += 1     # picked up again by the next pass
                     continue
+                if not adapter.scripted and budget(conn)["remaining_usd"] <= 0:
+                    summary["stopped"] = (f"the inference budget of "
+                                          f"${config.INVESTIGATION_BUDGET_USD:.2f} is used up")
+                    funnel["not_reached"] += 1
+                    continue
                 investigation_id = open_investigation(conn, case, adapter)
                 notify("started", kind=kind, index=index, total=len(cases), pass_number=pass_number,
                        case=case, investigation_id=investigation_id)
@@ -401,10 +456,21 @@ def run_queue(conn, adapter: ModelAdapter, limit: int = 50, kinds=("identity", "
 def _record_failure(conn, investigation_id: int, error: Exception) -> dict:
     """Close an investigation that raised, so its row and trace remain readable."""
     conn.rollback()
+    # A run that crashed has still used tokens. The model turns it completed are
+    # in its stored events; account for them, so the budget sees failed runs too.
+    steps, tokens_in, tokens_out = conn.execute(
+        "SELECT count(*), coalesce(sum((payload->>'input_tokens')::int), 0), "
+        "coalesce(sum((payload->>'output_tokens')::int), 0) FROM investigation_events "
+        "WHERE investigation_id = %s AND type = 'model_turn'", (investigation_id,)).fetchone()
+    model, scripted = conn.execute("SELECT model, scripted FROM investigations WHERE id = %s",
+                                   (investigation_id,)).fetchone()
+    cost = None if scripted else estimate_cost_usd(model, Usage(int(tokens_in), int(tokens_out)))
     conn.execute(
         "UPDATE investigations SET status = 'completed', termination = 'error', outcome = 'failed', "
-        "validation = %s, finished_at = now() WHERE id = %s AND status = 'running'",
-        (json.dumps({"error": f"{type(error).__name__}: {error}"}), investigation_id))
+        "validation = %s, steps = %s, input_tokens = %s, output_tokens = %s, cost_usd = %s, "
+        "finished_at = now() WHERE id = %s AND status = 'running'",
+        (json.dumps({"error": f"{type(error).__name__}: {error}"}), steps, int(tokens_in),
+         int(tokens_out), cost, investigation_id))
     conn.commit()
     return get_investigation(conn, investigation_id)
 
