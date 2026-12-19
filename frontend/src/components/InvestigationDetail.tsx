@@ -3,7 +3,8 @@ import { Investigation, ProposalEvidence } from "../api";
 import { useTrace } from "../hooks";
 import { EntityNames } from "../names";
 import { CaseQuestion } from "./InvestigationsPage";
-import { Trace } from "./Trace";
+import { Timeline } from "./Timeline";
+import { VerificationPanel } from "./Verification";
 import { Badge, ErrorNote, formatDuration, formatInt, formatTime, Loading, Metric, OutcomeBadge, Section } from "./ui";
 
 export function InvestigationDetail({ id, names }: { id: number; names: EntityNames }) {
@@ -51,6 +52,12 @@ export function InvestigationDetail({ id, names }: { id: number; names: EntityNa
         <p className="error-note">The run failed before a verdict: {run.validation.error}</p>
       )}
 
+      <Section title="Proposal, verifier, canonical record">
+        <div className="vp-frame">
+          <VerificationPanel run={run} />
+        </div>
+      </Section>
+
       <Section
         title="Execution trace"
         aside={
@@ -59,7 +66,7 @@ export function InvestigationDetail({ id, names }: { id: number; names: EntityNa
           </span>
         }
       >
-        <Trace events={events} live={polling} />
+        <Timeline events={events} live={polling} run={run} />
       </Section>
 
       {run.proposal?.evidence && run.proposal.evidence.length > 0 && (

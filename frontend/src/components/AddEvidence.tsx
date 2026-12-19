@@ -78,7 +78,7 @@ export function AddEvidenceForm(props: { names: EntityNames; initial?: RecordIn;
           <textarea required rows={7} value={record.raw_text} onChange={set("raw_text")} spellCheck={false} />
         </label>
         <div className="evidence-actions">
-          <button type="submit" disabled={busy}>
+          <button type="submit" className="primary" disabled={busy}>
             {busy ? "Ingesting…" : "Ingest document"}
           </button>
           <span className="quiet">Sent to POST /records. The same document sent twice is stored once.</span>

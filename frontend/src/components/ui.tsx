@@ -35,8 +35,18 @@ export function ErrorNote({ message }: { message: string }) {
   return <p className="error-note">Could not load: {message}</p>;
 }
 
+/** Who produced a run. A scripted adapter is never shown as a model. */
+export function RunSource({ run }: { run: { scripted: boolean; model: string | null; adapter: string } }) {
+  return run.scripted ? <ScriptedBadge /> : <code>{run.model ?? run.adapter}</code>;
+}
+
 export function Loading() {
-  return <p className="quiet">Loading…</p>;
+  return (
+    <div role="status" aria-label="Loading" style={{ maxWidth: 420 }}>
+      <div className="skel" style={{ width: "70%" }} />
+      <div className="skel" style={{ width: "45%" }} />
+    </div>
+  );
 }
 
 export function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
@@ -66,7 +76,13 @@ export function Metric({ label, children }: { label: string; children: ReactNode
 }
 
 // ----------------------------------------------------------------- helpers --
-export const formatInt = (n: number) => n.toLocaleString("en-US");
+export const usd = (v: number | null | undefined, digits = 2) => (v == null ? "—" : `$${v.toFixed(digits)}`);
+/** "bank_statement" -> "Bank statement". The stored value, only made readable. */
+export const pretty = (key: string) => {
+  const s = key.replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+export const formatInt =(n: number) => n.toLocaleString("en-US");
 
 export function formatDuration(ms: number | null): string {
   if (ms === null) return "—";

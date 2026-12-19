@@ -1,0 +1,371 @@
+{
+  "command": "python -m evaluation.run --entities 2000 --seed 7 --holdout 500",
+  "measured_at": "2026-12-19 04:28",
+  "engine": "commit d5fe2a9",
+  "report": {
+    "dataset": {
+      "seed": 7,
+      "profile": "dev",
+      "businesses": 2166,
+      "records": 8144,
+      "records_by_type": {
+        "directory": 1270,
+        "registry": 1867,
+        "application": 2234,
+        "bank_statement": 1270,
+        "tax_transcript": 1503
+      },
+      "relocated": 316,
+      "twins": 64,
+      "cotenants": 65,
+      "siblings": 37,
+      "disclosure": "Synthetic data. Not derived from any real business."
+    },
+    "pipeline": {
+      "ingest": {
+        "received": 7644,
+        "inserted": 7644,
+        "skipped_duplicates": 0,
+        "claims": 25588,
+        "seconds": 2.519
+      },
+      "resolution": {
+        "records": 7644,
+        "entities": 2311,
+        "exhaustive_pairs": 29211546,
+        "blocks": 11597,
+        "skipped_oversized_blocks": 184,
+        "largest_block": 740,
+        "candidate_pairs": 12806,
+        "match_edges": 10104,
+        "possible_edges": 1191,
+        "verified_links_replayed": 0,
+        "refused_merges": 0,
+        "timings": {
+          "load_s": 0.012,
+          "blocking_s": 0.027,
+          "scoring_s": 0.12,
+          "clustering_s": 0.019,
+          "write_s": 0.183
+        },
+        "seconds": 0.367
+      },
+      "reconciliation": {
+        "reconciliations": 11945,
+        "by_status": {
+          "RESOLVED": 10530,
+          "INSUFFICIENT_EVIDENCE": 1334,
+          "UNRESOLVED": 81
+        },
+        "seconds": 0.342
+      },
+      "total_seconds": 3.231
+    },
+    "blocking": {
+      "exhaustive_pairs": 33158296,
+      "candidate_pairs": 14507,
+      "reduction_ratio": 0.999562,
+      "true_pairs": 12096,
+      "true_pairs_kept": 12074,
+      "pair_completeness": 0.998181
+    },
+    "entity_resolution": {
+      "records": 8144,
+      "true_businesses": 2166,
+      "predicted_entities": 2321,
+      "pairwise_precision": 1.0,
+      "pairwise_recall": 0.965691,
+      "pairwise_f1": 0.982546,
+      "false_merge_pairs": 0,
+      "missed_pairs": 415,
+      "impure_entities": 0,
+      "split_businesses": 127
+    },
+    "reconciliation": {
+      "overall": {
+        "correct": 10580,
+        "wrong": 9,
+        "unresolved": 79,
+        "insufficient": 1015,
+        "missing": 118,
+        "total": 11801,
+        "resolution_precision": 0.99915,
+        "coverage": 0.897297
+      },
+      "by_scenario": {
+        "address:clean": {
+          "correct": 1832,
+          "wrong": 0,
+          "unresolved": 0,
+          "insufficient": 18,
+          "missing": 0,
+          "total": 1850,
+          "resolution_precision": 1.0,
+          "coverage": 0.99027
+        },
+        "address:relocation": {
+          "correct": 208,
+          "wrong": 6,
+          "unresolved": 1,
+          "insufficient": 4,
+          "missing": 0,
+          "total": 219,
+          "resolution_precision": 0.971963,
+          "coverage": 0.977169
+        },
+        "address:relocation_stale_source": {
+          "correct": 87,
+          "wrong": 2,
+          "unresolved": 4,
+          "insufficient": 4,
+          "missing": 0,
+          "total": 97,
+          "resolution_precision": 0.977528,
+          "coverage": 0.917526
+        },
+        "annual_deposits:single_authoritative": {
+          "correct": 1260,
+          "wrong": 0,
+          "unresolved": 0,
+          "insufficient": 0,
+          "missing": 10,
+          "total": 1270,
+          "resolution_precision": 1.0,
+          "coverage": 0.992126
+        },
+        "annual_revenue:consistent": {
+          "correct": 1251,
+          "wrong": 0,
+          "unresolved": 0,
+          "insufficient": 5,
+          "missing": 7,
+          "total": 1263,
+          "resolution_precision": 1.0,
+          "coverage": 0.990499
+        },
+        "annual_revenue:inflated_self_report": {
+          "correct": 239,
+          "wrong": 0,
+          "unresolved": 0,
+          "insufficient": 0,
+          "missing": 1,
+          "total": 240,
+          "resolution_precision": 1.0,
+          "coverage": 0.995833
+        },
+        "annual_revenue:symmetric_conflict": {
+          "correct": 0,
+          "wrong": 0,
+          "unresolved": 67,
+          "insufficient": 1,
+          "missing": 0,
+          "total": 68,
+          "resolution_precision": null,
+          "coverage": 0.0
+        },
+        "annual_revenue:uncorroborated": {
+          "correct": 0,
+          "wrong": 0,
+          "unresolved": 0,
+          "insufficient": 484,
+          "missing": 8,
+          "total": 492,
+          "resolution_precision": null,
+          "coverage": 0.0
+        },
+        "annual_revenue:uncorroborated_inflated": {
+          "correct": 0,
+          "wrong": 0,
+          "unresolved": 0,
+          "insufficient": 100,
+          "missing": 3,
+          "total": 103,
+          "resolution_precision": null,
+          "coverage": 0.0
+        },
+        "business_status:single_authoritative": {
+          "correct": 1785,
+          "wrong": 0,
+          "unresolved": 0,
+          "insufficient": 0,
+          "missing": 82,
+          "total": 1867,
+          "resolution_precision": 1.0,
+          "coverage": 0.956079
+        },
+        "incorporation_date:consistent": {
+          "correct": 1639,
+          "wrong": 0,
+          "unresolved": 0,
+          "insufficient": 74,
+          "missing": 4,
+          "total": 1717,
+          "resolution_precision": 1.0,
+          "coverage": 0.954572
+        },
+        "incorporation_date:date_typo": {
+          "correct": 146,
+          "wrong": 0,
+          "unresolved": 0,
+          "insufficient": 4,
+          "missing": 0,
+          "total": 150,
+          "resolution_precision": 1.0,
+          "coverage": 0.973333
+        },
+        "incorporation_date:uncorroborated": {
+          "correct": 0,
+          "wrong": 0,
+          "unresolved": 0,
+          "insufficient": 273,
+          "missing": 3,
+          "total": 276,
+          "resolution_precision": null,
+          "coverage": 0.0
+        },
+        "incorporation_date:uncorroborated_typo": {
+          "correct": 0,
+          "wrong": 0,
+          "unresolved": 1,
+          "insufficient": 22,
+          "missing": 0,
+          "total": 23,
+          "resolution_precision": null,
+          "coverage": 0.0
+        },
+        "legal_name:consistent": {
+          "correct": 1840,
+          "wrong": 0,
+          "unresolved": 0,
+          "insufficient": 22,
+          "missing": 0,
+          "total": 1862,
+          "resolution_precision": 1.0,
+          "coverage": 0.988185
+        },
+        "legal_name:name_typo": {
+          "correct": 293,
+          "wrong": 1,
+          "unresolved": 6,
+          "insufficient": 4,
+          "missing": 0,
+          "total": 304,
+          "resolution_precision": 0.996599,
+          "coverage": 0.967105
+        }
+      },
+      "wrong_by_cause": {
+        "business_split_across_entities": 7,
+        "entity_intact": 2
+      },
+      "wrong_examples": [
+        {
+          "entity_id": 2195,
+          "attribute": "address",
+          "scenario": "relocation",
+          "published": "9108 madison st durham nc 27706",
+          "true": {
+            "street_num": "9798",
+            "zip": "44311"
+          }
+        },
+        {
+          "entity_id": 995,
+          "attribute": "address",
+          "scenario": "relocation_stale_source",
+          "published": "291 monroe blvd lansing mi 48945",
+          "true": {
+            "street_num": "1932",
+            "zip": "73024"
+          }
+        },
+        {
+          "entity_id": 1722,
+          "attribute": "address",
+          "scenario": "relocation",
+          "published": "3696 adams rd peoria il 61621",
+          "true": {
+            "street_num": "1988",
+            "zip": "44349"
+          }
+        },
+        {
+          "entity_id": 1610,
+          "attribute": "legal_name",
+          "scenario": "name_typo",
+          "published": "aber shore excavating",
+          "true": "amber shore excavating"
+        },
+        {
+          "entity_id": 692,
+          "attribute": "address",
+          "scenario": "relocation_stale_source",
+          "published": "258 riverside dr salem or 97312",
+          "true": {
+            "street_num": "7395",
+            "zip": "67224"
+          }
+        },
+        {
+          "entity_id": 1706,
+          "attribute": "address",
+          "scenario": "relocation",
+          "published": "6356 center ave madison wi 53733",
+          "true": {
+            "street_num": "7339",
+            "zip": "12221"
+          }
+        },
+        {
+          "entity_id": 1923,
+          "attribute": "address",
+          "scenario": "relocation",
+          "published": "6341 commerce st lansing mi 48913",
+          "true": {
+            "street_num": "1220",
+            "zip": "73002"
+          }
+        },
+        {
+          "entity_id": 576,
+          "attribute": "address",
+          "scenario": "relocation",
+          "published": "5096 railroad dr mobile al 36643",
+          "true": {
+            "street_num": "3148",
+            "zip": "85221"
+          }
+        },
+        {
+          "entity_id": 1414,
+          "attribute": "address",
+          "scenario": "relocation",
+          "published": "5899 washington blvd mobile al 36654",
+          "true": {
+            "street_num": "7120",
+            "zip": "16534"
+          }
+        }
+      ]
+    },
+    "incremental": {
+      "records": 500,
+      "outcomes": {
+        "joined": 486,
+        "founded": 14,
+        "bridged": 4
+      },
+      "latency_ms": {
+        "p50": 11.04,
+        "p95": 12.42,
+        "max": 18.81
+      }
+    },
+    "evidence": {
+      "claims": 27263,
+      "claims_with_broken_span": 0,
+      "resolved_without_supporting_claim": 0
+    },
+    "generate_seconds": 0.078
+  }
+}

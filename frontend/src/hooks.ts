@@ -45,7 +45,7 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[]): Loaded<T> {
 // ------------------------------------------------------------------ routing --
 /** The part of the URL after '#', e.g. "/investigations/12". */
 export function useHashRoute(): string {
-  const read = () => window.location.hash.replace(/^#/, "") || "/investigations";
+  const read = () => window.location.hash.replace(/^#/, "") || "/story";
   const [route, setRoute] = useState(read);
   useEffect(() => {
     const onChange = () => setRoute(read());
@@ -78,7 +78,7 @@ export interface Trace {
  * number we have (`?after=seq`), so a live run fills in step by step. Once
  * the status is "completed" we fetch the remainder once and stop.
  */
-export function useTrace(id: number): Trace {
+export function useTrace(id: number | null): Trace {
   const [investigation, setInvestigation] = useState<Investigation | null>(null);
   const [events, setEvents] = useState<InvestigationEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -93,13 +93,15 @@ export function useTrace(id: number): Trace {
     setEvents([]);
     setError(null);
     setStalled(false);
+    if (id === null) return;
+    const runId = id;
 
     async function tick() {
       try {
         // Row first, events second: if the row says "completed", the events
         // fetched after it are guaranteed to include the final ones.
-        const row = await api.investigation(id);
-        const fresh = await api.events(id, lastSeq.current);
+        const row = await api.investigation(runId);
+        const fresh = await api.events(runId, lastSeq.current);
         if (!current) return;
         const newer = fresh.filter((e) => e.seq > lastSeq.current);
         const newest = newer[newer.length - 1];
