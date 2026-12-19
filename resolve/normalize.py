@@ -56,6 +56,8 @@ ADDRESS_ABBREVIATIONS = {
     "north": "n", "south": "s", "east": "e", "west": "w",
 }
 UNIT_WORDS = {"ste", "unit", "apt"}
+# Field labels that can sit inside an address written over several form fields.
+_FIELD_LABEL = re.compile(r"\b(?:city_state_zip|city|state|zip code|zip|street)[ \t]*:")
 
 
 @dataclass(frozen=True)
@@ -76,9 +78,12 @@ def parse_address(raw: str) -> Optional[Address]:
     """
     s = raw.lower()
     s = re.sub(r"(\d{5})-\d{4}\b", r"\1", s)    # zip+4 -> zip
+    s = _FIELD_LABEL.sub(" ", s)                 # 'city: akron  state: oh' -> 'akron oh'
     s = s.replace("#", " ste ")
-    s = re.sub(r"[^a-z0-9 ]+", " ", s)
+    s = re.sub(r"[^a-z0-9 ]+", " ", s)           # punctuation and line breaks -> space
     tokens = [ADDRESS_ABBREVIATIONS.get(t, t) for t in s.split()]
+    if tokens and tokens[-1] == "usa":
+        tokens.pop()
 
     kept: list[str] = []
     i = 0
@@ -118,7 +123,7 @@ def parse_money(raw: str) -> Optional[float]:
 
 
 # ---------------------------------------------------------------- dates ----
-_DATE_FORMATS = ("%Y-%m-%d", "%m/%d/%Y", "%B %d, %Y", "%b %d, %Y")
+_DATE_FORMATS = ("%Y-%m-%d", "%m/%d/%Y", "%B %d, %Y", "%b %d, %Y", "%b. %d, %Y")
 
 
 def parse_date(raw: str) -> Optional[date]:
@@ -133,15 +138,22 @@ def parse_date(raw: str) -> Optional[date]:
 
 
 # --------------------------------------------------------------- status ----
-_STATUS = {
-    "active": "active", "in good standing": "active", "good standing": "active",
-    "dissolved": "dissolved", "inactive": "dissolved", "terminated": "dissolved",
-    "suspended": "suspended", "delinquent": "suspended", "forfeited": "suspended",
-}
+# Registries word the same three states in many ways ('In Existence',
+# 'Current-Active', 'Voluntarily Dissolved', 'Not in Good Standing').
+# Checked in this order, because 'inactive' contains 'active'.
+_STATUS_WORDS = (
+    ("suspended", ("suspended", "delinquent", "forfeited", "revoked", "not in good standing")),
+    ("dissolved", ("dissolved", "inactive", "terminated", "withdrawn", "cancelled", "canceled")),
+    ("active", ("active", "good standing", "in existence", "current")),
+)
 
 
 def normalize_status(raw: str) -> Optional[str]:
-    return _STATUS.get(re.sub(r"[^a-z ]+", " ", raw.lower()).strip())
+    text = " ".join(re.sub(r"[^a-z ]+", " ", raw.lower()).split())
+    for status, words in _STATUS_WORDS:
+        if any(re.search(rf"\b{w}\b", text) for w in words):
+            return status
+    return None
 
 
 # ------------------------------------------------ one entry point per claim --

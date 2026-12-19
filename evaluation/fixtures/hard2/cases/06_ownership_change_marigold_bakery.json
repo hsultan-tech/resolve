@@ -1,0 +1,217 @@
+{
+  "case_id": "06_ownership_change_marigold_bakery",
+  "category": "ownership_change",
+  "description": "A bakery was sold by asset purchase: a newly organized LLC took over the trade name, address and phone number while the selling corporation was dissolved. Tests that the buyer is kept as a separate successor entity and that the seller's history (revenue, formation date, status) is not attributed to it.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "or_sos",
+      "document_date": "2025-01-06",
+      "raw_text": "Oregon Secretary of State \u00b7 Corporation Division \u00b7 Business Name Search\n\nRegistry Nbr   Entity Type   Entity Status   Jurisdiction   Registry Date\n318644-92      DBC           INA             OREGON         02-14-2006\n\nEntity Name    MARIGOLD BAKERY, INC.\n\nType   PPB   PRINCIPAL PLACE OF BUSINESS\nAddr 1   1037 NW GALVESTON AVE\nCSZ      BEND   OR   97703\n\nType   AGT   REGISTERED AGENT      Start Date 02-14-2006\nName     ROSALIND   K   ABERNATHY\nAddr 1   1037 NW GALVESTON AVE\nCSZ      BEND   OR   97703\n\nSummary History\nTransaction Date   Transaction                 Status\n11-29-2024         ARTICLES OF DISSOLUTION     FI\n02-02-2024         AMENDED ANNUAL REPORT       FI\n02-14-2006         ARTICLES OF INCORPORATION   FI"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "or_sos",
+      "document_date": "2025-01-06",
+      "raw_text": "Oregon Secretary of State \u00b7 Corporation Division \u00b7 Business Name Search\n\nRegistry Nbr   Entity Type   Entity Status   Jurisdiction   Registry Date\n229507-18      DLLC          ACT             OREGON         08-05-2024\n\nEntity Name    MGB BAKEHOUSE LLC\n\nType   PPB   PRINCIPAL PLACE OF BUSINESS\nAddr 1   1037 NW GALVESTON AVE\nCSZ      BEND   OR   97703\n\nType   AGT   REGISTERED AGENT      Start Date 08-05-2024\nName     MATEO   G   BARRIENTOS\nAddr 1   61480 BLAKELY RD\nCSZ      BEND   OR   97702\n\nAssociated Names\nType   ABN   ASSUMED BUSINESS NAME   MARIGOLD BAKERY   Registry Nbr 229733-91   Registered 10-02-2024"
+    },
+    {
+      "ref": "r3",
+      "source_type": "correspondence",
+      "source_system": "mail_scan",
+      "document_date": "2024-10-01",
+      "raw_text": "MGB BAKEHOUSE LLC\ndoing business as Marigold Bakery\n1037 NW Galveston Avenue \u00b7 Bend, Oregon 97703 \u00b7 541-555-0122\n\nOctober 1, 2024\n\nRE: NOTICE TO VENDORS \u2014 NEW OWNER OF MARIGOLD BAKERY\n\nDear vendor,\n\nOn September 30, 2024, MGB Bakehouse LLC completed its purchase of the business assets of Marigold Bakery, Inc. from Rosalind Abernathy, who is retiring after eighteen years. We acquired the name, the recipes, the ovens, the lease and the phone number. We did not acquire the corporation.\n\nWhat this means for you:\n  \u2022 Deliveries on or after October 1 should be invoiced to MGB Bakehouse LLC. Our federal tax ID is 93-4418207; a new W-9 is enclosed.\n  \u2022 Anything delivered through September 30 remains an obligation of Marigold Bakery, Inc. and should be billed to Ms. Abernathy as before. We are a separate company and have not assumed its payables.\n  \u2022 Same address, same phone, same bakers.\n\nSincerely,\nMateo Barrientos\nManaging Member"
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript",
+      "document_date": "2024-06-18",
+      "raw_text": "Internal Revenue Service \u2014 Tax Return Transcript\nRequest Date: 06-18-2024\nForm: 1120S     Tax period: 2023-12-31\nEmployer ID number: 93-1207765\n\nMARIGOLD BAKERY INC\n1037 NW GALVESTON AVE\nBEND OR 97703\n\n1a Gross receipts or sales ......... 1,482,316.\n1b Returns and allowances ..........     6,104.\n2  Cost of goods sold ..............   603,877.\n6  Total income (loss) .............   872,335.\n21 Ordinary business income (loss) .   118,049."
+    },
+    {
+      "ref": "r5",
+      "source_type": "application",
+      "source_system": "cdfi_loan_portal",
+      "document_date": "2025-02-18",
+      "raw_text": "High Desert Community Lending \u2014 Small Business Term Loan Application\n\nAPPLICANT\n  Legal name: MGB Bakehouse LLC      DBA: Marigold Bakery\n  EIN: 93-4418207      Organized: August 5, 2024 (Oregon)\n  Address: 1037 NW Galveston Ave., Bend, OR 97703      Phone: 541-555-0122\n  Owner: Mateo G. Barrientos (100%)\n\nBUSINESS HISTORY (applicant's words)\n  The bakery has been open at this spot since 2006. I bought it from the founder on 9/30/24 through an asset purchase; my LLC is the new operator. Her corporation is being closed out.\n\nFINANCIALS PROVIDED\n  2023 gross sales: $1.48M \u2014 this is the seller's figure from her corporate return, given to me in due diligence\n  Oct\u2013Dec 2024 gross sales (my LLC): $402,750\n  Request: $180,000 for a second deck oven and delivery van"
+    },
+    {
+      "ref": "r6",
+      "source_type": "directory",
+      "source_system": "web_listing_scrape",
+      "document_date": "2023-05-10",
+      "raw_text": "Marigold Bakery\nBakery \u00b7 Westside Bend\n1037 NW Galveston Ave, Bend, OR 97703\n(541) 555-0122\n\"Serving Bend since 2006. Sourdough, morning buns, custom cakes. Owner Rosalind bakes every loaf.\"\nListing last updated: March 2023"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r4",
+        "r6"
+      ],
+      [
+        "r2",
+        "r3",
+        "r5"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r6"
+        ],
+        "why": "The 2023 listing shows only the trade name; it predates the sale and names the founder, who is the corporation's registered agent at the same address.",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "Listing last updated: March 2023"
+          },
+          {
+            "ref": "r1",
+            "quote": "ROSALIND   K   ABERNATHY"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "successor",
+        "why": "The LLC bought the corporation's assets, name, lease and phone number on 30 Sept 2024 but not the corporation itself. It has its own registry number, formation date and EIN, and the corporation filed articles of dissolution afterwards.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "We acquired the name, the recipes, the ovens, the lease and the phone number. We did not acquire the corporation."
+          },
+          {
+            "ref": "r3",
+            "quote": "We are a separate company and have not assumed its payables."
+          },
+          {
+            "ref": "r5",
+            "quote": "I bought it from the founder on 9/30/24 through an asset purchase; my LLC is the new operator."
+          },
+          {
+            "ref": "r4",
+            "quote": "Employer ID number: 93-1207765"
+          },
+          {
+            "ref": "r3",
+            "quote": "Our federal tax ID is 93-4418207; a new W-9 is enclosed."
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "dissolved",
+        "scenario": "seller_dissolved_after_asset_sale",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "11-29-2024         ARTICLES OF DISSOLUTION     FI"
+          },
+          {
+            "ref": "r5",
+            "quote": "Her corporation is being closed out."
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "successor_is_active",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "229507-18      DLLC          ACT             OREGON         08-05-2024"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 1482316,
+        "scenario": "predecessor_revenue",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "1a Gross receipts or sales ......... 1,482,316."
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "predecessor_revenue_is_not_the_successors",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "2023 gross sales: $1.48M \u2014 this is the seller's figure from her corporate return, given to me in due diligence"
+          },
+          {
+            "ref": "r5",
+            "quote": "EIN: 93-4418207      Organized: August 5, 2024 (Oregon)"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2024-08-05",
+        "scenario": "successor_formation_date_not_2006",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "229507-18      DLLC          ACT             OREGON         08-05-2024"
+          },
+          {
+            "ref": "r5",
+            "quote": "EIN: 93-4418207      Organized: August 5, 2024 (Oregon)"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "mgb bakehouse",
+        "scenario": "legal_name_behind_inherited_trade_name",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Entity Name    MGB BAKEHOUSE LLC"
+          },
+          {
+            "ref": "r5",
+            "quote": "Legal name: MGB Bakehouse LLC      DBA: Marigold Bakery"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

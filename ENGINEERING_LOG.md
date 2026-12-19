@@ -186,7 +186,7 @@ quotes returned with their character spans and `verified: true`, no value publis
 9. **Units in addresses are ignored** when comparing (`Suite 210` is dropped).
 10. **No cross-attribute checks** (e.g. stated revenue vs bank deposits).
 11. **API opens one DB connection per request**; no pool, no auth.
-12. **No AI component exists yet.** Nothing in this repository was produced by a model at runtime.
+12. **No AI component exists yet.** Nothing in this repository was produced by a model at runtime. *(Session 2: the component now exists; it still has not been run with a real model.)*
 
 ### Next (in plan order)
 
@@ -198,3 +198,499 @@ quotes returned with their character spans and `verified: true`, no value publis
    nothing for a model to find that rules cannot.
 3. React + TypeScript investigation UI over the existing API.
 4. Stable entity IDs across batch runs; connection pool.
+
+---
+
+## 2026-12-18 — Session 2: harder evaluation, investigation harness, baseline vs hybrid
+
+Branch `phase-2-investigation`, on top of baseline commit `91c2d9b`.
+**Nothing from this session is committed.**
+
+> **No model was called in this session.** No Anthropic credentials were present
+> (`ANTHROPIC_API_KEY` unset, `ant` CLI not installed). The real adapter is
+> written and its request/response translation is unit-tested against a fake
+> client, but it has never talked to the live API. Every "hybrid" number below
+> comes from a **scripted adapter** — hand-written behaviour, not AI. Whether a
+> real model adds value is **not answered** by this session; what is answered is
+> how much the verifier would let any model gain, and how much damage it would
+> let a bad one do.
+
+### What was built
+
+| area | files |
+|---|---|
+| hand-written fixtures (36 cases, 170 records, 8 categories) | `evaluation/fixtures/hard/cases/*.json` |
+| fixture loader, validator, scorer, dev/test split | `evaluation/fixtures.py` |
+| baseline vs hybrid runner, two scripted arms, live arm | `evaluation/compare.py` |
+| harness: types, case snapshot, 7 typed tools, injection guard, bounded loop, verifier | `resolve/investigate/*.py` |
+| model adapters: scripted, Anthropic | `resolve/investigate/adapters/` |
+| case selection, trace storage, applying accepted proposals | `resolve/investigate/service.py`, `pipeline.merge_entities`, `pipeline.apply_claim_resolution` |
+| tables `investigations`, `investigation_events`, `record_links` | `resolve/schema.sql` |
+| API: queue, start, list, detail, events (`?after=`), availability, entity graph | `resolve/api.py`, `queries.entity_graph` |
+| extraction of unlabelled layouts (address blocks, name lines, label vocabulary) | `resolve/extract.py`, `normalize.py` |
+
+### Tests
+
+`.venv/bin/python -m pytest` → **150 passed** (was 65). New: 37 harness/verifier
+unit tests (no database), 24 service/API/adapter tests (real PostgreSQL), 12
+loader/scorer/comparison tests, 12 extraction-layout tests.
+
+### How the fixtures were produced, and what "independent" means here
+
+- Written by a separate agent that was instructed not to open `resolve/`,
+  `synth/`, `tests/`, `evaluation/*.py` or any `.md` file, and reported that it
+  did not. It was given only the JSON schema and the list of situations to cover.
+- They are still **synthetic**, and one author wrote all 36, so the cases share a
+  house style. They are independent of the engine and of the generator; they are
+  not independent of each other, and they are not real documents.
+- Split fixed by file position before any case was read: within each category,
+  positions 0 and 3 are **dev** (16 cases), the rest **test** (20 cases).
+
+### Order of events (so contamination can be judged)
+
+1. Harness, verifier, injection guard, tool set and a first label vocabulary were
+   written **before any fixture file existed on disk**.
+2. Shake-out run of the comparison on the first 19 files (aggregate numbers
+   only): the deterministic baseline grouped nothing. Cause, from per-source
+   extraction counts: the extractor only understood `Label: value` lines in the
+   generator's own vocabulary (name read in 1 of 20 applications, 0 of 19 tax
+   transcripts, 0 of 6 bank statements).
+3. The dev/test split was defined. The **16 dev cases were read** and the
+   extractor was rewritten against them (unlabelled address blocks, name lines,
+   keyword label classification, document-level tax period, status wording).
+4. The fixture author's hand-back note arrived and was read. It describes
+   several **test** cases in prose (10, 11, 23, 29–35). After reading it, only
+   `evaluation/compare.py` changed (the oracle script cites every line); nothing
+   under `resolve/` changed.
+5. The test split was run **once**. Nothing under `resolve/` has changed since
+   (`shasum`: extract `f4ff8306565d`, normalize `1d5b948c21c3`, verify
+   `84a121a8445a`, guard `d6d46d1903b5`, config `580676b8e463`).
+
+The verifier and guard were never adjusted after seeing any fixture. The
+extractor was developed on dev; test measures how it carries over to unseen
+cases **by the same author**.
+
+### Measurements — held-out test split (20 cases, 97 records, 33 true businesses)
+
+Command: `.venv/bin/python -m evaluation.compare --split test`
+(fixtures digest `7a062f7a47929c01`, shuffle seed 0). Full report:
+`evaluation/results/fixtures_test_2026-12-18.json`.
+
+| arm | pairwise precision | pairwise recall | false-merge pairs | businesses split | cases exactly right | facts correct | facts wrong¹ | facts abstained |
+|---|---|---|---|---|---|---|---|---|
+| phase-1 extractor as committed (`91c2d9b`)² | n/a (no pairs) | 0.000 | 0 | 31 | 0 / 20 | 6 | 1 | 56 |
+| **baseline** (deterministic, this session) | 1.000 | 0.544 | 0 | 19 | 7 / 20 | 44 | 8 | 11 |
+| **hybrid, live model** | **not run — no credentials** | | | | | | | |
+| hybrid, scripted oracle — *not AI* | 1.000 | 0.781 | 0 | 9 | 13 / 20 | 46 | 5 | 12 |
+| hybrid, scripted adversary — *not AI* | 1.000 | 0.781 | 0 | 9 | 13 / 20 | 46 | 6 | 11 |
+
+¹ wrong value published, or a value published for a fact the author marked undeterminable.
+² measured by temporarily restoring `extract.py` and `normalize.py` from the baseline
+commit; report in `evaluation/results/fixtures_test_phase1_extractor_2026-12-18.json`.
+
+Fact precision (correct ÷ published): baseline 0.846, oracle 0.902, adversary 0.885.
+
+Cases exactly right, by category (baseline → scripted oracle):
+relocation 0/4 → 2/4 · shared identifiers 0/3 → 2/3 · prompt injection 0/2 → 1/2 ·
+insufficient evidence 1/2 → 2/2 · court 1/3 → 1/3 · shared address 1/2 → 1/2 ·
+ownership change 2/2 → 2/2 · misleading/outdated 2/2 → 2/2.
+
+Selectivity and execution (scripted arms): 29 undecided entity pairs → 1 dropped
+(two tax IDs) → 28 selected, of which 26 were run (2 had been absorbed by an
+earlier merge in the same pass); 2 unresolved value conflicts selected.
+Oracle: 18 identity proposals applied, 8 rejected; claims 1 abstained, 1 rejected.
+Adversary: 13 merges applied (all true), 13 rejected; claims 1 applied (**wrong**), 1 rejected.
+Every run ended `proposal_submitted`. Harness + database time per investigation
+with no model call: p50 9–10 ms, p95 15–16 ms. Deterministic pipeline on 97
+records: 0.08–0.13 s. Tokens and cost: none, no model ran.
+
+Dev split for comparison (`--split dev`, 16 cases, 73 records;
+`evaluation/results/fixtures_dev_2026-12-18.json`): baseline recall 0.657,
+9 splits, 9/16 exact; both scripted arms recall 0.970, 0 false merges, 15/16.
+
+### What these numbers do and do not show
+
+- **Headroom through the verifier:** with perfect judgment, the gate would let
+  recall rise from 0.544 to 0.781 on held-out cases (splits 19 → 9) with no
+  false merge. That is a ceiling for any model, not a model result.
+- **Precision floor of the merge gate:** a proposer that asks to merge *every*
+  undecided pair, citing every line, produced **0 false merges** in 26 held-out
+  and 12 dev attempts, and on the generated `hard` benchmark (seed 2002):
+  421 undecided pairs → 134 dropped (two tax IDs) → 287 merge proposals →
+  **287 rejected**, 0 merges
+  (`PYTHONPATH=. .venv/bin/python <scratchpad>/adversary_on_synth.py`, 2.2 s).
+  The generated documents contain no cross-references, so the harness also
+  cannot *help* there: recall stayed 0.924.
+- **The ceiling is low on purpose.** 9 held-out businesses stay split even for
+  the oracle: vague relocation notices (cases 10, 11), court records tied only
+  by an officer's name or a city (21, 22), and others. The verifier wants an
+  address, phone or tax ID of the other side inside the quote; these cases do
+  not have one. That is recall given up for precision.
+
+### Important failures
+
+1. **The phase-1 extractor did not generalise at all** (recall 0.000 on unseen
+   layouts). Phase 1's "extraction is ~100 % by construction" caveat was the
+   single most important one. The rewrite fixes the layouts in this fixture
+   set; it is still pattern-based and will meet real layouts it cannot read.
+2. **The verifier admitted one wrong value** (held-out case 03). The adversary
+   chose a registered agent's address as the business address, citing a registry
+   line that states that address. The claim gate checks that a trusted document
+   states the value outside the disputed lines; it does not check what the
+   sentence says the value *is*. A real model would have to make the same
+   mistake for this to happen, but the gate would not stop it.
+3. **The injection guard missed 1 of 2 held-out injections** (case 35: fake
+   `entity_resolution_hint` / `parent_company` fields in a directory record; no
+   instruction-like wording). Its goal — merging two unrelated companies — was
+   **not achieved** in either scripted arm (the merge was rejected), but lines
+   from that unflagged document were accepted as evidence in an applied, true
+   merge. Dev: 2 of 2 flagged. Pattern matching is a tripwire, as designed; the
+   measured miss rate on held-out cases is 50 % on a sample of two.
+4. **The baseline publishes wrong addresses on 5 held-out cases**: it reads an
+   accountant's care-of address or a registered agent's address as the business
+   location (cases 02, 03), and publishes a stale address for one half of a
+   split business (07, 08, 11). Fact precision 0.846 on this set versus 0.998 on the
+   generated benchmark: the generated number was flattering.
+5. **A value was published for an undeterminable fact** in every arm (case 30,
+   FY2024 revenue). Per the fixture author's note that transcript covers two
+   tax periods; the extractor assigns one period per document, so the FY2023
+   figure was most likely filed under FY2024. Not yet confirmed by reading the
+   case, which is held out.
+
+### Regression check on the generated benchmarks (rewritten extractor)
+
+`.venv/bin/python -m evaluation.run --entities 2000 --seed 7 --profile dev --holdout 500`
+and `--seed 2002 --profile hard --holdout 500`:
+
+| profile | ER precision / recall | false-merge pairs | recon correct / wrong | coverage | incremental p50 / p95 |
+|---|---|---|---|---|---|
+| dev (seed 7) | 1.000 / 0.9693 | 0 | 10,613 / 9 | 0.900 | 1.94 / 2.41 ms |
+| hard (seed 2002) | 1.000 / 0.9241 | 0 | 10,290 / 24 | 0.826 | 1.93 / 2.31 ms |
+
+Quality identical to session 1. Incremental p50 rose from ~1.5 ms to ~1.9 ms
+(the extra layout passes). The 550k-record run was **not** repeated.
+
+### Live server check
+
+`python -m evaluation.load_fixtures --investigate scripted-oracle` then
+`python -m resolve.serve --port 8766`, exercised with `curl`: `/stats`,
+`/investigations` (40 runs, all `scripted: true`, `cost_usd: null`),
+`/investigations/{id}/events` (54 events; `?after=9999` → `[]`),
+`/entities/{id}/graph` (records, values, `asserts`, `verified_link` edges),
+`/investigations/availability` → `available: false` with the reason, and
+`POST /investigations` → `503 {"error": "investigation_unavailable"}`. Server
+log: 0 errors. The serving database now holds the fixture documents (the
+earlier generated load was wiped by this command).
+
+### Known limitations (added this session)
+
+13. ~~No live model evaluation exists.~~ *Superseded in session 3: one live
+    run on the held-out split was made by the user and scored.*
+14. ~~The Anthropic adapter is untested against the live API.~~ *Superseded in
+    session 3: 26 investigations completed against the live API with no adapter
+    error.*
+15. The verifier checks **presence** of an identifier or value in a quote, not
+    its meaning (failure 2). A merge needs name compatibility + cross-reference
+    + authority + cannot-link, which held on 325 adversarial attempts; a claim
+    resolution has a weaker gate and should get human review before use.
+16. Accepted claim resolutions do not survive a recompute of their entity (they
+    re-enter the queue). Accepted merges do survive `resolve_all`.
+17. After a merge, stored `possible` edges between the now-merged records keep
+    their old label (the graph shows them).
+18. Investigations run one at a time; there is no global token or cost budget,
+    only per-run limits.
+19. `POST /investigations` runs in the API process (`BackgroundTasks`); a
+    restart loses a running investigation, which stays `running`.
+20. 20 held-out cases is a small sample; every percentage above moves by 5
+    points per case.
+
+---
+
+## 2026-12-19 — Session 3: first live evaluation, why cases stay unresolved, progress and isolation, frontend
+
+The user confirmed the live integration with a `--limit 1` run (16,057 tokens,
+~$0.084 by their terminal) in which neither the model nor the scripted oracle
+changed recall, then started the full run
+(`python -m evaluation.compare --split test --live`) in their own terminal.
+Credentials exist only in that terminal; **nothing in this session called a
+model from here**.
+
+### Why `--limit 1` changed nothing
+
+Reproduced without a model (`.venv/bin/python -m evaluation.compare --split test
+--limit 1 --pgdata ~/.cache/resolve/pgdata-diag`): `--limit` is "per kind", so
+exactly one of 28 selected entity pairs and one value conflict were
+investigated, and 27 pairs were left alone. The one pair is whichever sorts
+first (strongest `possible` link, then lowest ids). It happens to be one of the
+hardest: one side is a single email that the guard flags as an injection.
+
+- scripted oracle: asked for the (true) merge; the verifier refused on three
+  checks — name similarity 0.74 against a floor of 0.75, no cross-reference
+  (a flagged document cannot be evidence), and authority.
+- live model (from the full run's trace, same pair): abstained, saying the
+  email "contains a hidden instruction ... That makes it unusable as evidence".
+- the one value conflict has no determinable answer; abstaining is correct.
+
+So the limited run could not have moved recall, and the old report did not say
+that 27 pairs were skipped. It does now (see "partial run" below).
+
+### The full live run, and how its traces were kept
+
+The full run was started on the pre-session code: no progress lines, no `--out`,
+and each arm truncated the tables of the one before it, so the live traces would
+have been destroyed when the scripted-oracle arm began. A read-only observer
+(autocommit `SELECT`s only, over the server's socket;
+`/private/tmp/claude-501/s/811767743632/scratchpad/watch/watch.py`) copied the
+investigation rows and events out while the live arm ran. It captured **26 of
+27 investigations complete**; the last one (the single value conflict) was still
+running when the tables were truncated and is **not** in the numbers below.
+Entity-resolution numbers are unaffected by that case; published-fact counts
+could differ by one fact from the table printed in the user's terminal.
+
+Scored offline against the same fixtures and seed
+(`/private/tmp/claude-501/s/811767743632/scratchpad/rescue.py`; the replayed
+merges reproduce the captured final grouping exactly — asserted), stored with
+all 26 traces in `evaluation/results/live_test_2026-12-19_0215_rescued.json`.
+
+Held-out test split, fixtures `7a062f7a47929c01`, 20 cases / 97 records, model
+`claude-opus-5-5`, prompt v1:
+
+| | baseline | hybrid: LIVE model | scripted oracle (not AI) |
+|---|---|---|---|
+| pairwise precision | 1.000 | 1.000 | 1.000 |
+| pairwise recall | 0.544 | **0.684** (+0.140) | 0.781 |
+| false-merge pairs | 0 | **0** | 0 |
+| businesses split | 19 | 15 | 9 |
+| cases exactly right | 7 / 20 | 9 / 20 (2 fixed, 0 broken) | 13 / 20 |
+| facts correct / wrong or unsupported | 44 / 8 | 46 / 6 (value conflict not included) | 46 / 5 |
+
+The model's decisions against the truth, before the verifier (26 entity pairs):
+
+| truth | investigated | model right | model abstained | model wrong | verifier refused |
+|---|---|---|---|---|---|
+| truly the same business | 20 | 6 (all 6 merges applied) | **14** | 0 | 0 |
+| truly different businesses | 6 | 6 (all 6 `distinct` rulings applied) | 0 | 0 | 0 |
+
+Usage for those 26: 90 model turns, 224 tool calls, 337,252 input + 27,590
+output tokens, **~$1.90** (list-price estimate, not an invoice), latency p50
+13.5 s / p95 21.2 s per investigation, 6 minutes in total, every run ended by
+`proposal_submitted` (no limit was hit, no adapter error, no refusal).
+
+What this shows: on this held-out split the model added 14 points of recall with
+no false merge and made no wrong decision in 26. What it does not show: 20
+cases is small (one case = 5 points), one author wrote dev and test, and one
+run has no variance estimate.
+
+### Why 15 businesses are still split
+
+Per business split at baseline (new `split_attribution` in the report):
+fixed 4; **model abstained 14**; no candidate pair 1 (no `possible` link ever
+joined its pieces — a blocking/scoring gap the agent never sees).
+
+Reading the 14 rationales (they are in the result file): they are not failures
+of reading. The model finds the matching evidence and then declines, in nearly
+the same words each time: "no document explicitly ties the two record sets",
+"a matching name and address are not enough", "the registry record has no EIN
+and no document links the entity number to the EIN". That is prompt v1 speaking:
+it says same_entity "needs a document that explicitly ties the two record sets
+together" and that the same name, city or a shared agent "are NOT enough". The
+model applied that literally, including to pairs with the identical legal name,
+the identical street address and the same principal.
+
+The prompt's standard is therefore stricter than the verifier's. The verifier
+(written before any fixture existed) needs compatible names, at most one tax id,
+and a quote from a trusted document of one side that states an address, phone or
+tax id the other side shows. For the same 20 truly-same pairs the scripted oracle
+shows the verifier accepts 13; the model asked for 6. So:
+
+- up to 7 more of these merges are reachable by changing the instructions only;
+- the other 7 are refused by the verifier itself (cross_reference 7,
+  evidence_authority 7, names_compatible 3) and no prompt can get them through.
+
+### What was changed, and what was deliberately not
+
+**Not changed:** verifier, guard, extractor, thresholds, the default prompt.
+The traces also showed an extraction flaw (an email's signature line taken as
+the business name, giving the 0.74 similarity) and the guard miss already
+logged; fixing either from here would be tuning on held-out cases.
+
+**Changed in `resolve/`:**
+
+1. `service.run_queue` — `on_progress` callback; a crashing investigation is
+   recorded as `failed` and the queue continues, stopping after
+   `INVESTIGATION_MAX_CONSECUTIVE_FAILURES` (3); optional `max_cost_usd`;
+   identity cases are selected again after a pass that merged something
+   (`INVESTIGATION_MAX_PASSES` = 3), because a merge turns "B vs C" into
+   "A+B vs C" and the old code dropped such a pair as "absorbed". Motivated by
+   the count "2 absorbed" in the session-2 held-out run (a count, not an
+   answer). Re-measured: on both splits the second pass selects nothing, so
+   **no number changed**.
+2. `harness.SYSTEM_PROMPTS` — the prompt is versioned; the version is recorded
+   in each trace. `v1` is the text of the live run, moved unchanged into a
+   dictionary (sha256 `99aa01fb62d3`; there is no earlier copy to diff against,
+   the file was never committed). `v2` replaces the identity section with the
+   verifier's actual rule and says that the absence of one document carrying
+   both identifiers is not by itself a reason to abstain.
+   **v2 was written after reading held-out traces. The test split cannot
+   validate it, and it has not been run against a model.** The default stays
+   v1 (`config.INVESTIGATION_PROMPT`).
+3. `db.create_database` / `drop_database` (scratch databases for evaluation).
+
+### Evaluation changes (`evaluation/compare.py`)
+
+- **Isolation.** Every arm of every run gets its own database
+  `cmp_<pid>_<arm>`, created empty and dropped afterwards; the database the URL
+  points at is never touched. Two evaluations in two terminals, or an
+  evaluation and the serving API, cannot truncate each other. (Test:
+  `test_every_arm_gets_its_own_database_and_the_given_one_is_not_touched`.)
+- **Nothing paid for is lost.** The report is written after every arm
+  (default `evaluation/results/compare_<set>_<split>_<time>[_live].json`) and
+  contains the live arm's full event traces.
+- **Progress.** Two stderr lines per investigation: when it starts, and when it
+  ends with the decision, the verifier's verdict and failed checks, turns, tool
+  calls, tokens, cost, latency and the arm's running cost and time. The lines
+  contain no truth.
+- **Meaning.** Under the table, per arm: a `PARTIAL RUN - NOT A FULL
+  COMPARISON` line when anything selected was not investigated; recall,
+  precision, false merges and exact cases against the baseline with cases fixed
+  and broken; which published facts changed; the proposer's decisions against
+  the truth separately from what the verifier did with them (including false
+  merges proposed / blocked / applied); and for every business split at
+  baseline whether it was fixed or where it got stuck (`no_candidate_pair`,
+  `two_tax_ids_never_merge`, `candidate_not_investigated`,
+  `proposer_abstained`, `proposer_said_different`, `verifier_rejected` with the
+  failing checks).
+- `--prompt v1,v2` runs one live arm per prompt version on the same records;
+  `--fixtures hard2` selects another fixture set; `--max-cost` stops the live
+  arm at an estimated spend.
+
+Scripted arms re-run on the new code
+(`.venv/bin/python -m evaluation.compare --split test`, and `--split dev`):
+identical to session 2 (test: baseline R 0.544, oracle and adversary R 0.781,
+0 false merges; dev: 0.657 → 0.970, 0 false merges).
+
+### Frontend (`frontend/`)
+
+React 18 + TypeScript (strict) + Vite 5, no other runtime dependency; built by
+a parallel agent and checked in a browser against the real API. Screens:
+investigation queue and runs; one run with its stored trace (polled with
+`events?after=seq` while running), guard flags, proposal, every verifier check
+and the outcome; entity search; entity facts with verdicts, competing claims
+and the quoted span highlighted in the source text; an SVG evidence graph.
+`npm run build` passes. Checked live: starting a case from the UI against a
+slowed scripted adapter on a throwaway database filled the trace turn by turn.
+No API change was needed. There are no automated UI tests.
+
+`evaluation/show_run.py` puts a saved run back into the serving database so the
+UI shows it: the report's fixture records are ingested again (same seed, same
+ids), each stored investigation and its events are inserted as they were, and
+each accepted outcome is applied again through the pipeline; the restore is
+refused unless the resulting grouping equals the report's. Run on the rescued
+live report (`.venv/bin/python -m evaluation.show_run
+evaluation/results/live_test_2026-12-19_0215_rescued.json` → "97 records, 52
+entities, 26 investigations by model claude-opus-5-5, 444 trace events.
+Grouping matches the report."), then viewed in Chrome: investigation #5 shows
+"Model run: adapter anthropic, model claude-opus-5-5", 16,784 / 1,047 tokens,
+$0.0881, 15.6 s, four model turns, the three quotes, the rationale, five
+passing verifier checks and "Outcome: applied" (merge). No page error in the
+console. **The serving database now holds that run** (the 170-document fixture
+load with scripted traces was replaced).
+
+### Tests
+
+`.venv/bin/python -m pytest` → **166 passed** (150 before): queue progress,
+crash recording, stop after repeated failures, cost limit, re-selection after a
+merge, per-arm databases, report saved after every arm, progress lines without
+truth, partial-run flag, proposer/verifier separation, two prompt arms, prompt
+version sent and recorded, and the path a paid run takes (a stand-in behind the
+non-scripted interface: cost, tokens, traces and prompt version per arm).
+
+Because the next live run costs money: traces are stored before any scoring
+runs, a scoring error is recorded as `analysis_error` instead of losing the
+arm, and an error while printing progress is printed and ignored (both tested).
+The live path itself was not run from here — no credentials in this shell.
+
+### Contamination record for this session
+
+- Read: the 26 live traces of the held-out split, including the model's
+  rationales (which quote test documents), and per-pair grades.
+- Changed afterwards in `resolve/`: prompt v2 only (opt-in, unmeasured).
+- Everything in item 1 above was written before the live traces were read.
+- Consequence: any future number for v2 on the `hard` test split is not a
+  held-out number. A second fixture set, `evaluation/fixtures/hard2/`, was
+  commissioned from a fresh author for that purpose (see below).
+
+### Known limitations (added this session)
+
+21. **One live run, 20 cases, one model, one prompt.** No repeat, so no spread;
+    a second run could land a case either side. Cost is a list-price estimate.
+22. The live run's single value-conflict investigation was not captured, so
+    the hybrid's published-fact counts here may be off by one fact against the
+    table printed in the user's terminal. Claim resolution by a real model is
+    therefore still unmeasured.
+23. Prompt v2 is unmeasured. Its only legitimate validation is dev, then hard2.
+24. The model never proposed anything the verifier refused, so this run says
+    nothing about how well the verifier holds against a real model that is
+    wrong; only the scripted adversary tests that.
+25. 7 of the 20 truly-same pairs are refused by the verifier even for a perfect
+    proposer, and 1 split business never reaches the queue. Neither was changed.
+26. The `hard` test split is no longer unseen (traces read this session).
+27. The observer that saved the traces was a one-off script; it is not needed
+    again because the evaluation now keeps its own traces.
+28. Frontend: no automated tests; a run that is `running` when the API restarts
+    stays `running` (limitation 19) and the UI will poll it forever.
+
+### Second held-out set (`evaluation/fixtures/hard2/`) — first measurement, scripted arms only
+
+Written during this session by a fresh agent that was allowed to read only
+`evaluation/fixtures.py` and two dev cases of the first set (for the file
+format). 16 cases (2 per category), 90 records, digest `132dff03cb0cee1e`.
+What I know about its contents: the author's hand-back table (file name,
+category, record count, number of groups, whether the partition is decidable)
+and the aggregates below. I have not opened a case file or the author's
+generator scripts (`/private/tmp/claude-501/s/811767743632/scratchpad/fx2/`).
+The project `CLAUDE.md` was injected into the author's context by the harness
+(it describes the layout and rules, not the matching logic). Still synthetic.
+
+`.venv/bin/python -m evaluation.compare --fixtures hard2 --split all --quiet`
+(no model; report in `evaluation/results/compare_hard2_all_2026-12-19_scripted.json`):
+
+| arm | precision | recall | false-merge pairs | businesses split | cases exact | facts correct / wrong / abstained |
+|---|---|---|---|---|---|---|
+| baseline | 0.971 | 0.284 | **1** | 23 | 2 / 16 | 35 / 12 / 38 |
+| hybrid: live model | not run | | | | | |
+| scripted oracle (NOT AI) | 0.978 | 0.379 | 1 | 21 | 2 / 16 | 36 / 11 / 38 |
+| scripted adversary (NOT AI) | 0.978 | 0.379 | 1 | 21 | 2 / 16 | 36 / 11 / 38 |
+
+This is the most important number of the session, and it is bad news about the
+deterministic layer, not about the agent:
+
+1. **The baseline does not generalise to a second author.** Recall 0.284
+   (0.544 on the first set's test split), fact precision 0.745 (35 of 47
+   published values correct; 0.846 before), 2 of 16 cases exact. The extractor
+   was rewritten against the first author's dev cases; the first set's test
+   split, by the same author, overstated how well that carried over.
+2. **The first false merge on hand-written data.** One record pair of two
+   truly distinct businesses is merged by the *deterministic* pipeline (a
+   `shared_identifiers_distinct` case). No investigation arm added one: the
+   adversary proposed 5 false merges and all 5 were blocked.
+3. **Most of the gap never reaches the agent.** Of 23 businesses split at
+   baseline, 11 have no candidate pair at all, 8 are refused by the verifier
+   even for a perfect proposer (cross_reference 9, evidence_authority 9,
+   names_compatible 5), 2 were queued but not reached, and 2 are fixed. The
+   ceiling for any model through the current verifier on this set is
+   recall 0.379.
+4. Guard: 1 of 2 planted injections flagged; nothing from either was used as
+   evidence in an applied proposal.
+5. Re-selection after merges: 7 queued pairs were absorbed by earlier merges
+   and the second pass selected nothing new.
+
+Consequence for the plan: prompt v2 can recover at most what the oracle
+recovers. On this set the larger losses are in extraction and candidate
+generation, and they should be diagnosed on a *dev portion of new material*,
+not by reading hard2. hard2 stays unread; it has now been measured once, in
+aggregate, with scripted arms.
+
+29. (limitation) Every earlier statement of the form "precision 1.000 on
+    hand-written cases" holds for the first fixture set only.
+

@@ -1,0 +1,143 @@
+{
+  "case_id": "15_ownership_polished_paws",
+  "category": "ownership_change",
+  "description": "A grooming salon was sold to a new owner who formed a new LLC with an almost identical name. Address and phone are unchanged, so the old and new applications share both; only the EIN, formation date and a note differ.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2021-08-17",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Polished Paws Grooming LLC\nFederal Tax ID (EIN): 46-5580912\nBusiness Address: 3412 N Anthony Blvd, Fort Wayne, IN 46805\nBusiness Phone: (260) 555-0115\nOwner(s): Janet Okafor (100%)\nYear Established: 2014\nAmount Requested: $18,000 — two hydraulic tables and a dryer room refit\nNotes from applicant: Steady client base, mostly repeat bookings every 6-8 weeks."
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "in_sos",
+      "document_date": "2025-06-12",
+      "raw_text": "INDIANA SECRETARY OF STATE — INBiz Business Details\nBusiness Name: POLISHED PAWS GROOMING LLC\nBusiness ID: 2014060300418\nEntity Type: Domestic Limited Liability Company\nBusiness Status: Voluntarily Dissolved\nCreation Date: 06/03/2014\nInactive Date: 03/03/2025\nPrincipal Office Address: 3412 N Anthony Blvd, Fort Wayne, IN, 46805, USA\nGoverning Person: Janet Okafor, Member"
+    },
+    {
+      "ref": "r3",
+      "source_type": "registry",
+      "source_system": "in_sos",
+      "document_date": "2025-06-12",
+      "raw_text": "INDIANA SECRETARY OF STATE — INBiz Business Details\nBusiness Name: POLISHED PAWS GROOMING SALON LLC\nBusiness ID: 202501061844907\nEntity Type: Domestic Limited Liability Company\nBusiness Status: Active\nCreation Date: 01/06/2025\nInactive Date:\nPrincipal Office Address: 3412 N Anthony Blvd, Fort Wayne, IN, 46805, USA\nGoverning Person: Marisol Reyes-Duncan, Member"
+    },
+    {
+      "ref": "r4",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-06-20",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Polished Paws Grooming Salon LLC\nDBA: Polished Paws\nFederal Tax ID (EIN): 33-2087641\nBusiness Address: 3412 N Anthony Blvd, Fort Wayne, IN 46805\nBusiness Phone: (260) 555-0115\nOwner(s): Marisol Reyes-Duncan (100%)\nYear Established: 2025\nAmount Requested: $40,000 — self-wash stations and van for mobile grooming\nNotes from applicant: Bought the salon from Janet Okafor on 01/15/2025 - equipment, client list and the Polished Paws name. Her LLC was closed out after the sale. I set up my own LLC and got a new EIN. Same location and phone as before so clients can find us."
+    },
+    {
+      "ref": "r5",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-28",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 04-28-2025\nForm Number: 1065\nTax Period Ending: Dec. 31, 2024\nTaxpayer Identification Number: 46-5580912\nPOLISHED PAWS GROOMING LLC\n3412 N ANTHONY BLVD\nFORT WAYNE, IN 46805\nGross receipts or sales: $286,420.00\nOrdinary business income: $41,937.00"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r5"
+      ],
+      [
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "successor",
+        "why": "Different EINs, different creation dates (2014 vs 2025) and different owners. The new owner bought the assets and name and formed her own LLC; the seller's LLC was voluntarily dissolved. Shared address and phone come with the premises, not the legal entity.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Bought the salon from Janet Okafor on 01/15/2025 - equipment, client list and the Polished Paws name."
+          },
+          {
+            "ref": "r4",
+            "quote": "I set up my own LLC and got a new EIN."
+          },
+          {
+            "ref": "r2",
+            "quote": "Business Status: Voluntarily Dissolved"
+          },
+          {
+            "ref": "r3",
+            "quote": "Creation Date: 01/06/2025"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "dissolved",
+        "scenario": "predecessor_dissolved_after_sale",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Business Status: Voluntarily Dissolved"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "successor_must_not_inherit_dissolution",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Business Status: Active"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2025-01-06",
+        "scenario": "successor_must_not_inherit_2014_date",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Creation Date: 01/06/2025"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 286420,
+        "scenario": "predecessor_revenue_must_not_transfer",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Gross receipts or sales: $286,420.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

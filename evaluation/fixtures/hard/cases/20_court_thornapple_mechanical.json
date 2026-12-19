@@ -1,0 +1,168 @@
+{
+  "case_id": "20_court_thornapple_mechanical",
+  "category": "court_ambiguous_party",
+  "description": "A default judgment names 'Thornapple Mechanical', which fits two Ohio contractors. The case was filed in the county of one of them, but the summons was served at the other's Dayton address.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "oh_sos",
+      "document_date": "2025-01-30",
+      "raw_text": "OHIO SECRETARY OF STATE — BUSINESS DETAILS\nEntity #: 1018845\nBusiness Name: THORNAPPLE MECHANICAL CONTRACTORS, INC.\nFiling Type: CORPORATION FOR PROFIT\nStatus: Active\nOriginal Filing Date: 02/19/1998\nLocation: DAYTON   County: MONTGOMERY   State: OHIO\nAgent / Registrant: RAYMOND T KESSLER\n  2217 WAYNE AVE\n  DAYTON OH 45410"
+    },
+    {
+      "ref": "r2",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2024-08-12",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Thornapple Mechanical Contractors, Inc.\nDBA: Thornapple Mechanical\nFederal Tax ID (EIN): 31-1620457\nBusiness Address: 2217 Wayne Ave, Dayton, OH 45410\nBusiness Phone: (937) 555-0126\nOwner(s): Raymond Kessler (60%), Joanne Kessler (40%)\nYear Established: 1998\nAmount Requested: $180,000 — sheet metal shop equipment\nNotes from applicant: Commercial HVAC and process piping. Backlog of roughly nine months."
+    },
+    {
+      "ref": "r3",
+      "source_type": "registry",
+      "source_system": "oh_sos",
+      "document_date": "2025-01-30",
+      "raw_text": "OHIO SECRETARY OF STATE — BUSINESS DETAILS\nEntity #: 4402716\nBusiness Name: THORNAPPLE MECHANICAL CONTRACTING LLC\nFiling Type: DOMESTIC LIMITED LIABILITY COMPANY\nStatus: Active\nOriginal Filing Date: 10/07/2019\nLocation: COLUMBUS   County: FRANKLIN   State: OHIO\nAgent / Registrant: NADIA FERREIRA-COLE\n  880 HARMON AVE\n  COLUMBUS OH 43223"
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-10",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 04-10-2025\nForm Number: 1065\nTax Period Ending: Dec. 31, 2024\nTaxpayer Identification Number: 84-3619925\nTHORNAPPLE MECHANICAL CONTRACTING LLC\n880 HARMON AVE\nCOLUMBUS, OH 43223\nGross receipts or sales: $1,905,300.00\nOrdinary business income: $126,418.00"
+    },
+    {
+      "ref": "r5",
+      "source_type": "court_record",
+      "source_system": "county_court_efile",
+      "document_date": "2025-01-08",
+      "raw_text": "IN THE COURT OF COMMON PLEAS, FRANKLIN COUNTY, OHIO\nCIVIL DIVISION\nCase No. 24 CV 008815\nBUCKEYE PIPE & VALVE SUPPLY CO., Plaintiff\nv.\nTHORNAPPLE MECHANICAL, Defendant\n\nDOCKET ENTRIES\n11/04/2024  COMPLAINT FILED - ACTION ON ACCOUNT, $48,217.36 PLUS INTEREST\n11/06/2024  SUMMONS ISSUED BY CERTIFIED MAIL TO DEFENDANT AT 2217 WAYNE AVE, DAYTON OH 45410\n11/14/2024  SERVICE COMPLETE - CERTIFIED MAIL RECEIPT SIGNED \"R. KESSLER\"\n12/19/2024  MOTION FOR DEFAULT JUDGMENT FILED BY PLAINTIFF\n01/08/2025  DEFAULT JUDGMENT GRANTED FOR PLAINTIFF IN THE AMOUNT OF $48,217.36, STATUTORY INTEREST, COSTS TO DEFENDANT"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r5"
+      ],
+      [
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r5",
+          "r1"
+        ],
+        "why": "The summons was served at 2217 Wayne Ave, Dayton, the corporation's agent address, and signed for by R. Kessler, its agent. The Franklin County venue points at Columbus but the party served is the Dayton company.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "11/06/2024  SUMMONS ISSUED BY CERTIFIED MAIL TO DEFENDANT AT 2217 WAYNE AVE, DAYTON OH 45410"
+          },
+          {
+            "ref": "r5",
+            "quote": "11/14/2024  SERVICE COMPLETE - CERTIFIED MAIL RECEIPT SIGNED \"R. KESSLER\""
+          },
+          {
+            "ref": "r1",
+            "quote": "Agent / Registrant: RAYMOND T KESSLER"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Separate Ohio entities with different names (Contractors, Inc. vs Contracting LLC), filing dates, agents, cities and EINs.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Original Filing Date: 02/19/1998"
+          },
+          {
+            "ref": "r3",
+            "quote": "Original Filing Date: 10/07/2019"
+          },
+          {
+            "ref": "r2",
+            "quote": "Federal Tax ID (EIN): 31-1620457"
+          },
+          {
+            "ref": "r4",
+            "quote": "Taxpayer Identification Number: 84-3619925"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "2217",
+          "zip": "45410"
+        },
+        "scenario": "court_service_address_matches",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Business Address: 2217 Wayne Ave, Dayton, OH 45410"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "thornapple mechanical contractors",
+        "scenario": "court_uses_short_name",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Business Name: THORNAPPLE MECHANICAL CONTRACTORS, INC."
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "thornapple mechanical contracting",
+        "scenario": "court_uses_short_name",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Business Name: THORNAPPLE MECHANICAL CONTRACTING LLC"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 1905300,
+        "scenario": "namesake_revenue",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Gross receipts or sales: $1,905,300.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

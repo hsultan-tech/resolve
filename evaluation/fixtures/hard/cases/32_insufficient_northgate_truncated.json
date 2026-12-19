@@ -1,0 +1,166 @@
+{
+  "case_id": "32_insufficient_northgate_truncated",
+  "category": "insufficient_evidence",
+  "description": "A tax transcript carries the truncated name 'NORTHGATE FAMILY DENT' and a PO box. Two Rockford dental practices fit that prefix, and the applicant gave no EIN, so the transcript and its revenue cannot be assigned to either.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "il_sos",
+      "document_date": "2025-05-30",
+      "raw_text": "ILLINOIS SECRETARY OF STATE — LLC FILE DETAIL REPORT\nFile Number: 06218847\nEntity Name: NORTHGATE FAMILY DENTISTRY LLC\nStatus: ACTIVE\nOrganization Date: 03/20/2017\nJurisdiction: IL\nPrincipal Office: 4820 E STATE ST, ROCKFORD, IL 61108\nAgent Name: SAMIRA HADDAD-LOWE\nManagers: SAMIRA HADDAD-LOWE\nAnnual Report Filing Date: 02/11/2025"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "il_sos",
+      "document_date": "2025-05-30",
+      "raw_text": "ILLINOIS SECRETARY OF STATE — CORPORATION FILE DETAIL REPORT\nFile Number: 68114290\nEntity Name: NORTHGATE FAMILY DENTAL CARE, INC.\nStatus: GOOD STANDING\nIncorporation Date (Domestic): 10/09/2012\nState: ILLINOIS\nAgent Name: CURTIS BELLAMY\nAgent Street Address: 1215 N ALPINE RD, ROCKFORD, IL 61107\nPresident: CURTIS BELLAMY\nAnnual Report Filing Date: 09/18/2024"
+    },
+    {
+      "ref": "r3",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-05-29",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Northgate Family Dentistry LLC\nFederal Tax ID (EIN): (not provided - see tax return)\nBusiness Address: 4820 E State St, Rockford, IL 61108\nBusiness Phone: (815) 555-0104\nOwner(s): Dr. Samira Haddad-Lowe (100%)\nYear Established: 2017\nAnnual Gross Revenue (most recent year): see return\nAmount Requested: $260,000 — CBCT scanner and two operatory build-outs\nNotes from applicant: Our office manager will upload the 2024 return separately."
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-03-11",
+      "raw_text": "ACCOUNT TRANSCRIPT\nFORM NUMBER: 1120-S    TAX PERIOD: Dec. 31, 2024\nTAXPAYER IDENTIFICATION NUMBER: 36-4781159\nNORTHGATE FAMILY DENT\nPO BOX 118\nROCKFORD, IL 61105\n--- ANY MINUS SIGN SHOWN BELOW SIGNIFIES A CREDIT AMOUNT ---\nRETURN RECEIVED DATE: Mar. 03, 2025\nGROSS RECEIPTS: 1,902,774.00\nORDINARY BUSINESS INCOME: 311,206.00"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r3"
+      ],
+      [
+        "r2"
+      ],
+      [
+        "r4"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Two separate Illinois registry files with different names, formation dates, addresses and principals.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "File Number: 06218847"
+          },
+          {
+            "ref": "r2",
+            "quote": "File Number: 68114290"
+          },
+          {
+            "ref": "r1",
+            "quote": "Managers: SAMIRA HADDAD-LOWE"
+          },
+          {
+            "ref": "r2",
+            "quote": "President: CURTIS BELLAMY"
+          }
+        ]
+      },
+      {
+        "groups": [
+          0,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "The transcript's name line is cut off after 'DENT', which fits both 'Dentistry LLC' and 'Dental Care, Inc.'; its PO box matches neither practice's address and the applicant supplied no EIN to compare.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "NORTHGATE FAMILY DENT"
+          },
+          {
+            "ref": "r4",
+            "quote": "PO BOX 118"
+          },
+          {
+            "ref": "r3",
+            "quote": "Federal Tax ID (EIN): (not provided - see tax return)"
+          }
+        ]
+      },
+      {
+        "groups": [
+          1,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "Same reason: the truncated name and PO box fit the corporation no better and no worse than the LLC.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "NORTHGATE FAMILY DENT"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "only_revenue_figure_sits_on_unattributable_transcript",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Annual Gross Revenue (most recent year): see return"
+          },
+          {
+            "ref": "r4",
+            "quote": "GROSS RECEIPTS: 1,902,774.00"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "4820",
+          "zip": "61108"
+        },
+        "scenario": "plain_fact",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Business Address: 4820 E State St, Rockford, IL 61108"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "only_revenue_figure_sits_on_unattributable_transcript",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "GROSS RECEIPTS: 1,902,774.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

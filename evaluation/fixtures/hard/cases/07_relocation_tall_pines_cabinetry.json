@@ -1,0 +1,124 @@
+{
+  "case_id": "07_relocation_tall_pines_cabinetry",
+  "category": "relocation_no_shared_id",
+  "description": "A cabinet shop moved from Eugene to Springfield. The EIN appears only on old-address documents and the phone only on new-address documents; a change-of-address letter is the sole explicit link.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "or_sos",
+      "document_date": "2023-08-14",
+      "raw_text": "OREGON SECRETARY OF STATE - CORPORATION DIVISION\nBusiness Name Search — Detail\nRegistry Nbr: 114882-93\nEntity Type: DOMESTIC BUSINESS CORPORATION\nEntity Status: ACTIVE\nRegistry Date: 10-03-2008\nNext Renewal Date: 10-03-2023\nBusiness Name: TALL PINES CABINETRY, INC.\nPrincipal Place of Business: 2305 INDUSTRIAL PKWY, EUGENE OR 97402\nMailing Address: 2305 INDUSTRIAL PKWY, EUGENE OR 97402"
+    },
+    {
+      "ref": "r2",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2024-04-29",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 04-29-2024\nForm Number: 1120-S\nTax Period Ending: Dec. 31, 2023\nTaxpayer Identification Number: 93-1284406\nTALL PINES CABINETRY INC\n2305 INDUSTRIAL PKWY\nEUGENE, OR 97402\nGross receipts or sales: $1,472,318.00\nOrdinary business income: $118,906.00"
+    },
+    {
+      "ref": "r3",
+      "source_type": "correspondence",
+      "source_system": "mailroom_scan",
+      "document_date": "2025-02-18",
+      "raw_text": "TALL PINES CABINETRY, INC.\n760 Shelley St - Springfield, OR 97477 - Tel (541) 555-0164\n\nFebruary 18, 2025\n\nTo our lenders, suppliers and customers:\n\nEffective February 3, 2025 we closed our shop at 2305 Industrial Pkwy in Eugene and moved all production, the showroom and the office to 760 Shelley St, Springfield, OR 97477. The new building gives us a proper finishing room and twice the floor space.\n\nPlease update your records and send invoices, statements and deliveries to the Springfield address from now on. Our telephone number has also changed and is shown above.\n\nNothing else about the company has changed. Same owners, same crew.\n\nSincerely,\nWalt Brannigan\nPresident"
+    },
+    {
+      "ref": "r4",
+      "source_type": "bank_statement",
+      "source_system": "statement_ocr",
+      "document_date": "2025-04-30",
+      "raw_text": "WILLAMETTE VALLEY STATE BANK\nCommercial Checking - Statement 04/01/2025 to 04/30/2025\nTALL PINES CABINETRY INC\n760 SHELLEY ST\nSPRINGFIELD OR 97477\nAccount number ending 0932\nPrevious balance         112,480.16\nTotal deposits (18)      146,205.00\nTotal withdrawals (52)   131,917.43\nNew balance              126,767.73"
+    },
+    {
+      "ref": "r5",
+      "source_type": "directory",
+      "source_system": "localpages_feed",
+      "document_date": "2025-06-02",
+      "raw_text": "LISTING RECORD\nname: Tall Pines Cabinetry\ncategory: Cabinet Makers; Kitchen Remodeling\nstreet: 760 Shelley St\ncity_state_zip: Springfield, OR 97477\nphone: (541) 555-0164\nhours: Mon-Fri 8-4:30, showroom by appointment\nowner_verified: yes (2025-03)"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r3"
+        ],
+        "why": "The letter, on the company's new letterhead, says it closed the shop at 2305 Industrial Pkwy in Eugene, the address on the registry record, and moved to Springfield.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Effective February 3, 2025 we closed our shop at 2305 Industrial Pkwy in Eugene and moved all production, the showroom and the office to 760 Shelley St, Springfield, OR 97477."
+          },
+          {
+            "ref": "r1",
+            "quote": "Principal Place of Business: 2305 INDUSTRIAL PKWY, EUGENE OR 97402"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r2",
+          "r3"
+        ],
+        "why": "The transcript's taxpayer address is the old shop named in the letter; same legal name.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Effective February 3, 2025 we closed our shop at 2305 Industrial Pkwy in Eugene and moved all production, the showroom and the office to 760 Shelley St, Springfield, OR 97477."
+          },
+          {
+            "ref": "r2",
+            "quote": "2305 INDUSTRIAL PKWY"
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "760",
+          "zip": "97477"
+        },
+        "scenario": "relocation",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Effective February 3, 2025 we closed our shop at 2305 Industrial Pkwy in Eugene and moved all production, the showroom and the office to 760 Shelley St, Springfield, OR 97477."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 1472318,
+        "scenario": "revenue_on_old_address_document",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Gross receipts or sales: $1,472,318.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

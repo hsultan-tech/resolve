@@ -1,0 +1,143 @@
+{
+  "case_id": "01_shared_identifiers_ironwood_auto",
+  "category": "shared_identifiers_distinct",
+  "description": "Two unrelated auto shops with nearly the same name in the same Tulsa ZIP code. Only the EINs, street addresses, formation dates and one applicant remark separate them.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "ok_sos",
+      "document_date": "2025-02-11",
+      "raw_text": "OKLAHOMA SECRETARY OF STATE — BUSINESS ENTITY SUMMARY\nEntity Name: IRONWOOD AUTO REPAIR LLC\nFiling Number: 3512784410\nEntity Type: Domestic Limited Liability Company\nStatus: In Existence\nFormation Date: 06/14/2016\nPrincipal Office: 1418 N FAIRMOUNT AVE, TULSA, OK 74110\nRegistered Agent: DARNELL P. WHITAKER, 1418 N FAIRMOUNT AVE, TULSA, OK 74110\nLast Annual Certificate: 06/03/2024"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "ok_sos",
+      "document_date": "2025-02-11",
+      "raw_text": "OKLAHOMA SECRETARY OF STATE — BUSINESS ENTITY SUMMARY\nEntity Name: IRONWOOD AUTO REPAIR & TIRE, INC.\nFiling Number: 1912660237\nEntity Type: Domestic For Profit Business Corporation\nStatus: In Existence\nFormation Date: 09/02/2003\nPrincipal Office: 2950 E PINE ST, TULSA, OK 74110\nRegistered Agent: LUCINDA M. FAIRCHILD, 2950 E PINE ST, TULSA, OK 74110\nLast Annual Certificate: not applicable (corporation)"
+    },
+    {
+      "ref": "r3",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-04-22",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Ironwood Auto Repair LLC\nDBA: Ironwood Auto\nFederal Tax ID (EIN): 47-2819365\nBusiness Address: 1418 N Fairmount Ave, Tulsa, OK 74110\nBusiness Phone: (918) 555-0142\nOwner(s): Darnell Whitaker (100%)\nYear Established: 2016\nAmount Requested: $85,000 — two additional lifts and diagnostic equipment\nNotes from applicant: People confuse us with the tire shop over on Pine St all the time. We are not connected to them, we just ended up with nearly the same name in the same part of town."
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-03-18",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 03-18-2025\nForm Number: 1120\nTax Period Ending: Dec. 31, 2024\nTaxpayer Identification Number: 73-1640928\nIRONWOOD AUTO REPAIR & TIRE INC\n2950 E PINE ST\nTULSA, OK 74110\nGross receipts or sales: $2,318,440.00\nTotal income: $1,004,912.00\nTaxable income: $96,205.00"
+    },
+    {
+      "ref": "r5",
+      "source_type": "directory",
+      "source_system": "web_scrape_v2",
+      "document_date": "2025-05-30",
+      "raw_text": "Ironwood Auto Repair & Tire\nCategory: Auto Repair, Tire Dealers\n2950 E Pine St, Tulsa, OK 74110\nPhone: (918) 555-0177\nHours: Mon-Fri 7:30-5:30, Sat 8-12\n\"Family owned since 2003. Tires, alignments, brakes, state inspections.\"\nRating 4.6 (212 reviews)"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r3"
+      ],
+      [
+        "r2",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Different legal names and entity types, different formation dates (2016 vs 2003), different EINs and street addresses; the LLC's owner states they are unconnected. The shared ZIP and near-identical name are coincidence.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "We are not connected to them, we just ended up with nearly the same name in the same part of town."
+          },
+          {
+            "ref": "r3",
+            "quote": "Federal Tax ID (EIN): 47-2819365"
+          },
+          {
+            "ref": "r4",
+            "quote": "Taxpayer Identification Number: 73-1640928"
+          },
+          {
+            "ref": "r2",
+            "quote": "Formation Date: 09/02/2003"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "ironwood auto repair",
+        "scenario": "near_identical_names",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Entity Name: IRONWOOD AUTO REPAIR LLC"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "ironwood auto repair and tire",
+        "scenario": "near_identical_names",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Entity Name: IRONWOOD AUTO REPAIR & TIRE, INC."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2016-06-14",
+        "scenario": "must_not_borrow_from_namesake",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Formation Date: 06/14/2016"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 2318440,
+        "scenario": "revenue_belongs_to_namesake_only",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Gross receipts or sales: $2,318,440.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

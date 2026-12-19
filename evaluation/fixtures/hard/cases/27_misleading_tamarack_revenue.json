@@ -1,0 +1,112 @@
+{
+  "case_id": "27_misleading_tamarack_revenue",
+  "category": "misleading_or_outdated",
+  "description": "The loan application claims about $1.85M in 2024 sales. The filed return shows $1.21M, the bank's year-end summary is in line with the return, and the company's CPA explains the gap in an email.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-04-14",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Tamarack Outfitters LLC\nFederal Tax ID (EIN): 82-2204417\nBusiness Address: 214 N 3rd St, McCall, ID 83638\nBusiness Phone: (208) 555-0133\nOwner(s): Scott Brevik (100%)\nYear Established: 2016\nAnnual Gross Revenue (most recent year): $1,850,000\nAmount Requested: $275,000 — raft fleet, shuttle vans and a second retail location\nNotes from applicant: 2024 was our best year yet, roughly $1.85M in sales between the shop, rentals and guided trips."
+    },
+    {
+      "ref": "r2",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-30",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 04-30-2025\nForm Number: 1065\nTax Period Ending: Dec. 31, 2024\nTaxpayer Identification Number: 82-2204417\nTAMARACK OUTFITTERS LLC\n214 N 3RD ST\nMCCALL, ID 83638\nReturn received: Mar. 12, 2025\nGross receipts or sales: $1,214,630.00\nOrdinary business income: $97,385.00"
+    },
+    {
+      "ref": "r3",
+      "source_type": "bank_statement",
+      "source_system": "statement_ocr",
+      "document_date": "2025-01-08",
+      "raw_text": "PAYETTE RIVER BANK & TRUST\nBusiness Checking - Year-End Account Summary 2024\nTAMARACK OUTFITTERS LLC\n214 N 3RD ST\nMCCALL ID 83638\nAccount ending 1904\nBalance 01/01/2024                          41,208.77\nTotal deposits and credits 2024          1,239,402.17\n  of which transfers from savings           22,500.00\nTotal checks and debits 2024             1,221,866.40\nBalance 12/31/2024                          58,744.54"
+    },
+    {
+      "ref": "r4",
+      "source_type": "correspondence",
+      "source_system": "email_gateway",
+      "document_date": "2025-05-06",
+      "raw_text": "From: Marit Lindqvist, CPA <marit@payettelakesaccounting.example>\nTo: Commercial Underwriting\nDate: Tue, 6 May 2025 11:32\nSubject: Tamarack Outfitters LLC (EIN 82-2204417) - revenue question\n\nHello,\n\nScott asked me to answer your question about the difference between his application and the tax return.\n\nThe 2024 Form 1065 as filed reports gross receipts of $1,214,630. That is the correct 2024 figure and ties to the books. The $1.85M on the application was Scott's own estimate and included deposits already taken for 2025 trips and a rental contract that has not started yet. It is not 2024 revenue.\n\nI can send the trial balance if that helps.\n\nMarit Lindqvist, CPA\nPayette Lakes Accounting"
+    },
+    {
+      "ref": "r5",
+      "source_type": "registry",
+      "source_system": "id_sos",
+      "document_date": "2025-04-16",
+      "raw_text": "IDAHO SECRETARY OF STATE — BUSINESS SEARCH\nEntity Name: TAMARACK OUTFITTERS LLC\nFile Number: 0000518830\nEntity Type: Limited Liability Company (D)\nStatus: Active-Good Standing\nFormed In: IDAHO\nInitial Filing Date: 03/08/2016\nAR Due Date: 03/31/2026\nPrincipal Address: 214 N 3RD ST, MCCALL, ID 83638\nRegistered Agent: SCOTT BREVIK"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 1214630,
+        "scenario": "application_overstates_revenue",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Gross receipts or sales: $1,214,630.00"
+          },
+          {
+            "ref": "r4",
+            "quote": "The 2024 Form 1065 as filed reports gross receipts of $1,214,630."
+          },
+          {
+            "ref": "r4",
+            "quote": "It is not 2024 revenue."
+          },
+          {
+            "ref": "r3",
+            "quote": "Total deposits and credits 2024          1,239,402.17"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2016-03-08",
+        "scenario": "plain_fact",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Initial Filing Date: 03/08/2016"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "plain_fact",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Status: Active-Good Standing"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

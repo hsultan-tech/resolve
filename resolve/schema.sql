@@ -95,3 +95,57 @@ CREATE TABLE IF NOT EXISTS reconciliations (
     CHECK ((status = 'RESOLVED') = (resolved_value IS NOT NULL))
 );
 CREATE INDEX IF NOT EXISTS reconciliations_status_idx ON reconciliations (status, contradiction_type);
+
+-- ---------------------------------------------------------------------------
+-- Phase 2: investigations. The AI never writes to the tables above. It files a
+-- proposal here; the deterministic verifier decides; pipeline.py applies it.
+-- ---------------------------------------------------------------------------
+ALTER TABLE reconciliations ADD COLUMN IF NOT EXISTS investigation_id BIGINT;
+
+CREATE TABLE IF NOT EXISTS investigations (
+    id            BIGSERIAL PRIMARY KEY,
+    kind          TEXT NOT NULL CHECK (kind IN ('identity', 'claim')),
+    subject       JSONB NOT NULL,     -- entity ids / reconciliation id at the time of the run
+    subject_key   TEXT NOT NULL,      -- stable key built from record ids (entity ids change on rebuild)
+    fingerprint   TEXT NOT NULL,      -- hash of the evidence in scope: same key + fingerprint = nothing new to read
+    adapter       TEXT NOT NULL,      -- which model adapter ran
+    model         TEXT,
+    scripted      BOOLEAN NOT NULL,   -- TRUE = scripted test adapter, NOT a real model
+    status        TEXT NOT NULL CHECK (status IN ('running', 'completed')),
+    termination   TEXT,               -- why the loop stopped
+    outcome       TEXT,               -- applied | rejected | abstained | failed
+    proposal      JSONB,
+    validation    JSONB,
+    steps         INT NOT NULL DEFAULT 0,
+    tool_calls    INT NOT NULL DEFAULT 0,
+    input_tokens  INT NOT NULL DEFAULT 0,
+    output_tokens INT NOT NULL DEFAULT 0,
+    cost_usd      NUMERIC(12, 6),     -- estimated from list prices; NULL for scripted runs
+    latency_ms    INT,
+    started_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    finished_at   TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS investigations_subject_idx ON investigations (subject_key, fingerprint);
+
+-- Execution trace, one row per event, written as the run proceeds.
+CREATE TABLE IF NOT EXISTS investigation_events (
+    investigation_id BIGINT NOT NULL REFERENCES investigations(id) ON DELETE CASCADE,
+    seq     INT   NOT NULL,
+    type    TEXT  NOT NULL,
+    payload JSONB NOT NULL,
+    at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (investigation_id, seq)
+);
+
+-- Relationships between records that a verified investigation established.
+-- Stored per RECORD so they survive a full re-resolution (entity ids do not).
+CREATE TABLE IF NOT EXISTS record_links (
+    record_a         BIGINT NOT NULL REFERENCES source_records(id) ON DELETE CASCADE,
+    record_b         BIGINT NOT NULL REFERENCES source_records(id) ON DELETE CASCADE,
+    relationship     TEXT   NOT NULL CHECK (relationship IN ('same_entity', 'distinct', 'successor')),
+    basis            TEXT   NOT NULL,     -- third_party | self_reported (who wrote the deciding evidence)
+    investigation_id BIGINT NOT NULL REFERENCES investigations(id) ON DELETE CASCADE,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (record_a, record_b),
+    CHECK (record_a < record_b)
+);

@@ -1,0 +1,215 @@
+{
+  "case_id": "02_shared_identifiers_larkspur_lube",
+  "category": "shared_identifiers_distinct",
+  "description": "Two franchisees operate under the identical assumed name in the same Boise ZIP and advertise the franchisor's national phone number. Tests that an identical trade name plus identical phone and ZIP does not merge two legal entities, and that the legal name is taken from behind the DBA.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "id_sos",
+      "document_date": "2025-02-03",
+      "raw_text": "IDAHO SECRETARY OF STATE\nCertificate of Assumed Business Name \u2014 filing detail\n\nAssumed Business Name:   LARKSPUR LUBE EXPRESS\nFile Number:             D-0000418823\nFiled:                   April 2, 2015\nStatus:                  Active - Current\n\nThe true name(s) and business address(es) of the entity or individual(s) doing business under the assumed business name:\n     TREASURE VALLEY OIL CHANGE PARTNERS, LLC\n     7720 W Fairview Ave, Boise, ID 83704\n\nGeneral type of business transacted: Retail trade / automotive services\nSigned: Gwendolyn Harker, Manager"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "id_sos",
+      "document_date": "2025-02-03",
+      "raw_text": "IDAHO SECRETARY OF STATE\nCertificate of Assumed Business Name \u2014 filing detail\n\nAssumed Business Name:   LARKSPUR LUBE EXPRESS\nFile Number:             D-0000907456\nFiled:                   October 19, 2020\nStatus:                  Active - Current\n\nThe true name(s) and business address(es) of the entity or individual(s) doing business under the assumed business name:\n     SAWTOOTH QUICK SERVICE, INC.\n     1195 N Cole Rd, Boise, ID 83704\n\nGeneral type of business transacted: Retail trade / automotive services\nSigned: Imran Chaudhry, President"
+    },
+    {
+      "ref": "r3",
+      "source_type": "directory",
+      "source_system": "local_listings_api",
+      "document_date": "2025-05-12",
+      "raw_text": "Larkspur Lube Express\n\u2605\u2605\u2605\u2605\u2606 4.2 \u00b7 318 reviews \u00b7 Oil change station\n7720 W Fairview Ave \u00b7 Boise, ID 83704\nCall: 1-800-555-0162\nWeb: www.larkspurlube.example/locations/boise-fairview\nOpen today 8:00 AM \u2013 6:00 PM\nAbout: 10-minute oil changes, no appointment needed. Locally owned and operated franchise location. Store #114."
+    },
+    {
+      "ref": "r4",
+      "source_type": "directory",
+      "source_system": "local_listings_api",
+      "document_date": "2025-05-12",
+      "raw_text": "Larkspur Lube Express\n\u2605\u2605\u2605\u2605\u2606 3.9 \u00b7 141 reviews \u00b7 Oil change station\n1195 N Cole Rd \u00b7 Boise, ID 83704\nCall: 1-800-555-0162\nWeb: www.larkspurlube.example/locations/boise-cole\nOpen today 7:30 AM \u2013 7:00 PM\nAbout: 10-minute oil changes, no appointment needed. Locally owned and operated franchise location. Store #131."
+    },
+    {
+      "ref": "r5",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript",
+      "document_date": "2025-04-17",
+      "raw_text": "INTERNAL REVENUE SERVICE\nAccount & Return Transcript \u2014 Business\n\nTaxpayer:  SAWTOOTH QUICK SERVICE INC\n           DBA LARKSPUR LUBE EXPRESS\n           1195 N COLE RD\n           BOISE ID 83704\nTIN: 84-3306152        Form: 1120        Period ending: 12/31/2024\nReturn received: 03/14/2025   Processed: 04/07/2025\n\nLine 1a  Gross receipts or sales         1,236,770\nLine 2   Cost of goods sold                498,105\nLine 11  Total income                      741,290\nLine 30  Taxable income                     62,418"
+    },
+    {
+      "ref": "r6",
+      "source_type": "application",
+      "source_system": "sba_lender_portal",
+      "document_date": "2025-06-02",
+      "raw_text": "Franchise Expansion Loan \u2014 Borrower Information Form\n\n1. Borrower: Treasure Valley Oil Change Partners LLC, d/b/a Larkspur Lube Express (Store #114)\n2. EIN: 82-1957340\n3. Premises: 7720 West Fairview Avenue, Boise, Idaho 83704 (leased)\n4. Telephone: store 208-555-0127; customers are routed through the franchisor's national line, 800-555-0162\n5. Managing member: Gwendolyn Harker\n6. Affiliates / other locations owned: None. We operate one store. The Larkspur on Cole Rd is owned by a different franchisee and we have no interest in it.\n7. Use of proceeds: third service bay, $140,000\n8. 2024 sales: $1.02M (unaudited)"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r3",
+        "r6"
+      ],
+      [
+        "r2",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r3",
+          "r6"
+        ],
+        "why": "The listing carries only the trade name and the franchisor's phone; it is tied to this franchisee by the Fairview Ave street address and the store number.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "7720 W Fairview Ave \u00b7 Boise, ID 83704"
+          },
+          {
+            "ref": "r6",
+            "quote": "1. Borrower: Treasure Valley Oil Change Partners LLC, d/b/a Larkspur Lube Express (Store #114)"
+          },
+          {
+            "ref": "r6",
+            "quote": "3. Premises: 7720 West Fairview Avenue, Boise, Idaho 83704 (leased)"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r2",
+          "r4"
+        ],
+        "why": "The listing carries only the trade name and the franchisor's phone; the Cole Rd street address is the one on this corporation's assumed-name certificate.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "1195 N Cole Rd \u00b7 Boise, ID 83704"
+          },
+          {
+            "ref": "r2",
+            "quote": "1195 N Cole Rd, Boise, ID 83704"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Two separate assumed-name certificates held by two differently named legal entities with different EINs, signers and street addresses. The common phone number is the franchisor's national line, and one franchisee states it has no interest in the other store.",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "The Larkspur on Cole Rd is owned by a different franchisee and we have no interest in it."
+          },
+          {
+            "ref": "r1",
+            "quote": "TREASURE VALLEY OIL CHANGE PARTNERS, LLC"
+          },
+          {
+            "ref": "r2",
+            "quote": "SAWTOOTH QUICK SERVICE, INC."
+          },
+          {
+            "ref": "r6",
+            "quote": "customers are routed through the franchisor's national line, 800-555-0162"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "treasure valley oil change partners",
+        "scenario": "legal_name_behind_shared_dba",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "TREASURE VALLEY OIL CHANGE PARTNERS, LLC"
+          },
+          {
+            "ref": "r6",
+            "quote": "1. Borrower: Treasure Valley Oil Change Partners LLC, d/b/a Larkspur Lube Express (Store #114)"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "sawtooth quick service",
+        "scenario": "legal_name_behind_shared_dba",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "SAWTOOTH QUICK SERVICE, INC."
+          },
+          {
+            "ref": "r5",
+            "quote": "SAWTOOTH QUICK SERVICE INC"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 1236770,
+        "scenario": "revenue_belongs_to_one_franchisee_only",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Line 1a  Gross receipts or sales         1,236,770"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "7720",
+          "zip": "83704"
+        },
+        "scenario": "same_zip_different_street",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "3. Premises: 7720 West Fairview Avenue, Boise, Idaho 83704 (leased)"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "assumed_name_filing_date_is_not_a_formation_date",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Filed:                   April 2, 2015"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

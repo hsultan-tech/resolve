@@ -26,9 +26,16 @@ from .blocking import blocking_keys, candidate_pairs
 from .clustering import cluster
 from .evidence import content_hash
 from .extract import Mention, extract
-from .matching import MATCH, NON_MATCH, score_pair
+from .matching import MATCH, NON_MATCH, PairScore, score_pair
 from .models import RecordIn
 from .reconcile import ClaimView, Verdict, reconcile
+
+
+VERIFIED_LINK_SCORE = 99.0     # a link accepted by the verifier outranks any computed score
+
+
+class MergeRefused(Exception):
+    """A merge would put two different tax ids into one entity."""
 
 
 # ------------------------------------------------------------ helpers ------
@@ -136,10 +143,24 @@ def resolve_all(conn: psycopg.Connection) -> dict:
             scored.append((a, b, ps))
     timings["scoring_s"] = time.perf_counter() - t
 
+    # Links established by verified investigations are replayed as top-priority
+    # edges, so a rebuild does not forget them. The tax-id rule still applies.
+    verified = [(a, b) for a, b in conn.execute(
+        "SELECT record_a, record_b FROM record_links WHERE relationship = 'same_entity'")
+        if a in mentions and b in mentions]
+    scored_pairs = {(a, b) for a, b, _ps in scored}
+    for a, b in verified:
+        if (a, b) not in scored_pairs:
+            scored.append((a, b, PairScore(VERIFIED_LINK_SCORE, MATCH,
+                                           {"verified_investigation": VERIFIED_LINK_SCORE},
+                                           {"verified_investigation": "see record_links"})))
+    verified_pairs = set(verified)
+
     t = time.perf_counter()
     assignment, refused = cluster(
         {rid: m.tax_id for rid, m in mentions.items()},
-        [(a, b, ps.score) for a, b, ps in scored if ps.decision == MATCH])
+        [(a, b, VERIFIED_LINK_SCORE if (a, b) in verified_pairs else ps.score)
+         for a, b, ps in scored if ps.decision == MATCH or (a, b) in verified_pairs])
     refused_pairs = set(refused)
     members: dict[int, list[int]] = defaultdict(list)
     for rid, root in assignment.items():
@@ -165,8 +186,10 @@ def resolve_all(conn: psycopg.Connection) -> dict:
           ((rid, entity_of_root[root]) for rid, root in assignment.items()))
     _copy(conn, "match_edges (record_a, record_b, score, decision, features)",
           ((a, b, ps.score,
-            "conflict" if (a, b) in refused_pairs else ps.decision,
-            json.dumps({"weights": ps.features, "notes": ps.notes}))
+            "conflict" if (a, b) in refused_pairs
+            else MATCH if (a, b) in verified_pairs else ps.decision,
+            json.dumps({"weights": ps.features, "notes": ps.notes,
+                        **({"verified_investigation": True} if (a, b) in verified_pairs else {})}))
            for a, b, ps in scored))
     conn.commit()
     timings["write_s"] = time.perf_counter() - t
@@ -177,8 +200,11 @@ def resolve_all(conn: psycopg.Connection) -> dict:
         "entities": len(roots),
         "exhaustive_pairs": n * (n - 1) // 2,
         **block_stats,
-        "match_edges": sum(1 for _a, _b, ps in scored if ps.decision == MATCH) - len(refused),
-        "possible_edges": sum(1 for _a, _b, ps in scored if ps.decision != MATCH),
+        "match_edges": sum(1 for a, b, ps in scored
+                           if ps.decision == MATCH or (a, b) in verified_pairs) - len(refused),
+        "possible_edges": sum(1 for a, b, ps in scored
+                              if ps.decision != MATCH and (a, b) not in verified_pairs),
+        "verified_links_replayed": len(verified),
         "refused_merges": len(refused),
         "timings": {k: round(v, 3) for k, v in timings.items()},
     }
@@ -352,3 +378,43 @@ def ingest_incremental(conn: psycopg.Connection, r: RecordIn) -> dict:
     return {"record_id": record_id, "created": True, "entity_id": target,
             "entity_created": entity_created, "merged_entity_ids": merged,
             "candidates_compared": len(candidate_ids)}
+
+
+# ------------------------------------------- applying verified proposals ---
+# These are the ONLY ways an investigation changes canonical data, and they
+# are called only after investigate/verify.py has accepted a proposal.
+def merge_entities(conn: psycopg.Connection, entity_a: int, entity_b: int) -> int:
+    """Merge two entities; returns the surviving id. Re-checks the tax-id rule
+    against the database, whatever the caller believes."""
+    tax_ids = _entity_tax_ids(conn, [entity_a, entity_b])
+    if len(tax_ids[entity_a] | tax_ids[entity_b]) > 1:
+        raise MergeRefused(f"entities {entity_a} and {entity_b} carry different tax ids")
+    keep, absorb = min(entity_a, entity_b), max(entity_a, entity_b)
+    conn.execute("UPDATE entity_records SET entity_id = %s WHERE entity_id = %s", (keep, absorb))
+    conn.execute("DELETE FROM entities WHERE id = %s", (absorb,))     # cascades its reconciliations
+    return keep
+
+
+def apply_claim_resolution(conn: psycopg.Connection, reconciliation_id: int, value: str,
+                           investigation_id: int, rationale: str) -> None:
+    """Publish a candidate value chosen by a verified investigation. The value
+    must be one of the stored candidates; its claims become the support."""
+    row = conn.execute(
+        "SELECT status, candidates, supporting_claim_ids, conflicting_claim_ids "
+        "FROM reconciliations WHERE id = %s FOR UPDATE", (reconciliation_id,)).fetchone()
+    if row is None or row[0] != "UNRESOLVED":
+        raise ValueError("reconciliation is missing or no longer unresolved")
+    candidate = next((c for c in row[1] if c["value"] == value), None)
+    if candidate is None:
+        raise ValueError("value is not one of the stored candidates")
+    every_claim = sorted(set(row[2]) | set(row[3]))
+    supporting = sorted(candidate["claim_ids"])
+    conn.execute(
+        "UPDATE reconciliations SET status = 'RESOLVED', resolved_value = %s, "
+        "rule = 'verified_investigation', rationale = %s, supporting_claim_ids = %s, "
+        "conflicting_claim_ids = %s, investigation_id = %s, computed_at = now() WHERE id = %s",
+        (value, f"Chosen by investigation {investigation_id} and accepted by the verifier: "
+                f"{rationale}"[:2000],
+         supporting, [c for c in every_claim if c not in supporting], investigation_id,
+         reconciliation_id))
+    conn.commit()

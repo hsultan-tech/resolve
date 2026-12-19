@@ -1,0 +1,125 @@
+{
+  "case_id": "25_misleading_wren_thistle",
+  "category": "misleading_or_outdated",
+  "description": "A web listing shows a florist as permanently closed at its old storefront. The business gave up the storefront but is active at a new address, per the registry, the IRS and its own application.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "directory",
+      "source_system": "web_scrape_v2",
+      "document_date": "2025-05-28",
+      "raw_text": "Wren & Thistle Florist\nFlorists - Wedding Flowers\n19 Exchange St, Portland, ME 04101\n(207) 555-0156\nStatus: PERMANENTLY CLOSED (reported by 3 users)\nLast owner update: Aug 2022\nRecent review (Jan 2025): \"Showed up for a pickup and the storefront is empty, paper on the windows.\""
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "me_sos",
+      "document_date": "2025-06-05",
+      "raw_text": "MAINE BUREAU OF CORPORATIONS, ELECTIONS & COMMISSIONS\nCorporate Name Search — Information Summary\nLegal Name: WREN & THISTLE FLORIST LLC\nCharter Number: 20181147DC\nFiling Type: LIMITED LIABILITY COMPANY (DOMESTIC)\nStatus: GOOD STANDING\nFiling Date: 04/02/2018\nJurisdiction: MAINE\nOther Names: NONE\nClerk/Registered Agent: FIONA MACALLISTER, 402 FOREST AVE, PORTLAND, ME 04101\nMost recent annual report: 2025, filed 05/12/2025"
+    },
+    {
+      "ref": "r3",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-06-10",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Wren & Thistle Florist LLC\nFederal Tax ID (EIN): 82-5106634\nBusiness Address: 402 Forest Ave, Portland, ME 04101\nBusiness Phone: (207) 555-0156\nOwner(s): Fiona MacAllister (100%)\nYear Established: 2018\nAmount Requested: $28,000 — refrigerated delivery van\nNotes from applicant: We left the Exchange St storefront in October 2024 and now run a design studio and delivery operation out of Forest Ave. Open by appointment and for deliveries. Some websites show us as closed, which is costing us orders. We are very much open."
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-21",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 04-21-2025\nForm Number: 1065\nTax Period Ending: Dec. 31, 2024\nTaxpayer Identification Number: 82-5106634\nWREN & THISTLE FLORIST LLC\n402 FOREST AVE\nPORTLAND, ME 04101\nGross receipts or sales: $402,318.00\nOrdinary business income: $46,772.00"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r3"
+        ],
+        "why": "Same name and phone number; the application explains that the business left the Exchange St storefront the listing still shows.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "We left the Exchange St storefront in October 2024 and now run a design studio and delivery operation out of Forest Ave."
+          },
+          {
+            "ref": "r1",
+            "quote": "(207) 555-0156"
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "402",
+          "zip": "04101"
+        },
+        "scenario": "stale_directory_address",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Business Address: 402 Forest Ave, Portland, ME 04101"
+          },
+          {
+            "ref": "r4",
+            "quote": "402 FOREST AVE"
+          },
+          {
+            "ref": "r3",
+            "quote": "We left the Exchange St storefront in October 2024 and now run a design studio and delivery operation out of Forest Ave."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "directory_says_closed_registry_says_good_standing",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Status: GOOD STANDING"
+          },
+          {
+            "ref": "r2",
+            "quote": "Most recent annual report: 2025, filed 05/12/2025"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 402318,
+        "scenario": "plain_fact",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Gross receipts or sales: $402,318.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

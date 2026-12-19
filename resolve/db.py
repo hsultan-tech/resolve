@@ -10,10 +10,11 @@ import os
 from pathlib import Path
 
 import psycopg
+from psycopg import conninfo, sql
 
 SCHEMA_FILE = Path(__file__).with_name("schema.sql")
-ALL_TABLES = ("reconciliations, match_edges, entity_records, entities, "
-              "claims, blocking_keys, source_records")
+ALL_TABLES = ("record_links, investigation_events, investigations, reconciliations, "
+              "match_edges, entity_records, entities, claims, blocking_keys, source_records")
 
 _embedded_servers = {}   # pgdata path -> server handle (kept alive for the process)
 
@@ -50,3 +51,24 @@ def reset(conn: psycopg.Connection) -> None:
     """Delete all data. Used by tests and the evaluation runner."""
     conn.execute(f"TRUNCATE {ALL_TABLES} RESTART IDENTITY CASCADE")
     conn.commit()
+
+
+def create_database(server_url: str, name: str) -> str:
+    """Create an EMPTY database called `name` (replacing one of that name) on the
+    server `server_url` points at, apply the schema, and return its URL.
+
+    Used by the evaluation so that every run and every arm has a database of its
+    own: two evaluations in two terminals, or an evaluation and the serving API,
+    can never truncate each other's tables."""
+    with psycopg.connect(server_url, autocommit=True) as conn:
+        conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)))
+        conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    url = conninfo.make_conninfo(server_url, dbname=name)
+    with psycopg.connect(url) as conn:
+        apply_schema(conn)
+    return url
+
+
+def drop_database(server_url: str, name: str) -> None:
+    with psycopg.connect(server_url, autocommit=True) as conn:
+        conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)))

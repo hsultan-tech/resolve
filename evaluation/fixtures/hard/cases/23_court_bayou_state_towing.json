@@ -1,0 +1,166 @@
+{
+  "case_id": "23_court_bayou_state_towing",
+  "category": "court_ambiguous_party",
+  "description": "A subrogation petition in Orleans Parish names 'Bayou State Towing & Recovery' with service withheld and no address, officer or charter number. Two Louisiana towing companies carry that name; neither is in Orleans Parish.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "la_sos",
+      "document_date": "2025-04-30",
+      "raw_text": "LOUISIANA SECRETARY OF STATE — COMMERCIAL DIVISION, BUSINESS FILINGS\nName: BAYOU STATE TOWING & RECOVERY, L.L.C.\nType: Limited Liability Company\nCity: BATON ROUGE\nStatus: Active\nAnnual Report Status: In Good Standing\nCharter Number: 41877345K\nRegistration Date: 8/4/2015\nDomicile Address: 10422 FLORIDA BLVD, BATON ROUGE, LA 70815\nOfficer(s): TERRENCE GUIDRY, Manager"
+    },
+    {
+      "ref": "r2",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-02-19",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Bayou State Towing & Recovery, L.L.C.\nFederal Tax ID (EIN): 47-3905518\nBusiness Address: 10422 Florida Blvd, Baton Rouge, LA 70815\nBusiness Phone: (225) 555-0134\nOwner(s): Terrence Guidry (100%)\nYear Established: 2015\nAmount Requested: $95,000 — used heavy-duty wrecker\nNotes from applicant: Police rotation list for two parishes plus motor club contracts. Replacing a 2009 unit that is past repair."
+    },
+    {
+      "ref": "r3",
+      "source_type": "registry",
+      "source_system": "la_sos",
+      "document_date": "2025-04-30",
+      "raw_text": "LOUISIANA SECRETARY OF STATE — COMMERCIAL DIVISION, BUSINESS FILINGS\nName: BAYOU STATE TOWING AND RECOVERY, INC.\nType: Business Corporation\nCity: LAFAYETTE\nStatus: Active\nAnnual Report Status: In Good Standing\nCharter Number: 36120488D\nRegistration Date: 2/12/2007\nDomicile Address: 2718 NE EVANGELINE THRUWAY, LAFAYETTE, LA 70507\nOfficer(s): ANTOINE BROUSSARD, President"
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-11",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 04-11-2025\nForm Number: 1120-S\nTax Period Ending: Dec. 31, 2024\nTaxpayer Identification Number: 72-1509936\nBAYOU STATE TOWING AND RECOVERY INC\n2718 NE EVANGELINE THRUWAY\nLAFAYETTE, LA 70507\nGross receipts or sales: $1,740,225.00\nOrdinary business income: $109,880.00"
+    },
+    {
+      "ref": "r5",
+      "source_type": "court_record",
+      "source_system": "state_court_portal",
+      "document_date": "2025-04-09",
+      "raw_text": "CIVIL DISTRICT COURT FOR THE PARISH OF ORLEANS\nSTATE OF LOUISIANA\nNO. 2025-03317                    DIVISION \"G\"\nCRESCENT MUTUAL INSURANCE COMPANY, as subrogee of TREVOR LANDRY\nVERSUS\nBAYOU STATE TOWING & RECOVERY\n\nPETITION FOR DAMAGES (excerpt)\n1. Made defendant herein is BAYOU STATE TOWING & RECOVERY, a Louisiana business entity authorized to do and doing business in this state.\n2. On or about October 12, 2024, a 2021 Ford F-250 owned by petitioner's insured was damaged while being winched onto a flatbed operated by defendant's employee on Interstate 10 in Orleans Parish.\n3. Petitioner paid its insured $31,406.18 under the policy and is subrogated to his rights.\nWHEREFORE petitioner prays for judgment against defendant in the sum of $31,406.18 with legal interest and costs.\n\nPLEASE WITHHOLD SERVICE AT THIS TIME.\nFiled: April 9, 2025"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2"
+      ],
+      [
+        "r3",
+        "r4"
+      ],
+      [
+        "r5"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Separate charters, registration dates, cities, officers and EINs.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Charter Number: 41877345K"
+          },
+          {
+            "ref": "r3",
+            "quote": "Charter Number: 36120488D"
+          },
+          {
+            "ref": "r2",
+            "quote": "Federal Tax ID (EIN): 47-3905518"
+          },
+          {
+            "ref": "r4",
+            "quote": "Taxpayer Identification Number: 72-1509936"
+          }
+        ]
+      },
+      {
+        "groups": [
+          0,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "The petition gives only the bare name and 'a Louisiana business entity'; no address, officer, charter number or entity type. The incident is in a parish where neither company is domiciled.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "1. Made defendant herein is BAYOU STATE TOWING & RECOVERY, a Louisiana business entity authorized to do and doing business in this state."
+          },
+          {
+            "ref": "r5",
+            "quote": "PLEASE WITHHOLD SERVICE AT THIS TIME."
+          }
+        ]
+      },
+      {
+        "groups": [
+          1,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "Same reason: nothing in the petition distinguishes the Lafayette corporation from the Baton Rouge LLC. '&' versus 'and' in a caption is not evidence.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "1. Made defendant herein is BAYOU STATE TOWING & RECOVERY, a Louisiana business entity authorized to do and doing business in this state."
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "10422",
+          "zip": "70815"
+        },
+        "scenario": "plain_fact_beside_unattachable_court_record",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Domicile Address: 10422 FLORIDA BLVD, BATON ROUGE, LA 70815"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2007-02-12",
+        "scenario": "plain_fact_beside_unattachable_court_record",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Registration Date: 2/12/2007"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 1740225,
+        "scenario": "plain_fact_beside_unattachable_court_record",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Gross receipts or sales: $1,740,225.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

@@ -53,13 +53,17 @@ SOURCE_AUTHORITY: dict[str, dict[str, float]] = {
     "application": {"_default": 0.40},
     # Third-party web directory: scraped, frequently stale.
     "directory": {"_default": 0.30},
+    # Court filing: reliable about the case, weak about the business's details.
+    "court_record": {"_default": 0.60, "address": 0.50},
+    # Letter / email / notice written by the business: self-reported.
+    "correspondence": {"_default": 0.40},
 }
 UNKNOWN_SOURCE_AUTHORITY = 0.20
 
 # Source types whose content is typed in by the business itself. Two
 # applications filed through two different portals are NOT independent
 # evidence: the same person wrote both. They count as one origin.
-SELF_REPORTED_SOURCE_TYPES = {"application"}
+SELF_REPORTED_SOURCE_TYPES = {"application", "correspondence"}
 
 
 def authority(source_type: str, attribute: str) -> float:
@@ -113,3 +117,48 @@ NAME_LEVELS: list[tuple[float, float]] = [
 
 MATCH_THRESHOLD = 7.0     # score >= this  -> same business
 POSSIBLE_THRESHOLD = 3.0  # score >= this  -> kept for review, never auto-merged
+
+# --------------------------------------------------------------------------
+# Investigation (the only place a language model is used)
+# --------------------------------------------------------------------------
+# Hard limits on one investigation. Whichever is hit first ends the run.
+INVESTIGATION_MAX_STEPS = 8            # model turns
+INVESTIGATION_MAX_TOOL_CALLS = 20
+INVESTIGATION_MAX_TOTAL_TOKENS = 80_000   # input + output, summed over turns
+INVESTIGATION_MAX_INVALID_CALLS = 3    # malformed / forbidden tool calls tolerated
+INVESTIGATION_MAX_MODEL_ERRORS = 2     # adapter failures retried
+INVESTIGATION_TIMEOUT_SECONDS = 180
+INVESTIGATION_MAX_PASSES = 3                # re-select identity cases after merges, at most this often
+INVESTIGATION_MAX_CONSECUTIVE_FAILURES = 3  # stop a queue run when the adapter keeps failing
+INVESTIGATION_MAX_OUTPUT_TOKENS = 8_000   # per model turn
+INVESTIGATION_MODEL = "claude-opus-5-5"
+INVESTIGATION_EFFORT = "medium"
+INVESTIGATION_PROMPT = "v1"            # which entry of harness.SYSTEM_PROMPTS; v2 is not yet validated
+
+# Which tools each kind of case may call. Anything else is refused.
+READ_TOOLS = {"get_record", "search_records", "get_claim_history",
+              "compare_identifiers", "submit_evidence"}
+TOOL_PERMISSIONS = {
+    "identity": READ_TOOLS | {"propose_relationship"},
+    "claim": READ_TOOLS | {"propose_claim_resolution"},
+}
+
+# How far a source type can be trusted as evidence ABOUT A RELATIONSHIP between
+# two record sets (a merge is only as good as the document that justifies it).
+RELATIONSHIP_EVIDENCE_AUTHORITY = {
+    "registry": 0.9, "court_record": 0.8, "tax_transcript": 0.8, "bank_statement": 0.7,
+    "application": 0.5, "correspondence": 0.5, "directory": 0.2,
+}
+RELATIONSHIP_EVIDENCE_MIN = 0.5        # a web listing alone can never justify a merge
+CLAIM_EVIDENCE_MIN = 0.4               # ...nor decide a disputed value
+MERGE_MIN_NAME_SIMILARITY = 0.75       # the two record sets must at least look like one name
+EVIDENCE_QUOTE_MIN_CHARS = 12
+EVIDENCE_QUOTE_MAX_CHARS = 500
+CASE_MAX_NEIGHBOR_ENTITIES = 4         # other look-alike entities the agent may read for context
+
+# List prices in USD per million tokens, used only to ESTIMATE cost from usage.
+MODEL_PRICES_PER_MTOK = {
+    "claude-opus-5-5": (4.00, 20.00),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-haiku-5-5": (0.10, 0.50),
+}

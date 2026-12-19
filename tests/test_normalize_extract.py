@@ -117,3 +117,119 @@ def test_span_and_value_invariants_hold_for_generated_documents():
             assert verify_value(c.attribute, c.quote, c.value_norm)
             checked += 1
     assert checked > 1000
+
+
+# ---------------------------------------------------------------------------
+# Layouts the source-specific label tables do not know. The documents below are
+# invented for these tests; they follow layouts seen in the DEV fixtures only.
+# ---------------------------------------------------------------------------
+from resolve.extract import classify_label  # noqa: E402
+from resolve.normalize import normalize_status  # noqa: E402
+
+
+def test_unknown_labels_are_classified_by_their_words():
+    assert classify_label("legal business name") == "name"
+    assert classify_label("federal tax id ein") == "tax_id"
+    assert classify_label("taxpayer identification number") == "tax_id"
+    assert classify_label("primary phone") == "phone"
+    assert classify_label("principal office address") == "address"
+    assert classify_label("date of incorporation registration date") == "incorporation_date"
+    assert classify_label("gross receipts or sales") == "annual_revenue"
+    assert classify_label("status") == "business_status"
+
+
+def test_labels_about_someone_else_are_not_the_business():
+    for label in ("registered agent", "registered agent address", "mailing address",
+                  "owner name", "dba", "former address", "plaintiff name", "fax phone",
+                  "annual report status", "dissolution date", "gross rents", "projected revenue",
+                  "email address", "bank name"):
+        assert classify_label(label) is None, label
+
+
+def test_a_statement_header_block_gives_name_and_address_without_labels():
+    text = ("FIRST PRAIRIE BANK\nBusiness Checking - Statement 05/01/2025 to 05/31/2025\n"
+            "ALDER POINT DENTAL LLC\n77 QUARRY RD\nMADISON WI 53703\nAccount ending 1182\n"
+            "Ending balance            $12,300.10\n")
+    mention, claims = extract("bank_statement", text)
+    assert mention.name_norm == "alder point dental"
+    assert (mention.street_num, mention.zip) == ("77", "53703")
+    address = next(c for c in claims if c.attribute == "address")
+    assert text[address.span_start:address.span_end] == address.quote == "77 QUARRY RD\nMADISON WI 53703"
+    assert not any(c.attribute == "annual_deposits" for c in claims)     # a monthly figure is not annual
+
+
+def test_a_transcript_takes_its_period_from_the_document_and_its_tax_id_from_any_label():
+    text = ("TAX RETURN TRANSCRIPT\nTax Period Ending: Dec. 31, 2024\n"
+            "Taxpayer Identification Number: 39-1234567\nALDER POINT DENTAL LLC\n77 QUARRY RD\n"
+            "MADISON, WI 53703\nGross receipts or sales: $812,400.00\nTotal income: $300,000.00\n")
+    mention, claims = extract("tax_transcript", text)
+    assert (mention.tax_id, mention.name_norm) == ("391234567", "alder point dental")
+    revenue = [c for c in claims if c.attribute == "annual_revenue"]
+    assert [(c.period, c.value_num, c.quote) for c in revenue] == [("FY2024", 812400.0, "$812,400.00")]
+
+
+def test_the_registered_agents_address_is_never_taken_as_the_business_address():
+    text = ("BUSINESS DETAILS\nBusiness Name: ALDER POINT DENTAL LLC\nStatus: Active\n"
+            "Agent / Registrant: CAPITOL FILING SERVICES\n  500 STATEHOUSE SQ\n  MADISON WI 53701\n")
+    mention, claims = extract("registry", text)
+    assert mention.name_norm == "alder point dental" and mention.address_norm is None
+    assert not any(c.attribute == "address" for c in claims)
+
+    labelled = text + "Registered Agent: CAPITOL FILING, 500 STATEHOUSE SQ, MADISON, WI 53701\n" \
+                      "Principal Office Address: 77 QUARRY RD, MADISON, WI, 53703, USA\n"
+    assert extract("registry", labelled)[0].zip == "53703"
+
+
+def test_an_address_split_over_form_fields_is_read_as_one():
+    text = ("Section 1. Business\n  Business legal name: Alder Point Dental LLC\n"
+            "  Tax ID number: 39-1234567\n  Street address: 77 Quarry Rd\n"
+            "  City: Madison   State: WI   ZIP: 53703\n"
+            "  Mailing address: 500 Statehouse Sq, Madison, WI 53701\n")
+    mention, claims = extract("application", text)
+    assert (mention.street_num, mention.street, mention.zip) == ("77", "quarry rd madison", "53703")
+    address = next(c for c in claims if c.attribute == "address")
+    assert text[address.span_start:address.span_end] == address.quote      # span invariant holds
+
+
+def test_an_address_inside_a_sentence_is_left_for_investigation():
+    text = ("Alder Point Dental LLC\n\nTo whom it may concern,\n"
+            "We moved from 77 Quarry Rd, Madison, WI 53703 last spring and the old line is gone.\n"
+            "Regards,\nOwner, Alder Point Dental LLC\n")
+    mention, _claims = extract("correspondence", text)
+    assert mention.name_norm == "alder point dental" and mention.address_norm is None
+
+
+def test_a_letterhead_line_gives_address_and_phone():
+    text = ("ALDER POINT DENTAL, LLC\n910 Lakeview Ave, Madison, WI 53704 - (608) 555-0190\n\n"
+            "Please update our file.\n")
+    mention, _ = extract("correspondence", text)
+    assert (mention.street_num, mention.phone) == ("910", "6085550190")
+
+
+def test_two_different_tax_ids_in_one_unlabelled_document_are_not_guessed_between():
+    text = "ALDER POINT DENTAL LLC\nAffiliates: 39-1234567 and 39-7654321\n"
+    assert extract("correspondence", text)[0].tax_id is None
+
+
+def test_a_court_caption_over_several_lines_names_the_defendant():
+    text = ("IN THE CIRCUIT COURT\nCase No. 25 CV 100\nNORTH SUPPLY CO., Plaintiff\nv.\n"
+            "ALDER POINT DENTAL, Defendant\n\nSUMMONS ISSUED TO DEFENDANT AT 77 QUARRY RD, MADISON WI 53703\n")
+    mention, _ = extract("court_record", text)
+    assert mention.name_norm == "alder point dental"
+    assert mention.address_norm is None          # the docket sentence is not parsed for an address
+
+
+def test_a_directory_listing_is_named_by_its_first_line():
+    text = "Alder Point Dental\nDentists - Cosmetic\n910 Lakeview Ave, Madison, WI 53704\n(608) 555-0190\n"
+    mention, _ = extract("directory", text)
+    assert (mention.name_norm, mention.zip, mention.phone) == ("alder point dental", "53704", "6085550190")
+
+
+def test_registry_status_wording_maps_to_three_states():
+    assert normalize_status("In Existence") == "active"
+    assert normalize_status("Current-Active") == "active"
+    assert normalize_status("Active - Good Standing") == "active"
+    assert normalize_status("Voluntarily Dissolved") == "dissolved"
+    assert normalize_status("Inactive") == "dissolved"
+    assert normalize_status("Not in Good Standing") == "suspended"
+    assert normalize_status("Pending review") is None

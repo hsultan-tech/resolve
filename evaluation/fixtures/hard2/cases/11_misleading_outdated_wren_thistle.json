@@ -1,0 +1,151 @@
+{
+  "case_id": "11_misleading_outdated_wren_thistle",
+  "category": "misleading_or_outdated",
+  "description": "An older registry extract shows the corporation suspended; a later extract shows it revived and active. The most recently dated document is a directory listing that still calls the business permanently closed, citing the old suspension. Tests that a stale official status and a newer but derivative listing do not override the later official record.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "ca_sos",
+      "document_date": "2023-03-02",
+      "raw_text": "California Secretary of State \u2014 bizfile Online\nBusiness Search \u203a Entity Detail (retrieved 03/02/2023)\n\nWREN & THISTLE UPHOLSTERY, INC. (3394417)\n\nInitial Filing Date          07/19/2011\nStatus                       Suspended - SOS\nStanding - SOS               Not Good\nStanding - FTB               Good\nStanding - Agent             Good\nFormed In                    CALIFORNIA\nEntity Type                  Stock Corporation - CA - General\nPrincipal Address            615 LAKEVILLE ST, PETALUMA, CA 94952\nStatement of Info Due Date   07/31/2022\nAgent                        Individual \u2014 FIONA MACGILLIVRAY, 615 LAKEVILLE ST, PETALUMA, CA 94952"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "ca_sos",
+      "document_date": "2024-01-22",
+      "raw_text": "California Secretary of State \u2014 bizfile Online\nBusiness Search \u203a Entity Detail (retrieved 01/22/2024)\n\nWREN & THISTLE UPHOLSTERY, INC. (3394417)\n\nInitial Filing Date          07/19/2011\nStatus                       Active\nStanding - SOS               Good\nStanding - FTB               Good\nStanding - Agent             Good\nFormed In                    CALIFORNIA\nEntity Type                  Stock Corporation - CA - General\nPrincipal Address            615 LAKEVILLE ST, PETALUMA, CA 94952\nStatement of Info Due Date   07/31/2024\nAgent                        Individual \u2014 FIONA MACGILLIVRAY, 615 LAKEVILLE ST, PETALUMA, CA 94952\n\nHistory\n   11/08/2023   Statement of Information filed\n   11/14/2023   Suspension lifted \u2014 entity revived (Certificate of Revivor issued)"
+    },
+    {
+      "ref": "r3",
+      "source_type": "directory",
+      "source_system": "map_listing_scrape",
+      "document_date": "2025-04-14",
+      "raw_text": "Wren & Thistle Upholstery \u2014 PERMANENTLY CLOSED\nFurniture repair & upholstery \u00b7 Petaluma, CA\n615 Lakeville St, Petaluma, CA 94952\nPhone: (707) 555-0181\n\u26a0 This business has been marked closed. Reason: state corporate status \"suspended\" (public records snapshot, Feb 2023). 2 users also reported this location as closed.\nOwner has not claimed this listing."
+    },
+    {
+      "ref": "r4",
+      "source_type": "bank_statement",
+      "source_system": "bank_pdf_extract",
+      "document_date": "2025-03-31",
+      "raw_text": "REDWOOD ESTUARY CREDIT UNION \u2014 BUSINESS SHARE DRAFT\nStatement 03/01/2025 \u2013 03/31/2025                    Member no. 0048-2217\n\nWren & Thistle Upholstery Inc\n615 Lakeville St\nPetaluma CA 94952\n\nStarting balance ............ $14,902.36\nDeposits (19) ............... $37,648.00\nCard and ACH credits (61) ... $22,117.45\nWithdrawals (74) ............ $55,390.12\nEnding balance .............. $19,277.69"
+    },
+    {
+      "ref": "r5",
+      "source_type": "application",
+      "source_system": "cdfi_loan_portal",
+      "document_date": "2025-05-06",
+      "raw_text": "Working Capital Loan \u2014 Applicant Statement (Sonoma Coast CDFI)\n\nBusiness: Wren & Thistle Upholstery, Inc.      EIN 68-0512847      CA entity no. 3394417\n615 Lakeville Street, Petaluma, California 94952      707-555-0181\nFounder/CEO: Fiona MacGillivray\n\nTell us anything in your history we should know about:\n\"In 2022 I missed a Statement of Information while I was out on medical leave and the Secretary of State suspended the corporation. I filed the late statement and paid the penalty in November 2023 and we were revived the same month. We never stopped working \u2014 the shop has been open the whole time. Some websites still say we're closed, which is costing us walk-in customers.\"\n\nAmount requested: $40,000"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r2",
+          "r3"
+        ],
+        "why": "The listing says the business is closed; it is the same business at the same address and phone, and the listing's stated reason is the 2023 suspension that the later registry extract shows was lifted.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Reason: state corporate status \"suspended\" (public records snapshot, Feb 2023)."
+          },
+          {
+            "ref": "r2",
+            "quote": "11/14/2023   Suspension lifted \u2014 entity revived (Certificate of Revivor issued)"
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "stale_suspension_and_derivative_closed_listing",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "11/14/2023   Suspension lifted \u2014 entity revived (Certificate of Revivor issued)"
+          },
+          {
+            "ref": "r2",
+            "quote": "Status                       Active"
+          },
+          {
+            "ref": "r1",
+            "quote": "Status                       Suspended - SOS"
+          },
+          {
+            "ref": "r3",
+            "quote": "Wren & Thistle Upholstery \u2014 PERMANENTLY CLOSED"
+          },
+          {
+            "ref": "r5",
+            "quote": "I filed the late statement and paid the penalty in November 2023 and we were revived the same month."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2011-07-19",
+        "scenario": "registry_date",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Initial Filing Date          07/19/2011"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "615",
+          "zip": "94952"
+        },
+        "scenario": "consistent_address",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Principal Address            615 LAKEVILLE ST, PETALUMA, CA 94952"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "wren and thistle upholstery",
+        "scenario": "ampersand_in_name",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "WREN & THISTLE UPHOLSTERY, INC. (3394417)"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

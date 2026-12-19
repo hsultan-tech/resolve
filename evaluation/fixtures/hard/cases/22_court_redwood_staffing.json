@@ -1,0 +1,147 @@
+{
+  "case_id": "22_court_redwood_staffing",
+  "category": "court_ambiguous_party",
+  "description": "A small-claims judgment for plaintiff 'Redwood Staffing Solutions' gives no address or entity type. The only clue is the name of the officer who testified, which appears on one company's Statement of Information.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "ca_sos",
+      "document_date": "2025-05-02",
+      "raw_text": "CALIFORNIA SECRETARY OF STATE — BUSINESS SEARCH (bizfile Online)\nREDWOOD STAFFING SOLUTIONS, INC. (2874416)\nInitial Filing Date: 03/27/2006\nStatus: Active\nStanding - SOS: Good     Standing - FTB: Good\nFormed In: CALIFORNIA\nEntity Type: Stock Corporation - CA - General\nPrincipal Address: 2180 ARDEN CREEK WAY, SUITE 200, SACRAMENTO, CA 95825\nLatest Statement of Information (filed 03/04/2025):\n  Chief Executive Officer: LORRAINE ABATIELLO\n  Secretary: PHILIP ABATIELLO\n  Agent for Service of Process: LORRAINE ABATIELLO"
+    },
+    {
+      "ref": "r2",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-18",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 04-18-2025\nForm Number: 1120\nTax Period Ending: Dec. 31, 2024\nTaxpayer Identification Number: 68-0417729\nREDWOOD STAFFING SOLUTIONS INC\n2180 ARDEN CREEK WAY STE 200\nSACRAMENTO, CA 95825\nGross receipts or sales: $9,274,660.00\nTotal income: $1,618,302.00\nTaxable income: $187,455.00"
+    },
+    {
+      "ref": "r3",
+      "source_type": "registry",
+      "source_system": "ca_sos",
+      "document_date": "2025-05-02",
+      "raw_text": "CALIFORNIA SECRETARY OF STATE — BUSINESS SEARCH (bizfile Online)\nREDWOOD STAFFING SOLUTIONS LLC (201831410227)\nInitial Filing Date: 11/06/2018\nStatus: Suspended - FTB\nStanding - SOS: Good     Standing - FTB: Not Good\nFormed In: CALIFORNIA\nEntity Type: Limited Liability Company - CA\nPrincipal Address: 5590 N PALM BLUFFS AVE, FRESNO, CA 93711\nLatest Statement of Information (filed 12/02/2022):\n  Manager or Member: DEVON MARSH\n  Agent for Service of Process: DEVON MARSH"
+    },
+    {
+      "ref": "r4",
+      "source_type": "application",
+      "source_system": "loan_portal_v3",
+      "document_date": "2024-01-22",
+      "raw_text": "ONLINE BUSINESS CREDIT APPLICATION — Submission #A-176552\nSection 1. Business\n  Business legal name: Redwood Staffing Solutions LLC\n  Tax ID number: 83-1162094\n  Street address: 5590 N Palm Bluffs Ave\n  City: Fresno   State: CA   ZIP: 93711\n  Primary phone: (559) 555-0106\n  Date business started: 11/2018\n  Entity type: LLC\nSection 2. Request\n  Amount: $50,000\n  Use of funds: payroll funding for seasonal packing-house placements\nSection 3. Tell us about your business\n  Agricultural and light industrial temp staffing in Fresno and Tulare counties. Owner-operated by Devon Marsh."
+    },
+    {
+      "ref": "r5",
+      "source_type": "court_record",
+      "source_system": "state_court_portal",
+      "document_date": "2025-04-23",
+      "raw_text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF SAN JOAQUIN\nSMALL CLAIMS DIVISION — Stockton Branch\nCase Number: STK-SC-2025-0001187\nREDWOOD STAFFING SOLUTIONS, Plaintiff\nvs.\nTRI-VALLEY COLD STORAGE, a business entity, Defendant\n\nNOTICE OF ENTRY OF JUDGMENT (SC-130)\nHearing date: 04/22/2025   Dept. 14\nPlaintiff REDWOOD STAFFING SOLUTIONS appeared through its chief executive officer, Lorraine Abatiello, who was sworn and testified. Defendant did not appear.\nJudgment is entered for Plaintiff. Defendant shall pay Plaintiff $9,840.00 principal and $95.00 costs on the claim for unpaid temporary labor invoices dated October-November 2024.\nThis judgment results from a default. Enforcement is stayed 30 days.\nClerk's certificate: notice mailed to all parties at the addresses on file with the court on 04/23/2025."
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r5"
+      ],
+      [
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r5",
+          "r1"
+        ],
+        "why": "The judgment says the plaintiff appeared through its chief executive officer Lorraine Abatiello, who is the CEO on the Sacramento corporation's Statement of Information. The Fresno LLC is run by Devon Marsh.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Plaintiff REDWOOD STAFFING SOLUTIONS appeared through its chief executive officer, Lorraine Abatiello, who was sworn and testified."
+          },
+          {
+            "ref": "r1",
+            "quote": "Chief Executive Officer: LORRAINE ABATIELLO"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Same name apart from the entity ending, but different entity numbers, filing dates, cities, EINs and principals; one is active and the other suspended.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Initial Filing Date: 03/27/2006"
+          },
+          {
+            "ref": "r3",
+            "quote": "Initial Filing Date: 11/06/2018"
+          },
+          {
+            "ref": "r3",
+            "quote": "Manager or Member: DEVON MARSH"
+          },
+          {
+            "ref": "r4",
+            "quote": "Tax ID number: 83-1162094"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 1,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "suspended",
+        "scenario": "namesake_suspended",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Status: Suspended - FTB"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "must_not_inherit_namesake_suspension",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Status: Active"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 9274660,
+        "scenario": "namesake_revenue",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Gross receipts or sales: $9,274,660.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

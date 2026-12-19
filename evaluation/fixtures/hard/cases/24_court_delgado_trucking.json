@@ -1,0 +1,169 @@
+{
+  "case_id": "24_court_delgado_trucking",
+  "category": "court_ambiguous_party",
+  "description": "A federal abstract of judgment names 'Delgado Trucking' of El Paso County as debtor, with no address or counsel. Two unrelated carriers with that name, owned by different Delgados, operate in the same ZIP code.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "tx_comptroller",
+      "document_date": "2025-05-08",
+      "raw_text": "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS — FRANCHISE TAX ACCOUNT STATUS\nEntity Name: DELGADO TRUCKING LLC\nTexas Taxpayer Number: 32041877205\nMailing Address: 9411 PAN AMERICAN DR, EL PASO, TX 79927\nRight to Transact Business in Texas: ACTIVE\nState of Formation: TX\nEffective SOS Registration Date: 01/19/2010\nTexas SOS File Number: 0801219455\nRegistered Agent Name: ERNESTO DELGADO\nRegistered Office Street Address: 9411 PAN AMERICAN DR, EL PASO, TX 79927"
+    },
+    {
+      "ref": "r2",
+      "source_type": "application",
+      "source_system": "loan_portal_v3",
+      "document_date": "2025-03-06",
+      "raw_text": "ONLINE BUSINESS CREDIT APPLICATION — Submission #A-220914\nSection 1. Business\n  Business legal name: Delgado Trucking LLC\n  Tax ID number: 74-3128850\n  Street address: 9411 Pan American Dr\n  City: El Paso   State: TX   ZIP: 79927\n  Primary phone: (915) 555-0191\n  Date business started: 01/2010\n  Entity type: LLC\nSection 2. Request\n  Amount: $60,000\n  Use of funds: tires, insurance down payment and two engine overhauls\nSection 3. Tell us about your business\n  Eight tractors, mostly cross-border drayage for maquiladora suppliers. Owner Ernesto Delgado drove for fifteen years before starting the company."
+    },
+    {
+      "ref": "r3",
+      "source_type": "registry",
+      "source_system": "tx_comptroller",
+      "document_date": "2025-05-08",
+      "raw_text": "TEXAS COMPTROLLER OF PUBLIC ACCOUNTS — FRANCHISE TAX ACCOUNT STATUS\nEntity Name: DELGADO TRUCKING, INC.\nTexas Taxpayer Number: 32019004416\nMailing Address: 1260 HORIZON BLVD, SOCORRO, TX 79927\nRight to Transact Business in Texas: ACTIVE\nState of Formation: TX\nEffective SOS Registration Date: 06/11/2007\nTexas SOS File Number: 0800830172\nRegistered Agent Name: MARIBEL DELGADO-RUIZ\nRegistered Office Street Address: 1260 HORIZON BLVD, SOCORRO, TX 79927"
+    },
+    {
+      "ref": "r4",
+      "source_type": "bank_statement",
+      "source_system": "statement_ocr",
+      "document_date": "2025-04-30",
+      "raw_text": "RIO BRAVO NATIONAL BANK\nCommercial Checking - April 1, 2025 through April 30, 2025\nDELGADO TRUCKING INC\n1260 HORIZON BLVD\nSOCORRO TX 79927\nAccount ending 5078\nBeginning balance       63,118.40\nDeposits (22)          214,906.75\nWithdrawals (71)       221,340.12\nEnding balance          56,685.03"
+    },
+    {
+      "ref": "r5",
+      "source_type": "court_record",
+      "source_system": "pacer_extract",
+      "document_date": "2025-02-24",
+      "raw_text": "UNITED STATES DISTRICT COURT\nWESTERN DISTRICT OF TEXAS — EL PASO DIVISION\nCivil Action No. 3:24-cv-00291\n\nABSTRACT OF JUDGMENT\nJudgment Creditor: Lone Mesa Equipment Finance, LLC\nJudgment Debtor: DELGADO TRUCKING, a Texas entity, El Paso County, Texas\nDate of Judgment: February 20, 2025\nAmount: $127,650.00, plus post-judgment interest at 4.21% and costs of $402.00\nNature of suit: 190 Contract - default on equipment finance agreement (three 2022 dry van trailers)\nDebtor's address: not stated in judgment\nDebtor's counsel: none (default)"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2"
+      ],
+      [
+        "r3",
+        "r4"
+      ],
+      [
+        "r5"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Two separately registered Texas entities with different taxpayer numbers, registration dates, addresses and registered agents.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Texas Taxpayer Number: 32041877205"
+          },
+          {
+            "ref": "r3",
+            "quote": "Texas Taxpayer Number: 32019004416"
+          },
+          {
+            "ref": "r1",
+            "quote": "Registered Agent Name: ERNESTO DELGADO"
+          },
+          {
+            "ref": "r3",
+            "quote": "Registered Agent Name: MARIBEL DELGADO-RUIZ"
+          }
+        ]
+      },
+      {
+        "groups": [
+          0,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "The abstract names the debtor only as 'Delgado Trucking, a Texas entity, El Paso County' and says the address is not stated. Both companies fit that description equally.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Judgment Debtor: DELGADO TRUCKING, a Texas entity, El Paso County, Texas"
+          },
+          {
+            "ref": "r5",
+            "quote": "Debtor's address: not stated in judgment"
+          }
+        ]
+      },
+      {
+        "groups": [
+          1,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "Same reason: no entity type, address, officer or number in the abstract ties it to the corporation rather than the LLC.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Judgment Debtor: DELGADO TRUCKING, a Texas entity, El Paso County, Texas"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "9411",
+          "zip": "79927"
+        },
+        "scenario": "same_zip_namesakes",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Street address: 9411 Pan American Dr"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "1260",
+          "zip": "79927"
+        },
+        "scenario": "same_zip_namesakes",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Mailing Address: 1260 HORIZON BLVD, SOCORRO, TX 79927"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2010-01-19",
+        "scenario": "namesake_dates",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Effective SOS Registration Date: 01/19/2010"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

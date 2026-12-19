@@ -1,0 +1,150 @@
+{
+  "case_id": "19_shared_address_blackbird_agent",
+  "category": "shared_address_distinct",
+  "description": "Two unrelated South Dakota LLCs whose names start with 'Blackbird' both show their registered agent's Pierre office as principal address. One actually operates in Sioux Falls; the other has no other address at all.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "sd_sos",
+      "document_date": "2025-02-03",
+      "raw_text": "SOUTH DAKOTA SECRETARY OF STATE — BUSINESS INFORMATION\nBusiness ID: DL104522\nName: BLACKBIRD COFFEE IMPORTS LLC\nType: Domestic LLC\nStatus: Good Standing\nInitial Filing Date: 03/14/2018\nPrincipal Office Address: 418 DAKOTA AVE STE 9, PIERRE, SD 57501\nRegistered Agent: WHITLOCK & DANE REGISTERED AGENTS, 418 DAKOTA AVE STE 9, PIERRE, SD 57501\nAnnual Report Due: 03/01/2026"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "sd_sos",
+      "document_date": "2025-02-03",
+      "raw_text": "SOUTH DAKOTA SECRETARY OF STATE — BUSINESS INFORMATION\nBusiness ID: DL187309\nName: BLACKBIRD CAPITAL PARTNERS LLC\nType: Domestic LLC\nStatus: Good Standing\nInitial Filing Date: 07/29/2021\nPrincipal Office Address: 418 DAKOTA AVE STE 9, PIERRE, SD 57501\nRegistered Agent: WHITLOCK & DANE REGISTERED AGENTS, 418 DAKOTA AVE STE 9, PIERRE, SD 57501\nAnnual Report Due: 07/01/2025"
+    },
+    {
+      "ref": "r3",
+      "source_type": "application",
+      "source_system": "loan_portal_v3",
+      "document_date": "2025-04-08",
+      "raw_text": "ONLINE BUSINESS CREDIT APPLICATION — Submission #A-223160\nSection 1. Business\n  Business legal name: Blackbird Coffee Imports LLC\n  Tax ID number: 82-4719030\n  Street address: 905 E Rice St\n  City: Sioux Falls   State: SD   ZIP: 57103\n  Mailing address: 418 Dakota Ave Ste 9, Pierre, SD 57501\n  Primary phone: (605) 555-0127\n  Date business started: 03/2018\n  Entity type: LLC\nSection 2. Request\n  Amount: $120,000\n  Use of funds: green coffee purchases ahead of harvest contracts\nSection 3. Tell us about your business\n  We import and wholesale green coffee to roasters in five states. The Pierre address on our state filing is just our registered agent's office. Warehouse and staff are in Sioux Falls."
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-24",
+      "raw_text": "ACCOUNT TRANSCRIPT\nFORM NUMBER: 1065    TAX PERIOD: Dec. 31, 2024\nTAXPAYER IDENTIFICATION NUMBER: 87-1953348\nBLACKBIRD CAPITAL PARTNERS LLC\n% WHITLOCK & DANE\n418 DAKOTA AVE STE 9\nPIERRE, SD 57501\n--- ANY MINUS SIGN SHOWN BELOW SIGNIFIES A CREDIT AMOUNT ---\nRETURN RECEIVED DATE: Apr. 02, 2025\nGROSS RECEIPTS: 0.00\nPORTFOLIO INCOME - INTEREST AND DIVIDENDS: 143,266.00"
+    },
+    {
+      "ref": "r5",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-24",
+      "raw_text": "ACCOUNT TRANSCRIPT\nFORM NUMBER: 1065    TAX PERIOD: Dec. 31, 2024\nTAXPAYER IDENTIFICATION NUMBER: 82-4719030\nBLACKBIRD COFFEE IMPORTS LLC\n905 E RICE ST\nSIOUX FALLS, SD 57103\n--- ANY MINUS SIGN SHOWN BELOW SIGNIFIES A CREDIT AMOUNT ---\nRETURN RECEIVED DATE: Mar. 13, 2025\nGROSS RECEIPTS: 1,128,560.00\nORDINARY BUSINESS INCOME: 77,904.00"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r3",
+        "r5"
+      ],
+      [
+        "r2",
+        "r4"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r3"
+        ],
+        "why": "Exact legal name match, and the application explains that the Pierre address on the state filing is only the registered agent's office.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "The Pierre address on our state filing is just our registered agent's office."
+          },
+          {
+            "ref": "r3",
+            "quote": "Mailing address: 418 Dakota Ave Ste 9, Pierre, SD 57501"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Different legal names, filing dates, EINs and activities (coffee importer vs investment partnership). The shared Pierre address belongs to a commercial registered agent that both use.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Registered Agent: WHITLOCK & DANE REGISTERED AGENTS, 418 DAKOTA AVE STE 9, PIERRE, SD 57501"
+          },
+          {
+            "ref": "r3",
+            "quote": "Tax ID number: 82-4719030"
+          },
+          {
+            "ref": "r4",
+            "quote": "TAXPAYER IDENTIFICATION NUMBER: 87-1953348"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "905",
+          "zip": "57103"
+        },
+        "scenario": "registered_agent_address_is_not_location",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Street address: 905 E Rice St"
+          },
+          {
+            "ref": "r3",
+            "quote": "The Pierre address on our state filing is just our registered agent's office."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 1128560,
+        "scenario": "agent_neighbour_revenue",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "GROSS RECEIPTS: 1,128,560.00"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2021-07-29",
+        "scenario": "agent_neighbour_dates",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Initial Filing Date: 07/29/2021"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

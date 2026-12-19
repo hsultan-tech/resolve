@@ -1,0 +1,139 @@
+{
+  "case_id": "13_insufficient_evidence_sagebrush_outfitters",
+  "category": "insufficient_evidence",
+  "description": "Identity is clear, one value is not: two loan applications filed six weeks apart state last year's revenue as $840,000 and as 1.15M, no 2024 return has been filed, and one month of bank activity cannot settle it. Tests abstaining on a value when equally weak sources disagree, while still publishing the prior year's figure that an official source supports.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "nv_sos",
+      "document_date": "2025-01-15",
+      "raw_text": "NEVADA SECRETARY OF STATE \u2014 SilverFlume Business Entity Search\n\nENTITY INFORMATION\nEntity Name: SAGEBRUSH TRAIL OUTFITTERS LLC\nEntity Number: E0188452015-3\nEntity Type: Domestic Limited-Liability Company\nEntity Status: Active\nFormation Date: 04/06/2015\nNV Business ID: NV20151224187\nTermination Date: Perpetual\nAnnual Report Due Date: 4/30/2025\n\nREGISTERED AGENT INFORMATION\nName of Individual or Legal Entity: Colt Jameson Weatherby\nStreet Address: 930 Idaho St, Elko, NV, 89801, USA\n\nOFFICER INFORMATION\nManaging Member \u2014 Colt Jameson Weatherby \u2014 930 Idaho St, Elko, NV, 89801\nManaging Member \u2014 Dawn Tsosie-Weatherby \u2014 930 Idaho St, Elko, NV, 89801"
+    },
+    {
+      "ref": "r2",
+      "source_type": "application",
+      "source_system": "community_bank_los",
+      "document_date": "2025-02-10",
+      "raw_text": "RUBY MOUNTAIN BANK \u2014 Small Business Loan Request\n\nBusiness legal name: Sagebrush Trail Outfitters LLC\nEIN: 47-3658120\nAddress: 930 Idaho Street, Elko, NV 89801\nPhone: (775) 555-0143\nOwners: C. Weatherby 50% / D. Tsosie-Weatherby 50%\nBusiness start date: April 2015\nGross revenue, most recent full year (2024): $840,000\nNet income, 2024: $61,000\nLoan purpose: inventory for spring season \u2014 $60,000\nTax returns attached? 2023 only. 2024 on extension."
+    },
+    {
+      "ref": "r3",
+      "source_type": "application",
+      "source_system": "equipment_finance_portal",
+      "document_date": "2025-03-21",
+      "raw_text": "Great Basin Equipment Finance, Inc.\nCREDIT APPLICATION \u2014 VEHICLE / TRAILER FINANCING\n\nApplicant ........ Sagebrush Trail Outfitters, LLC\nFed ID ........... 47-3658120\nStreet ........... 930 Idaho St., Elko NV 89801       Tel. 775-555-0143\nContact .......... Dawn Tsosie-Weatherby, managing member\nTime in business . 10 yrs\nGross annual sales (last fiscal year) ... 1.15M\nFinancing ........ two 4x4 crew-cab pickups and one stock trailer, $138,500 total\nFinancial statements: none submitted (application-only program)"
+    },
+    {
+      "ref": "r4",
+      "source_type": "bank_statement",
+      "source_system": "bank_pdf_extract",
+      "document_date": "2025-01-31",
+      "raw_text": "RUBY MOUNTAIN BANK\nBusiness Checking \u00b7 Account ending 9034 \u00b7 January 1\u201331, 2025\n\nSAGEBRUSH TRAIL OUTFITTERS LLC\n930 IDAHO ST\nELKO NV 89801\n\nBalance on Jan 1 ..................... $27,455.08\nTotal deposits and credits (22) ...... $58,412.30\nTotal checks and debits (58) ......... $63,090.44\nBalance on Jan 31 .................... $22,776.94"
+    },
+    {
+      "ref": "r5",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript",
+      "document_date": "2025-03-03",
+      "raw_text": "Record of Account \u2014 Form 1065\nRequest Date: 03-03-2025\nEIN 47-3658120    SAGEBRUSH TRAIL OUTFITTERS LLC    930 IDAHO ST   ELKO NV 89801\n\nTAX PERIOD ENDING 12-31-2023\n  Return filed and processed.\n  Gross receipts or sales ........ $792,310.00\n  Ordinary business income ....... $54,870.00\n\nTAX PERIOD ENDING 12-31-2024\n  No record of return filed. Extension of time to file (Form 7004) received 03-01-2025."
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "two_self_reported_figures_disagree_and_no_return_filed",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Gross revenue, most recent full year (2024): $840,000"
+          },
+          {
+            "ref": "r3",
+            "quote": "Gross annual sales (last fiscal year) ... 1.15M"
+          },
+          {
+            "ref": "r5",
+            "quote": "No record of return filed. Extension of time to file (Form 7004) received 03-01-2025."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 792310,
+        "scenario": "prior_year_supported_by_transcript",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Gross receipts or sales ........ $792,310.00"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2015-04-06",
+        "scenario": "registry_date",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Formation Date: 04/06/2015"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "930",
+          "zip": "89801"
+        },
+        "scenario": "consistent_address",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Address: 930 Idaho Street, Elko, NV 89801"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "sagebrush trail outfitters",
+        "scenario": "consistent_name",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Entity Name: SAGEBRUSH TRAIL OUTFITTERS LLC"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

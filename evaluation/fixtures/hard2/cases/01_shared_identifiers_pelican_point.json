@@ -1,0 +1,224 @@
+{
+  "case_id": "01_shared_identifiers_pelican_point",
+  "category": "shared_identifiers_distinct",
+  "description": "Two Biloxi businesses with the same leading name share a bookkeeper, so the bookkeeper's phone number and c/o mailing address appear on records of both. Tests that a shared contact detail belonging to a third party does not merge different taxpayers.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "ms_sos",
+      "document_date": "2025-01-14",
+      "raw_text": "Mississippi Secretary of State\nBusiness Services Division \u2014 Business Details\n\nName History\n  Pelican Point Marine Supply, Inc.            Legal\n\nBusiness Information\n  Business Type:          Profit Corporation\n  Business ID:            648812\n  Status:                 Good Standing\n  Effective Date:         03/09/1998\n  State of Incorporation: Mississippi\n  Principal Office Address:\n        410 Caillavet St\n        Biloxi, MS 39530\n\nRegistered Agent\n  Odalys Ferrand\n  410 Caillavet St, Biloxi, MS 39530\n\nOfficers & Directors\n  Odalys Ferrand \u2014 President, Director\n  Marcus Ferrand \u2014 Secretary"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "ms_sos",
+      "document_date": "2025-01-14",
+      "raw_text": "Mississippi Secretary of State\nBusiness Services Division \u2014 Business Details\n\nName History\n  Pelican Point Seafood Market LLC            Legal\n\nBusiness Information\n  Business Type:          Limited Liability Company\n  Business ID:            1193057\n  Status:                 Good Standing\n  Effective Date:         08/22/2019\n  State of Incorporation: Mississippi\n  Principal Office Address:\n        2207 Pass Rd\n        Biloxi, MS 39531\n\nRegistered Agent\n  Thanh Vo\n  2207 Pass Rd, Biloxi, MS 39531\n\nOfficers & Directors\n  Thanh Vo \u2014 Member\n  Linh Vo \u2014 Member"
+    },
+    {
+      "ref": "r3",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript",
+      "document_date": "2025-03-04",
+      "raw_text": "This Product Contains Sensitive Taxpayer Data\n\n                Tax Return Transcript\nRequest Date: 03-04-2025          Response Date: 03-04-2025\nEIN Provided: 64-0817734\nTax Period Requested: December 31, 2024\nForm Number: 1120-S\n\nName(s) Shown on Return:   PELICAN POINT MARINE SUPPLY INC\nAddress:                   % GULFSIDE LEDGER SERVICES\n                           1550 POPPS FERRY RD STE 4\n                           BILOXI, MS 39532\nDaytime phone:             228-555-0119\n\nIncome\n  Gross receipts or sales ............ $1,764,208.00\n  Returns and allowances ............. $21,450.00\n  Cost of goods sold ................. $1,102,377.00\n  Total income (loss) ................ $640,381.00\n  Ordinary business income (loss) .... $88,912.00"
+    },
+    {
+      "ref": "r4",
+      "source_type": "application",
+      "source_system": "credit_union_los",
+      "document_date": "2025-04-09",
+      "raw_text": "BAYOU FEDERAL CREDIT UNION\nMember Business Lending \u2014 Equipment Loan Request\n\nApplicant (legal name) ......... Pelican Point Seafood Market LLC\nTax ID ......................... 82-4470916\nLocation of business ........... 2207 Pass Rd, Biloxi MS 39531\nSend statements / notices to ... c/o Gulfside Ledger Services, 1550 Popps Ferry Rd Ste 4, Biloxi MS 39532\nBest phone for financial questions ... (228) 555-0119 (bookkeeper)\nStore phone .................... (228) 555-0164\nPrincipals ..................... Thanh Vo 60% / Linh Vo 40%\nIn business since .............. Aug. 2019\nPurpose ........................ walk-in freezer and two display cases, $46,500\nSales last year (2024) ......... about $930K per bookkeeper's P&L"
+    },
+    {
+      "ref": "r5",
+      "source_type": "correspondence",
+      "source_system": "email_gateway",
+      "document_date": "2025-04-11",
+      "raw_text": "From: Renata Okafor <renata@gulfsideledger.example>\nTo: Business Lending <bizloans@bayoufcu.example>\nDate: Fri, 11 Apr 2025 09:12:44 -0500\nSubject: RE: Pelican Point Seafood Market LLC \u2014 equipment loan, missing items\n\nGood morning,\n\nAttached are the 2024 P&L and the December bank reconciliation for Pelican Point Seafood Market LLC (Thanh and Linh Vo).\n\nOne thing so it doesn't trip anybody up: your processor asked why my office number and suite also come up under \"Pelican Point Marine Supply.\" That is a different client of mine \u2014 the Ferrand family's boat-parts store on Caillavet St. I keep the books for both, so my phone and mailing address are on file for each of them with the IRS and the banks. Separate owners, separate tax returns, no common ownership. The Vos named the market after the neighborhood.\n\nThanks,\nRenata Okafor, EA\nGulfside Ledger Services\n1550 Popps Ferry Rd, Suite 4, Biloxi, MS 39532 | (228) 555-0119"
+    },
+    {
+      "ref": "r6",
+      "source_type": "bank_statement",
+      "source_system": "bank_pdf_extract",
+      "document_date": "2025-03-31",
+      "raw_text": "GULF HERON BANK                                      Page 1 of 4\nCommercial Checking                     Statement date: March 31, 2025\n\n   PELICAN POINT SEAFOOD MKT LLC\n   C/O GULFSIDE LEDGER SVCS\n   1550 POPPS FERRY RD STE 4\n   BILOXI MS 39532-2210\n\nAccount number: XXXXXX2085          Questions? Call 228-555-0190\n\nSummary for 03/01/25 - 03/31/25\n   Previous balance ............... 21,906.33\n   18 deposits/credits ............ 84,115.40\n   52 withdrawals/debits .......... 79,662.18\n   Service charges ................ 14.00\n   Ending balance ................. 26,345.55"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r3"
+      ],
+      [
+        "r2",
+        "r4",
+        "r5",
+        "r6"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r3"
+        ],
+        "why": "Same corporate name; the transcript's address is the bookkeeper's c/o address, not the Caillavet St store, so the two records share no address.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "PELICAN POINT MARINE SUPPLY INC"
+          },
+          {
+            "ref": "r3",
+            "quote": "% GULFSIDE LEDGER SERVICES"
+          },
+          {
+            "ref": "r5",
+            "quote": "That is a different client of mine \u2014 the Ferrand family's boat-parts store on Caillavet St."
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r2",
+          "r6"
+        ],
+        "why": "The bank statement abbreviates the name and is mailed c/o the bookkeeper; the credit application says statements go to that c/o address.",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "PELICAN POINT SEAFOOD MKT LLC"
+          },
+          {
+            "ref": "r4",
+            "quote": "c/o Gulfside Ledger Services, 1550 Popps Ferry Rd Ste 4, Biloxi MS 39532"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Different entity types, business IDs, formation dates, EINs, owners and store addresses. The shared phone and c/o address belong to an outside bookkeeper who says the two are separate clients.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Separate owners, separate tax returns, no common ownership."
+          },
+          {
+            "ref": "r3",
+            "quote": "EIN Provided: 64-0817734"
+          },
+          {
+            "ref": "r4",
+            "quote": "Tax ID ......................... 82-4470916"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "pelican point marine supply",
+        "scenario": "shared_name_prefix",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Pelican Point Marine Supply, Inc."
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "pelican point seafood market",
+        "scenario": "abbreviated_on_bank_statement",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Pelican Point Seafood Market LLC"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "410",
+          "zip": "39530"
+        },
+        "scenario": "care_of_bookkeeper_address_is_not_the_business",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "410 Caillavet St"
+          },
+          {
+            "ref": "r3",
+            "quote": "% GULFSIDE LEDGER SERVICES"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "2207",
+          "zip": "39531"
+        },
+        "scenario": "care_of_bookkeeper_address_is_not_the_business",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Location of business ........... 2207 Pass Rd, Biloxi MS 39531"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 1764208,
+        "scenario": "revenue_belongs_to_one_of_two_sharing_a_phone",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Gross receipts or sales ............ $1,764,208.00"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2019-08-22",
+        "scenario": "must_not_borrow_from_namesake",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Effective Date:         08/22/2019"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

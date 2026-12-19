@@ -1,0 +1,120 @@
+{
+  "case_id": "10_relocation_driftwood_print",
+  "category": "relocation_no_shared_id",
+  "description": "A print shop moved within Traverse City. The application narrative only says 'our former Elm Street shop' and 'across town' - no street number, no date beyond 'last fall'.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "mi_lara",
+      "document_date": "2020-06-15",
+      "raw_text": "MICHIGAN DEPARTMENT OF LICENSING AND REGULATORY AFFAIRS\nCorporations Online Filing System — Entity Summary\nID Number: 802291746\nEntity Name: DRIFTWOOD PRINT SHOP LLC\nEntity Type: DOMESTIC LIMITED LIABILITY COMPANY\nDate of Organization: 02/11/2019\nStatus: ACTIVE\nRegistered Office Address: 214 ELM ST, TRAVERSE CITY, MI 49684\nMost Recent Annual Statement: 2020"
+    },
+    {
+      "ref": "r2",
+      "source_type": "directory",
+      "source_system": "web_scrape_v2",
+      "document_date": "2023-10-02",
+      "raw_text": "Driftwood Print Shop\nPrinting Services - Invitations & Stationery\n214 Elm St, Traverse City, MI 49684\n(231) 555-0112\nTue-Sat 10-5\n\"Letterpress, screen printing, wedding suites. Walk-ins welcome.\""
+    },
+    {
+      "ref": "r3",
+      "source_type": "application",
+      "source_system": "sba_portal_export",
+      "document_date": "2025-03-19",
+      "raw_text": "APPLICANT PROFILE (export)\nApplicant legal name ........ Driftwood Print Shop LLC\nEIN ......................... 83-4416290\nLocation .................... 3077 Garfield Rd N, Traverse City, MI 49686\nTelephone ................... (231) 555-0197\nPrincipal ................... Annika Sorensen (managing member)\nDate business began ......... 2019\nLoan purpose ................ Wide-format printer; leasehold improvements\nNarrative: We outgrew our former Elm Street shop and moved the presses across town last fall. The new space has a loading door and room for the wide-format equipment this loan would pay for. Walk-in traffic is lower but commercial orders are up about a third."
+    },
+    {
+      "ref": "r4",
+      "source_type": "bank_statement",
+      "source_system": "statement_ocr",
+      "document_date": "2025-05-31",
+      "raw_text": "GRAND TRAVERSE SAVINGS BANK\nSmall Business Checking - 05/01/2025 - 05/31/2025\nDRIFTWOOD PRINT SHOP LLC\n3077 GARFIELD RD N\nTRAVERSE CITY MI 49686\nAccount ending 6105\nBeginning balance     14,730.21\nDeposits/credits      33,418.90\nChecks/debits         29,964.07\nEnding balance        18,185.04"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r3"
+        ],
+        "why": "Identical distinctive legal name in the same city, same start year (2019), and the narrative refers to a 'former Elm Street shop', matching the registry's 214 Elm St office.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "We outgrew our former Elm Street shop and moved the presses across town last fall."
+          },
+          {
+            "ref": "r1",
+            "quote": "Registered Office Address: 214 ELM ST, TRAVERSE CITY, MI 49684"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r2",
+          "r3"
+        ],
+        "why": "The directory shows the Elm St shop the narrative describes as former.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "We outgrew our former Elm Street shop and moved the presses across town last fall."
+          },
+          {
+            "ref": "r2",
+            "quote": "214 Elm St, Traverse City, MI 49684"
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "3077",
+          "zip": "49686"
+        },
+        "scenario": "relocation_vague_notice",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Location .................... 3077 Garfield Rd N, Traverse City, MI 49686"
+          },
+          {
+            "ref": "r3",
+            "quote": "We outgrew our former Elm Street shop and moved the presses across town last fall."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2019-02-11",
+        "scenario": "registry_date",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Date of Organization: 02/11/2019"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

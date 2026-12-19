@@ -81,7 +81,9 @@ explainable on a whiteboard.
 | `match_edges` | a scored record pair and the decision taken | PK `(record_a, record_b)` |
 | `claims` | one assertion extracted from one record, with its span | index `record_id` |
 | `reconciliations` | the canonical answer for (entity, attribute, period) | `UNIQUE(entity_id, attribute, period)` |
-| `investigations` *(phase 3, not yet created)* | one AI investigation run and its full step log | index `reconciliation_id` |
+| `investigations` | one investigation run: adapter, `scripted` flag, termination reason, proposal, verifier checks, tokens, cost | index `(subject_key, fingerprint)` |
+| `investigation_events` | one step of a run (model turn, tool result, proposal, validation…) | PK `(investigation_id, seq)` → polling `seq > n` is an index range scan |
+| `record_links` | a relationship between two records that a verified investigation established (`same_entity` / `distinct` / `successor`) | PK `(record_a, record_b)` |
 
 Constraints do real work: a claim **cannot be inserted** without
 `span_start`, `span_end` and `quote` (`NOT NULL` + `CHECK span_end > span_start`),
@@ -98,10 +100,33 @@ so "unsupported claim" is unrepresentable rather than merely discouraged.
 | `GET` | `/reconciliations?status=UNRESOLVED` | the work queue of open contradictions |
 | `GET` | `/records/{id}` | raw text of a record (so a reviewer can see the span in context) |
 | `GET` | `/stats` | counts by status / contradiction type |
-| `POST` | `/reconciliations/{id}/investigate` | run the AI harness on one unresolved item (**phase 3 — not implemented yet**) |
+| `GET` | `/entities/{id}/graph` | the entity as nodes and edges: records, values, match edges, claims (with spans), verified links |
+| `GET` | `/investigations/availability` | is a model configured? (`available: false` + reason when not) |
+| `GET` | `/investigations/queue` | the cases selected for investigation and the funnel that selected them |
+| `POST` | `/investigations` | start one investigation; returns `202` at once, or `503 investigation_unavailable` without credentials |
+| `GET` | `/investigations`, `/investigations/{id}` | runs with proposal, verifier checks, usage, cost, `scripted` flag |
+| `GET` | `/investigations/{id}/events?after=seq` | the execution trace; events are committed as they happen, so polling follows a live run |
 
 Response shapes are Pydantic models in `resolve/models.py`; that file is the
-contract the React client is generated against.
+contract `frontend/src/api.ts` mirrors by hand (change both together).
+
+### 2.4 Frontend (`frontend/`)
+
+React 18 + TypeScript + Vite, no other runtime dependency. It holds no data of
+its own: every screen is a rendering of an API response.
+
+| route | shows | endpoints |
+|---|---|---|
+| `#/investigations` | is a model configured; the open queue with its selection funnel; every stored run | `/investigations/availability`, `/queue`, `/investigations`, `POST /investigations` |
+| `#/investigations/:id` | one run: adapter, model, prompt version, tokens, cost, latency, and the stored trace — model turns, tool calls with arguments and results, guard flags, the proposal, each verifier check, the outcome | `/investigations/{id}`, `/investigations/{id}/events?after=seq` |
+| `#/entities`, `#/entities/:id` | search; facts with verdicts, candidate values, competing claims, the quoted span highlighted in the source text, the evidence graph (plain SVG, three columns: records, values, other entities) | `/entities`, `/entities/{id}`, `/reconciliations`, `/graph`, `/records/{id}` |
+
+A running investigation is followed by polling: events are committed one by
+one (§6.5), and the client asks for `events?after=<last seq>` every second
+until the run's status is `completed`. No websocket, no server-side state.
+Three rules from the engine carry over to the screen: an abstention is shown as
+"no value published", never as a value; document text is rendered as text nodes
+only; a scripted run is labelled "SCRIPTED — not AI" wherever it appears.
 
 ---
 
@@ -159,6 +184,26 @@ re-reconciled.
 A **claim** is `(record, attribute, period, normalized value, as_of date, span)`.
 `as_of` is the *document* date, never the ingestion time.
 
+**Extraction (`extract.py`)** is deterministic and runs in two passes, each
+filling only what is still missing:
+
+1. *Labelled lines* (`Entity Name: …`). A label is looked up in the source
+   type's own table, then classified by its words (`classify_label`): it is
+   accepted for a field if it contains one of the field's words and none of the
+   "not the business" words — `Registered Agent Address` is an address, but not
+   this business's address.
+2. *Layout without labels*: a free-standing address block (letterhead,
+   statement header, signature), a name line (the first line ending in a legal
+   suffix, a directory's first line, the line above the address block, or the
+   defendant of a court caption), and a tax ID or phone if the document shows
+   exactly one.
+
+An address or figure **inside a sentence is deliberately not extracted**: "we
+moved from 88 Depot St…" needs a reader, and is what investigation is for.
+This is pattern matching over the layouts seen so far; a real deployment needs
+a real document-parsing front end, and an unreadable layout shows up as a
+record with no identity fields (a singleton entity), not as a wrong value.
+
 Each attribute has a *kind* that determines what disagreement means:
 
 | kind | examples | two different values mean… |
@@ -211,38 +256,194 @@ same inputs always produce the same output.
 
 ---
 
-## 6. Autonomous investigation harness (phase 3 — designed, not yet built)
+## 6. Selective investigation harness (`resolve/investigate/`)
 
-**When it runs.** Only on `UNRESOLVED` reconciliations (and later, `possible`
-match edges). Deterministic rules handle everything they can; the model is
-spent only where rules ran out. This is where AI adds something rules cannot:
-reading free text ("we relocated from Elm St in March 2024", "figure is
-projected, not actual", "amended filing supersedes prior").
+The only place a language model is used. About 900 lines we own; no agent
+framework. Read the files in this order: `types.py`, `context.py`, `tools.py`,
+`harness.py`, `verify.py`, `service.py`.
 
-**Shape.** A ~150-line loop we own — no agent framework:
+### 6.1 Who is allowed to do what
 
 ```
-state = {question, candidate values, budget}
-loop (max N steps, max token budget):
-    response = llm(messages, tools)
-    if response calls submit_verdict → break
-    execute read-only tool calls, append results
-verdict → verifier gate → accept | reject
+ agent (model)          verifier (verify.py)         pipeline.py
+ ─────────────          ────────────────────         ───────────
+ reads the case   ──►   checks the proposal    ──►   merge_entities()
+ files ONE proposal     against the snapshot         apply_claim_resolution()
+ has no write tool      pure, deterministic          re-checks the tax-id rule in SQL
 ```
 
-- **Tools (read-only):** `get_claims`, `get_record_text`, `search_entity_records`,
-  `get_match_evidence`, and the terminal `submit_verdict`.
-- **Model access** is behind a small `LLMClient` protocol. Production
-  implementation: Anthropic Messages API with a manual tool loop
-  (`claude-opus-5-5`, adaptive thinking, `strict: true` tool schemas,
-  `tool_choice: auto`, server-side refusal fallback). Tests use a scripted fake client.
-- **The model proposes; it never writes.** A verdict may only (a) pick one of the
-  *existing* candidate values, (b) abstain, or (c) flag a suspected entity
-  mismatch. It cannot introduce a new value.
-- **No key, no result.** If no credentials are configured the endpoint returns
-  `investigation_unavailable`; nothing is simulated.
-- Every step (tool call, arguments, result digest, tokens) is stored in
-  `investigations.steps` for audit.
+The model **proposes**. It has no tool that writes. A proposal is applied only
+if every verifier check passes; otherwise the item stays exactly as it was.
+
+### 6.2 What gets investigated (selectivity)
+
+`service.select_identity_cases` builds the queue from stored `possible` edges
+between two different entities, strongest first, and drops:
+
+- pairs carrying two different tax IDs (a merge is impossible — no model call is spent);
+- pairs already ruled on (`record_links`: distinct / successor);
+- pairs already investigated **with the same evidence in scope**. Each run stores
+  a `subject_key` built from record ids (stable across rebuilds) and a
+  `fingerprint` of the records in scope. A new document changes the
+  fingerprint, so the case becomes eligible again; nothing else does.
+
+`select_claim_cases` takes `UNRESOLVED` reconciliations of type `SOURCE_CONFLICT`.
+The funnel counts are returned with the queue and reported in every evaluation.
+
+`service.run_queue` works through the queue: identity cases first (a merge
+changes which value conflicts exist), then claim cases.
+
+- **Passes.** A merge changes the identity queue itself: once B is merged into
+  A, the queued pair "B vs C" no longer exists, but "A+B vs C" does, with more
+  evidence in scope. So identity cases are selected again after any pass that
+  merged something, at most `INVESTIGATION_MAX_PASSES` times.
+- **Failures.** An investigation that raises is stored as `failed` with the
+  error and the queue goes on; it is not retried in the same run. After
+  `INVESTIGATION_MAX_CONSECUTIVE_FAILURES` in a row the queue stops (the
+  adapter is probably broken and every further call costs money).
+- **Budget.** `max_cost_usd` stops the queue once the estimated spend reaches it.
+- **Progress.** `on_progress` is called before and after every investigation;
+  the evaluation prints one line for each.
+
+### 6.3 The case snapshot (`context.py`)
+
+One query batch builds a `CaseContext`: the records, claims, match edges and
+reconciliations of the subject entities, plus up to
+`CASE_MAX_NEIGHBOR_ENTITIES` look-alike entities for context. Then the database
+is not touched again until the run ends. Consequences:
+
+- tools are pure functions over the snapshot (unit-testable without PostgreSQL);
+- the agent cannot read outside its case — the data is not there;
+- the verifier checks the proposal against exactly what the agent saw.
+
+### 6.4 Tools (`tools.py`)
+
+| tool | what it does |
+|---|---|
+| `get_record` | one source record: metadata + full text |
+| `search_records` | substring search across the case's records |
+| `get_claim_history` | dated claims of an entity, with quotes |
+| `compare_identifiers` | names / tax IDs / phones / addresses side by side, shared values, stored pair scores |
+| `submit_evidence` | mechanical check of a quote → `evidence_id` (verbatim? in scope? from a flagged document?) |
+| `propose_relationship` | **ends an identity case**: `same_entity` / `distinct` / `successor` / `undetermined` |
+| `propose_claim_resolution` | **ends a claim case**: `select` an existing candidate / `abstain` |
+
+Arguments are validated by Pydantic models (`extra="forbid"`); the JSON Schemas
+sent to the model are closed and fully `required`, so they work with strict
+tool use. `config.TOOL_PERMISSIONS` says which tools each case kind may call —
+an identity case cannot call `propose_claim_resolution`. A proposal can only
+cite evidence ids, so it can only rest on quotes that passed `submit_evidence`.
+
+### 6.5 The loop (`harness.py`)
+
+```
+transcript = [case briefing]                     # ids and names only, no document text
+loop:
+    stop if steps / tokens / wall-clock limit reached
+    turn = adapter.complete(system, transcript, tools)      # retried on AdapterError, bounded
+    stop if the model refused
+    if no tool call: remind once, then stop ("no_proposal")
+    run each tool call (refused calls count against a limit); append results
+    stop when a proposal was filed
+```
+
+Every exit has a name, stored on the run: `proposal_submitted`, `no_proposal`,
+`step_limit`, `tool_call_limit`, `token_budget`, `invalid_call_limit`,
+`model_error`, `refusal`, `timeout`. All limits are in `config.py`. Every model
+turn, tool call and result is an event, written to `investigation_events` as
+it happens.
+
+**The system prompt is versioned** (`harness.SYSTEM_PROMPTS`,
+`config.INVESTIGATION_PROMPT`), because changing it changes results: a version
+is added, never edited, and each trace records which one it ran under.
+
+- `v1` asks for a document that "explicitly ties" the two record sets. In the
+  first live evaluation the model followed that literally and abstained on 14
+  of 20 truly-same pairs, including pairs with the identical legal name and
+  street address: the prompt demanded more than the verifier does.
+- `v2` states the verifier's actual rule (§6.7) and leaves the decision to it.
+  It was written after reading held-out traces and **has not been measured**;
+  the default stays `v1` until it has been, on cases nobody has looked at.
+
+The lesson for anyone changing this: the prompt and the verifier are two
+statements of the same policy. When they disagree, the model obeys the prompt
+and the stricter of the two silently wins.
+
+### 6.6 Untrusted documents (`guard.py`)
+
+Source documents are data, never instructions. Three layers, none of which
+relies on the model behaving well:
+
+1. Document text only ever reaches the model inside a field named
+   `untrusted_document_text`; the system prompt says what that means.
+2. `guard.injection_signals` pattern-matches text aimed at an automated reviewer.
+   A flagged document is returned with a warning, and **no quote from it is
+   accepted as evidence** — a document that tries to steer the review does not
+   get to justify a merge.
+3. Whatever the model does, it can only file a proposal, and the verifier
+   decides. A model that obeys an injected "merge these" still needs a real,
+   unflagged, cross-referencing quote.
+
+The pattern list is a tripwire, not a proof. Phrasing it does not anticipate
+gets through layer 2 and is then stopped (or not) by layer 3.
+
+### 6.7 The verifier (`verify.py`)
+
+A merge (`same_entity`) needs **all** of:
+
+| check | meaning |
+|---|---|
+| `evidence` | ≥ 1 accepted quote cited; no unknown or rejected evidence ids |
+| `cannot_link` | the two record sets carry at most one tax ID between them |
+| `names_compatible` | best name similarity ≥ `MERGE_MIN_NAME_SIMILARITY` |
+| `cross_reference` | a cited quote from a record on one side contains an address, phone or tax ID that belongs to the **other** side and not to its own |
+| `evidence_authority` | that quote's source type is trusted for relationships (≥ `RELATIONSHIP_EVIDENCE_MIN`; a web directory is not) |
+
+The division of labour is the point. The model supplies judgment ("this
+sentence says they moved from there"). The verifier supplies grounding ("that
+sentence exists, and the address in it really is the other record set's
+address"). A shared address is not a cross-reference; a name alone is not a
+strong identifier; a neighbour's record proves nothing about the two subjects.
+
+`successor` and `distinct` only create a `record_links` row (they change no
+entity). A claim resolution must pick an **existing candidate**, cite a quote
+that states that value, and the quote must lie **outside** the disputed claim
+lines (otherwise it only restates the conflict).
+
+Known cost of this strictness: a true relocation whose notice names the old
+location only vaguely ("our former Elm Street shop") is rejected. That is a
+deliberate precision-over-recall choice and is measured (§9).
+
+### 6.8 Applying and remembering (`service.py`, `pipeline.py`)
+
+Accepted merge → `record_links` row → `pipeline.merge_entities` (re-checks the
+tax-ID rule in the database) → `reconcile_entities([kept])`: **only the merged
+entity is recomputed.** `resolve_all` replays `same_entity` links as top-priority
+edges through the same constrained union-find, so a rebuild does not forget
+them — and still cannot violate cannot-link.
+
+An accepted claim resolution sets the reconciliation to `RESOLVED` with rule
+`verified_investigation` and the investigation id; losing claims stay attached
+as conflicts. It is valid for the evidence it was computed on: any recompute of
+that entity discards it and the case re-enters the queue.
+
+### 6.9 Model adapters (`adapters/`)
+
+`ModelAdapter` is a four-member protocol (`name`, `model`, `scripted`,
+`complete`). Two implementations:
+
+- `anthropic_adapter.py` — Anthropic Messages API, manual tool loop, model
+  `claude-opus-5-5`, effort set explicitly, strict tool schemas, automatic tool
+  choice (forced tool choice is not available on this model; the loop re-prompts
+  once instead), server-side refusal fallback, prompt caching of the constant
+  prefix, assistant content blocks replayed unchanged. Usage is summed per run
+  and cost is **estimated** from list prices in `config.py`.
+- `scripted.py` — hand-written behaviour for tests. Every run is stored with
+  `scripted = TRUE` and no cost.
+
+**No credentials, no result.** `AnthropicAdapter.from_environment()` raises
+`AdapterUnavailable`; the API answers `503 investigation_unavailable` and
+creates nothing. Nothing is simulated.
 
 ## 7. Evidence verification (`evidence.py`)
 
@@ -293,6 +494,76 @@ It writes two artifacts: `records` (what the pipeline sees) and `truth`
 "is the resolved value the one that is actually true?" — it never re-implements
 the reconciliation rules, which would make the evaluation circular.
 
+### 9.1 Hand-written fixtures (`evaluation/fixtures/hard/cases/`, `evaluation/fixtures.py`)
+
+The generator and the matcher share an author, so generated data cannot show
+what the matcher gets wrong for reasons its author did not think of. The hard
+fixtures are small scenarios written by hand, **without access to the engine or
+the generator**, covering: look-alike businesses sharing names / postal codes /
+contact details, relocations with no shared strong identifier, ownership
+changes, distinct legal entities at one address, court records with ambiguous
+parties, misleading or outdated sources, genuinely insufficient evidence, and
+prompt injection.
+
+Each case file holds documents plus truth: which records are the same legal
+entity, how the other groups relate (`distinct` / `successor` /
+`undeterminable`), which facts are true and which **cannot be determined**, and
+the verbatim quotes that justify each answer. The loader refuses a case whose
+quotes are not in its documents. `to_records` gives the engine only type,
+system, date, text and an opaque id, shuffled across cases.
+
+Scoring adds two things the generated benchmark lacks: false-merge pairs are
+broken down by the true relationship (`distinct`, `successor`,
+`undeterminable`, different case), and a published value for a fact marked
+undeterminable counts as an error (`unsupported_resolution`).
+
+### 9.2 Baseline vs hybrid (`evaluation/compare.py`)
+
+Every arm starts from the same records and the same deterministic run, in a
+fresh database; the comparison asserts nothing about an arm it did not run.
+
+| arm | what it is | what it measures |
+|---|---|---|
+| `baseline` | deterministic pipeline only | the starting point |
+| `live` | the real model through the harness | **the only AI result.** Reported as `not_run` with the reason unless it ran |
+| `scripted-oracle` | a script given the truth; proposes it, citing the author's key quotes and every document line | how much of the truth the verifier will accept — an upper bound on any model's gain |
+| `scripted-adversary` | a script that asks to merge every pair and pick a wrong value, citing every line | what the verifier lets through from the worst possible proposer — a lower bound on precision |
+
+The scripted arms bracket the verifier. They are not evidence about model
+quality and are labelled `[NOT AI]` wherever they are printed.
+
+**What makes the comparison meaningful** (all in `compare.py`):
+
+- *Same start.* Every arm ingests the same records with the same seed; the
+  report asserts that all arms began from an identical deterministic result.
+- *Own database.* Each arm of each run creates `cmp_<pid>_<arm>`, uses it, and
+  drops it. Two evaluations, or an evaluation and the serving API, cannot
+  touch each other's tables.
+- *Nothing lost.* The report file is rewritten after every arm and holds the
+  live arm's full traces.
+- *Partial runs say so.* If `--limit`, `--max-cost` or repeated failures left
+  selected cases uninvestigated, the output says `PARTIAL RUN - NOT A FULL
+  COMPARISON` with the counts.
+- *Proposer and verifier are scored separately.* For every investigation the
+  scorer knows the true answer (the adapter never does): was the proposer
+  right, wrong or abstaining, and was its proposal applied or refused? A false
+  merge proposed-and-blocked is counted apart from one applied.
+- *Every remaining split has a reason.* For each business the deterministic
+  run left in pieces: fixed, or stuck at `no_candidate_pair` (nothing was
+  queued — blocking, not the agent), `two_tax_ids_never_merge`,
+  `candidate_not_investigated`, `proposer_abstained`,
+  `proposer_said_different`, or `verifier_rejected` (with the failing checks).
+- *Prompt versions are arms.* `--prompt v1,v2` runs one live arm per version.
+
+Progress goes to stderr, two lines per investigation (start; then decision,
+verdict, failed checks, turns, tool calls, tokens, cost, latency, running
+total). The lines carry no truth.
+
+A second fixture set, `evaluation/fixtures/hard2/`, written later by a
+different author session, is held out as a whole (`--fixtures hard2 --split
+all`). The `hard` test split stopped being unseen in session 3, when its live
+traces were read to find out why cases stayed unresolved.
+
 ---
 
 ## 10. Challenging this design
@@ -310,15 +581,25 @@ the reconciliation rules, which would make the evaluation circular.
 | Stale but recently-dated source | "latest wins" picks the stale value | recency × authority, margin test, else abstain | a stale *authoritative* source can still win |
 | Duplicated source inflating a vote | majority of copies beats truth | independence by origin (source system; all self-reports = one origin) | syndicated data under different system names |
 | Relocated business split in two (same name, new address, no shared id) | each half publishes a confident, internally consistent address; one is stale | pair is stored as `possible`; never auto-merged because twins look identical | **the dominant source of wrong values in measurement** — needs investigation of `possible` edges |
-| Model hallucinates evidence | fabricated support | verbatim-quote verifier gate; value must be an existing candidate | model may pick the wrong *real* quote — measured as AI accuracy |
+| Model hallucinates evidence | fabricated support | `submit_evidence` rejects any quote not verbatim in an in-scope record; value must be an existing candidate | model may pick a *real* but irrelevant quote → stopped by `cross_reference` unless the quote happens to contain the other side's identifier |
+| Prompt injection in a source document | model asks for a merge the document demanded | untrusted-data framing; flagged documents cannot be evidence; verifier gate; no write tools | an injection the patterns miss **plus** a genuine cross-referencing quote elsewhere in the case |
+| A real quote that mentions the other side's address for an unrelated reason ("across the street from 12 Elm St") | verifier accepts a wrong merge | name-compatibility + authority floor + cannot-link narrow it | **open**: the verifier checks that the identifier is present, not what the sentence says about it — measured by the adversary arm |
+| Runaway or stuck model | cost, latency | step / tool-call / token / time limits, each with a named termination | limits are per run; there is no global daily budget yet |
+| Successor entity merged into its predecessor | two legal entities' histories fused | a new tax ID triggers cannot-link; `successor` is a link, not a merge | a successor with no tax ID on file and a notice naming the old address |
 | Incremental order dependence | same data, different clusters | periodic batch re-resolution is the source of truth | drift between batch runs |
 
 ### Complexity we rejected
 
 - **Vector database / embeddings** for matching — blocking keys + string
   similarity are sufficient, inspectable, and need no model.
-- **Agent framework** — the loop is ~150 lines; a framework would hide the part
+- **Agent framework** — the loop is ~100 lines; a framework would hide the part
   that most needs auditing.
+- **Letting the agent write** (a `merge` tool with confirmation) — a proposal
+  object checked by pure code is simpler to reason about and to test.
+- **An LLM judge as verifier** — a second model call cannot be the safety gate
+  for the first; the gate is deterministic.
+- **Streaming transport (SSE/WebSocket)** for the trace — events are rows;
+  polling `?after=seq` is enough for a UI and needs no connection state.
 - **Trained matcher** — no real labels exist; a model trained on our own
   synthetic noise would only learn our generator.
 - **Message queue / workers** — one process handles the target volume; revisit with measurements.
@@ -337,12 +618,33 @@ the reconciliation rules, which would make the evaluation circular.
    reported on. → Tune on a dev seed, report on a held-out seed with a harsher
    noise profile; both numbers are published.
 4. **Author-shared assumptions.** The generator's idea of "noise" is also the
-   matcher's idea. → Cannot be engineered away; disclosed at the top of this file.
+   matcher's idea. → Reduced, not removed, by the hand-written fixtures in
+   `evaluation/fixtures/hard/` (§9): written without access to the engine, in
+   different document layouts. Still synthetic, still one author's imagination.
+5. **Truth reaching the agent.** → Fixture truth is loaded only inside
+   `evaluation/`; the engine receives opaque ids and text. A test asserts that
+   nothing under `resolve/` mentions the fixtures.
+6. **Tuning the engine on the fixtures.** → The extraction vocabulary, guard
+   patterns and verifier rules were written before any fixture existed on disk.
+   Any later change is listed in `ENGINEERING_LOG.md` next to the numbers.
+7. **Reading held-out traces to explain a result.** Finding out *why* the live
+   model left cases unresolved meant reading its traces on the test split,
+   which quote the test documents. → From that moment the split is "seen":
+   the prompt is versioned so the measured one (`v1`) stays intact, the
+   revision (`v2`) is opt-in and marked unmeasured, and a second fixture set
+   (`hard2`) written by a fresh author is the only place a v2 number may be
+   called held-out. Diagnose on test if you must; never validate there afterwards.
+8. **The verdict printed during a run.** Progress lines are truth-free (ids,
+   decisions, verifier checks, cost). Whether a decision was *right* appears
+   only in the report, in aggregate and per run under `scorer`.
 
 ### Unsupported claims — the guarantees
 
 - A claim without a span cannot be stored (schema constraint).
 - A reconciliation always lists the claim IDs it rests on.
-- An AI verdict without verifiable citations is rejected.
+- An investigation proposal without verifiable citations is rejected, and a
+  rejected proposal changes nothing.
+- A value chosen by an investigation is always one of the stored candidates and
+  carries the investigation id; the full trace is one request away.
 - `UNRESOLVED` and `INSUFFICIENT_EVIDENCE` are first-class statuses with their
   own evidence lists; nothing is silently defaulted.

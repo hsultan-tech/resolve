@@ -12,7 +12,8 @@ from psycopg.rows import dict_row
 
 from .evidence import verify_claim
 from .models import (CandidateOut, EntityOut, EntitySummary, EvidenceChecks, EvidenceOut,
-                     MatchEdgeOut, ReconciliationOut, RecordOut, RecordSummary, StatsOut)
+                     GraphEdge, GraphNode, GraphOut, MatchEdgeOut, ReconciliationOut, RecordOut,
+                     RecordSummary, StatsOut)
 
 _RECON_COLUMNS = ("id, entity_id, attribute, period, status, contradiction_type, "
                   "resolved_value, rule, rationale, supporting_claim_ids, "
@@ -140,3 +141,72 @@ def stats(conn: psycopg.Connection) -> StatsOut:
         match_edges=grouped("match_edges", "decision"),
         reconciliations_by_status=grouped("reconciliations", "status"),
         reconciliations_by_contradiction=grouped("reconciliations", "contradiction_type"))
+
+
+def entity_graph(conn: psycopg.Connection, entity_id: int) -> Optional[GraphOut]:
+    """The entity as a graph a UI can draw. Built from stored rows only."""
+    entity = get_entity(conn, entity_id)
+    if entity is None:
+        return None
+    nodes: dict[str, GraphNode] = {}
+    edges: list[GraphEdge] = []
+    own = {r.id for r in entity.records}
+    for r in entity.records:
+        nodes[f"record:{r.id}"] = GraphNode(
+            id=f"record:{r.id}", type="record", label=f"{r.source_type} {r.document_date}",
+            data=r.model_dump(mode="json"))
+
+    # record <-> record: the stored pair scores, including links to OTHER entities
+    outside = sorted({x for e in entity.match_edges for x in (e.record_a, e.record_b)} - own)
+    entity_of = dict(conn.execute(
+        "SELECT er.record_id, er.entity_id FROM entity_records er WHERE er.record_id = ANY(%s)",
+        (outside,)).fetchall())
+    names = dict(conn.execute("SELECT id, canonical_name FROM entities WHERE id = ANY(%s)",
+                              (sorted(set(entity_of.values())),)).fetchall())
+
+    def node_for(record_id: int) -> str:
+        if record_id in own:
+            return f"record:{record_id}"
+        other = entity_of[record_id]
+        nodes.setdefault(f"entity:{other}", GraphNode(
+            id=f"entity:{other}", type="entity", label=names.get(other) or f"entity {other}",
+            data={"entity_id": other}))
+        return f"entity:{other}"
+
+    for e in entity.match_edges:
+        edges.append(GraphEdge(source=node_for(e.record_a), target=node_for(e.record_b),
+                               type=e.decision,
+                               data={"record_a": e.record_a, "record_b": e.record_b,
+                                     "score": e.score, **e.features}))
+
+    # record -> value: one edge per claim, labelled with its role in the verdict
+    for recon in entity_reconciliations(conn, entity_id):
+        value_id = f"value:{recon.id}"
+        nodes[value_id] = GraphNode(
+            id=value_id, type="value",
+            label=f"{recon.attribute} {recon.period}".strip(),
+            data={"reconciliation_id": recon.id, "status": recon.status,
+                  "contradiction_type": recon.contradiction_type,
+                  "resolved_value": recon.resolved_value, "rule": recon.rule})
+        for role, evidence in (("supporting", recon.supporting), ("conflicting", recon.conflicting)):
+            for ev in evidence:
+                edges.append(GraphEdge(
+                    source=f"record:{ev.record_id}", target=value_id, type="asserts",
+                    data={"role": role, "claim_id": ev.claim_id, "value": ev.value,
+                          "quote": ev.quote, "span_start": ev.span_start,
+                          "span_end": ev.span_end, "verified": ev.verified}))
+
+    # relationships established by verified investigations
+    for a, b, relationship, basis, investigation_id in conn.execute(
+            "SELECT record_a, record_b, relationship, basis, investigation_id FROM record_links "
+            "WHERE record_a = ANY(%(ids)s) OR record_b = ANY(%(ids)s)", {"ids": sorted(own)}):
+        missing = [x for x in (a, b) if x not in own and x not in entity_of]
+        if missing:
+            entity_of.update(conn.execute(
+                "SELECT record_id, entity_id FROM entity_records WHERE record_id = ANY(%s)",
+                (missing,)).fetchall())
+        edges.append(GraphEdge(source=node_for(a), target=node_for(b), type="verified_link",
+                               data={"relationship": relationship, "basis": basis,
+                                     "investigation_id": investigation_id,
+                                     "record_a": a, "record_b": b}))
+    return GraphOut(entity_id=entity_id, nodes=list(nodes.values()), edges=edges)

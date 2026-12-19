@@ -1,0 +1,186 @@
+{
+  "case_id": "14_ownership_riverbend_marine",
+  "category": "ownership_change",
+  "description": "A marina repair business changed hands. Both the seller's corporation and the buyer's LLC are active and registered at the same dock address with the same phone; the sale is described only in the buyer's letter to customers.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "correspondence",
+      "source_system": "mailroom_scan",
+      "document_date": "2024-12-09",
+      "raw_text": "RIVERBEND MARINE LLC\n660 Marina Cove Rd, Dandridge, TN 37725 - (865) 555-0137\n\nDecember 9, 2024\n\nDear slip holders and storage customers,\n\nAs many of you have heard, Dale and Brenda Pruitt have retired. On December 2, 2024 my company, Riverbend Marine LLC, purchased the equipment, parts inventory, customer records and the Riverbend Marine name from their corporation, Riverbend Marine Service, Inc.\n\nA few practical points:\n- Your winter storage contract and deposit carry over unchanged.\n- Invoices for work done before December 2 are still payable to Riverbend Marine Service, Inc. Anything after that date is billed by, and payable to, Riverbend Marine LLC.\n- We are a separate company from the Pruitts' corporation and are not responsible for its accounts.\n\nSame mechanics, same phone number, same dock.\n\nKevin Okonjo\nOwner"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "tn_sos",
+      "document_date": "2025-04-15",
+      "raw_text": "TENNESSEE SECRETARY OF STATE — BUSINESS ENTITY DETAIL\nEntity Name: RIVERBEND MARINE SERVICE, INC.\nSOS Control #: 000241877\nEntity Type: For-profit Corporation - Domestic\nStatus: Active\nFormation Date: 07/19/1991\nFiscal Year Close: December\nPrincipal Office: 660 MARINA COVE RD, DANDRIDGE, TN 37725\nMailing Address: PO BOX 77, DANDRIDGE, TN 37725\nRegistered Agent: DALE W PRUITT\nAnnual Report Due: 04/01/2026"
+    },
+    {
+      "ref": "r3",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2024-05-13",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 05-13-2024\nForm Number: 1120-S\nTax Period Ending: Dec. 31, 2023\nTaxpayer Identification Number: 62-1498830\nRIVERBEND MARINE SERVICE INC\n660 MARINA COVE RD\nDANDRIDGE, TN 37725\nGross receipts or sales: $918,300.00\nOrdinary business income: $88,412.00"
+    },
+    {
+      "ref": "r4",
+      "source_type": "registry",
+      "source_system": "tn_sos",
+      "document_date": "2025-04-15",
+      "raw_text": "TENNESSEE SECRETARY OF STATE — BUSINESS ENTITY DETAIL\nEntity Name: RIVERBEND MARINE LLC\nSOS Control #: 001577203\nEntity Type: Limited Liability Company - Domestic\nStatus: Active\nFormation Date: 10/21/2024\nFiscal Year Close: December\nPrincipal Office: 660 MARINA COVE RD, DANDRIDGE, TN 37725\nMailing Address: 660 MARINA COVE RD, DANDRIDGE, TN 37725\nRegistered Agent: KEVIN OKONJO\nAnnual Report Due: 04/01/2026"
+    },
+    {
+      "ref": "r5",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-06-03",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Riverbend Marine LLC\nFederal Tax ID (EIN): 99-4027715\nBusiness Address: 660 Marina Cove Rd, Dandridge, TN 37725\nBusiness Phone: (865) 555-0137\nOwner(s): Kevin Okonjo (100%)\nYear Established: 2024\nAmount Requested: $200,000 — floor plan for used pontoon inventory\nNotes from applicant: First full season under my ownership. Service bays are booked through July."
+    },
+    {
+      "ref": "r6",
+      "source_type": "directory",
+      "source_system": "web_scrape_v2",
+      "document_date": "2023-07-01",
+      "raw_text": "Riverbend Marine Service\nBoat Repair - Boat Storage - Marine Supplies\n660 Marina Cove Rd, Dandridge, TN 37725\n(865) 555-0137\n\"Dale & Brenda Pruitt, owners since 1991. Outboard and sterndrive repair, winterizing, dry stack storage on Douglas Lake.\"\nOpen Tue-Sun in season"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r2",
+        "r3",
+        "r6"
+      ],
+      [
+        "r1",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r2",
+          "r6"
+        ],
+        "why": "The 2023 listing predates the LLC and names the Pruitts, owners since 1991, matching the corporation's 1991 formation and its agent Dale Pruitt.",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "Dale & Brenda Pruitt, owners since 1991."
+          },
+          {
+            "ref": "r2",
+            "quote": "Registered Agent: DALE W PRUITT"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r1",
+          "r4"
+        ],
+        "why": "The letter is on the LLC's letterhead and signed by Kevin Okonjo, the LLC's registered agent.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "RIVERBEND MARINE LLC"
+          },
+          {
+            "ref": "r4",
+            "quote": "Registered Agent: KEVIN OKONJO"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "successor",
+        "why": "The LLC, formed October 2024 with its own EIN, bought the corporation's assets and trade name on December 2, 2024 and says it is a separate company. Both entities remain on the registry at the same address.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "On December 2, 2024 my company, Riverbend Marine LLC, purchased the equipment, parts inventory, customer records and the Riverbend Marine name from their corporation, Riverbend Marine Service, Inc."
+          },
+          {
+            "ref": "r1",
+            "quote": "- We are a separate company from the Pruitts' corporation and are not responsible for its accounts."
+          },
+          {
+            "ref": "r4",
+            "quote": "Formation Date: 10/21/2024"
+          },
+          {
+            "ref": "r2",
+            "quote": "Formation Date: 07/19/1991"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2024-10-21",
+        "scenario": "successor_must_not_inherit_1991_date",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Formation Date: 10/21/2024"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "1991-07-19",
+        "scenario": "predecessor_date",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Formation Date: 07/19/1991"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "predecessor_still_active_after_sale",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Status: Active"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 918300,
+        "scenario": "predecessor_revenue_must_not_transfer",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Gross receipts or sales: $918,300.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

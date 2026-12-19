@@ -1,0 +1,163 @@
+{
+  "case_id": "04_relocation_northside_appliance",
+  "category": "relocation_no_shared_id",
+  "description": "An appliance-repair name appears at a Harrisburg address (registered LLC, older listing) and, later, at a Mechanicsburg address with a different phone and an EIN. No document says the business moved, names an owner on both sides, or states the newer shop's legal form. Tests that a plausible relocation is not asserted without evidence.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "pa_dos",
+      "document_date": "2025-01-08",
+      "raw_text": "Pennsylvania Department of State \u2014 Bureau of Corporations and Charitable Organizations\nBusiness Entity Details\n\nBusiness Name:              NORTHSIDE APPLIANCE REPAIR LLC\nEntity Number:              6514482\nEntity Type:                Domestic Limited Liability Company\nStatus:                     Active\nCitizenship:                Domestic\nEntity Creation Date:       5/9/2017\nState Of Inc:               PA\nRegistered Office Address:  1840 N 2ND ST, HARRISBURG, PA 17102, Dauphin County\nOfficers:                   (none on file)\nAnnual Report:              2025 annual report not yet filed"
+    },
+    {
+      "ref": "r2",
+      "source_type": "directory",
+      "source_system": "yellow_listings",
+      "document_date": "2022-10-03",
+      "raw_text": "Northside Appliance Repair\nAppliance repair service in Harrisburg, Pennsylvania\nAddress: 1840 N 2nd St, Harrisburg, PA 17102\nPhone: (717) 555-0148\nServices: washers, dryers, refrigerators, ranges \u2014 in-home service, used parts counter\nHours: Mon\u2013Sat 8\u20135\nListing created 2018 \u00b7 last edited by business 2021"
+    },
+    {
+      "ref": "r3",
+      "source_type": "bank_statement",
+      "source_system": "bank_pdf_extract",
+      "document_date": "2025-06-30",
+      "raw_text": "SUSQUEHANNA VALLEY SAVINGS BANK\nSmall Business Checking\nStatement period: 06/01/2025 \u2013 06/30/2025\n\nNORTHSIDE APPLIANCE REPAIR\n655 CARLISLE PIKE\nMECHANICSBURG PA 17050\n\nAcct ***3390\nBalance forward       9,412.70\nDeposits (14)        31,220.00\nWithdrawals (39)     28,871.46\nEnding balance       11,761.24"
+    },
+    {
+      "ref": "r4",
+      "source_type": "application",
+      "source_system": "supplier_credit_app",
+      "document_date": "2025-05-19",
+      "raw_text": "KEYSTONE PARTS DISTRIBUTORS \u2014 NEW ACCOUNT / TRADE CREDIT APPLICATION\n\nCompany name:        Northside Appliance Repair\nShip-to:             655 Carlisle Pike, Mechanicsburg, PA 17050\nTel:                 717-555-0193\nFed. tax ID:         25-1906347\nPrincipal / buyer:   D. Valchek\nType of business:    appliance service and parts\nHow long at this location:  under 1 year\nCredit line requested:  $7,500\nTrade references:    (left blank)\nSignature: D. Valchek      Date: 5/19/25"
+    },
+    {
+      "ref": "r5",
+      "source_type": "directory",
+      "source_system": "map_listing_scrape",
+      "document_date": "2025-07-15",
+      "raw_text": "Northside Appliance Repair \u2014 Mechanicsburg\n655 Carlisle Pike, Mechanicsburg, PA 17050 \u00b7 (717) 555-0193\nAppliance repair \u00b7 Opened recently\n\"Same-day service on most major brands. Ask about our refurbished washers.\"\nNo reviews yet"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2"
+      ],
+      [
+        "r3",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "undeterminable",
+        "why": "Same trade name in neighbouring towns, but no shared identifier, phone, person or address, and no notice of a move. The registry still shows the LLC as active at the Harrisburg address with no officers on file; the Mechanicsburg shop never gives its legal form, lists a principal who appears nowhere on the Harrisburg side, and is described as new at its location. It could be a relocation or an unrelated shop with a common name.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "How long at this location:  under 1 year"
+          },
+          {
+            "ref": "r1",
+            "quote": "Registered Office Address:  1840 N 2ND ST, HARRISBURG, PA 17102, Dauphin County"
+          },
+          {
+            "ref": "r1",
+            "quote": "Officers:                   (none on file)"
+          },
+          {
+            "ref": "r5",
+            "quote": "Appliance repair \u00b7 Opened recently"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "northside appliance repair",
+        "scenario": "registry_name",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Business Name:              NORTHSIDE APPLIANCE REPAIR LLC"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2017-05-09",
+        "scenario": "registry_date",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Entity Creation Date:       5/9/2017"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "1840",
+          "zip": "17102"
+        },
+        "scenario": "no_evidence_of_move_for_registered_llc",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Registered Office Address:  1840 N 2ND ST, HARRISBURG, PA 17102, Dauphin County"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "655",
+          "zip": "17050"
+        },
+        "scenario": "newer_shop_address",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Ship-to:             655 Carlisle Pike, Mechanicsburg, PA 17050"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "must_not_borrow_date_across_unproven_link",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "How long at this location:  under 1 year"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

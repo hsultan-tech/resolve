@@ -1,7 +1,7 @@
 """API contracts. These Pydantic models are the shapes that cross the HTTP boundary."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Optional
 
 from pydantic import BaseModel, Field
@@ -95,6 +95,14 @@ class EntityOut(BaseModel):
     match_edges: list[MatchEdgeOut]   # why these records are together (and near-misses)
 
 
+class CaseOut(BaseModel):
+    """A question the deterministic rules could not decide: a candidate for investigation."""
+    kind: str                         # identity | claim
+    entity_a: int
+    entity_b: Optional[int] = None    # identity cases
+    reconciliation_id: Optional[int] = None   # claim cases
+
+
 class IngestResult(BaseModel):
     record_id: int
     created: bool                     # False if this document was already ingested
@@ -103,6 +111,7 @@ class IngestResult(BaseModel):
     merged_entity_ids: list[int]      # entities absorbed because this record bridged them
     candidates_compared: int
     reconciliations: list[ReconciliationOut]
+    open_cases: list[CaseOut] = []    # undecided questions about this entity after the update
 
 
 class StatsOut(BaseModel):
@@ -113,3 +122,80 @@ class StatsOut(BaseModel):
     reconciliations_by_status: dict[str, int]
     reconciliations_by_contradiction: dict[str, int]
     data_disclosure: str = "All data in this system is synthetic."
+
+
+# ------------------------------------------------------- investigations ----
+class QueueOut(BaseModel):
+    """What would be investigated next, and how many undecided items were filtered out."""
+    funnel: dict[str, dict[str, int]]
+    cases: list[CaseOut]
+
+
+class InvestigationRequest(BaseModel):
+    kind: str = Field(pattern="^(identity|claim)$")
+    entity_a: Optional[int] = None
+    entity_b: Optional[int] = None
+    reconciliation_id: Optional[int] = None
+
+
+class InvestigationOut(BaseModel):
+    id: int
+    kind: str
+    subject: dict
+    adapter: str
+    model: Optional[str]
+    scripted: bool                    # True = scripted test adapter. NOT a model. Show this in the UI.
+    status: str                       # running | completed
+    termination: Optional[str]        # why the loop stopped
+    outcome: Optional[str]            # applied | rejected | abstained | failed
+    proposal: Optional[dict]          # what the agent asked for, with its cited quotes
+    validation: Optional[dict]        # the verifier's checks, one by one
+    steps: int
+    tool_calls: int
+    input_tokens: int
+    output_tokens: int
+    cost_usd: Optional[float]         # estimate from list prices; null for scripted runs
+    latency_ms: Optional[int]
+    started_at: datetime
+    finished_at: Optional[datetime]
+
+
+class InvestigationEventOut(BaseModel):
+    """One step of an investigation. Poll with ?after=<last seq> to follow a run."""
+    seq: int
+    type: str    # case_opened | model_turn | tool_result | model_error | proposal | terminated | validation | outcome
+    payload: dict
+    at: datetime
+
+
+class InvestigationAvailability(BaseModel):
+    available: bool
+    adapter: Optional[str] = None
+    model: Optional[str] = None
+    scripted: Optional[bool] = None
+    reason: Optional[str] = None      # why not, when unavailable
+
+
+class GraphNode(BaseModel):
+    id: str                           # 'record:12' | 'value:88' | 'entity:7'
+    type: str                         # record | value | entity
+    label: str
+    data: dict
+
+
+class GraphEdge(BaseModel):
+    source: str
+    target: str
+    type: str                         # match | possible | conflict | asserts | verified_link
+    data: dict
+
+
+class GraphOut(BaseModel):
+    """Everything that explains one entity, as nodes and edges:
+    records --match/possible/conflict--> records   (why they are, or are not, together)
+    records --asserts--> values                    (each claim, with its exact quote and span)
+    records --verified_link--> records             (relationships established by investigations)
+    """
+    entity_id: int
+    nodes: list[GraphNode]
+    edges: list[GraphEdge]

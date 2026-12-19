@@ -1,17 +1,32 @@
 """HTTP API. Thin: every endpoint is a call into pipeline.py or queries.py."""
 from __future__ import annotations
 
-from typing import Iterator, Optional
+import logging
+from dataclasses import asdict
+from typing import Callable, Iterator, Optional
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 
 from . import pipeline, queries
-from .models import (EntityOut, EntitySummary, IngestResult, ReconciliationOut, RecordIn,
-                     RecordOut, StatsOut)
+from .investigate import service as investigations
+from .investigate.adapters.anthropic_adapter import AnthropicAdapter
+from .investigate.types import AdapterUnavailable, Case, ModelAdapter
+from .models import (CaseOut, EntityOut, EntitySummary, GraphOut, IngestResult,
+                     InvestigationAvailability, InvestigationEventOut, InvestigationOut,
+                     InvestigationRequest, QueueOut, ReconciliationOut, RecordIn, RecordOut,
+                     StatsOut)
+
+log = logging.getLogger("resolve.api")
 
 
-def create_app(database_url: str) -> FastAPI:
+def create_app(database_url: str,
+               adapter_factory: Callable[[], ModelAdapter] = AnthropicAdapter.from_environment
+               ) -> FastAPI:
+    """`adapter_factory` returns the model adapter for investigations. The default
+    needs real credentials and raises AdapterUnavailable without them; tests pass
+    a scripted adapter (and every result is then labelled scripted)."""
     app = FastAPI(
         title="Resolve",
         description="Entity resolution and evidence reconciliation. "
@@ -31,6 +46,8 @@ def create_app(database_url: str) -> FastAPI:
         """Ingest one document. Idempotent on (source_system, external_id)."""
         result = pipeline.ingest_incremental(conn, record)
         result["reconciliations"] = queries.entity_reconciliations(conn, result["entity_id"])
+        result["open_cases"] = [asdict(c) for c in
+                                investigations.cases_for_entity(conn, result["entity_id"])]
         return result
 
     @app.get("/entities", response_model=list[EntitySummary])
@@ -69,5 +86,91 @@ def create_app(database_url: str) -> FastAPI:
     @app.get("/stats", response_model=StatsOut)
     def get_stats(conn: psycopg.Connection = Depends(db)):
         return queries.stats(conn)
+
+    @app.get("/entities/{entity_id}/graph", response_model=GraphOut)
+    def get_entity_graph(entity_id: int, conn: psycopg.Connection = Depends(db)):
+        """Records, values and the evidence relationships between them."""
+        graph = queries.entity_graph(conn, entity_id)
+        if graph is None:
+            raise HTTPException(404, "entity not found")
+        return graph
+
+    # ------------------------------------------------------ investigations --
+    def unavailable(error: Exception) -> JSONResponse:
+        return JSONResponse(status_code=503, content={
+            "error": "investigation_unavailable", "detail": str(error)})
+
+    @app.get("/investigations/availability", response_model=InvestigationAvailability)
+    def investigation_availability():
+        """Is a model configured? Nothing is simulated when it is not."""
+        try:
+            adapter = adapter_factory()
+        except AdapterUnavailable as error:
+            return InvestigationAvailability(available=False, reason=str(error))
+        return InvestigationAvailability(available=True, adapter=adapter.name,
+                                         model=adapter.model, scripted=adapter.scripted)
+
+    @app.get("/investigations/queue", response_model=QueueOut)
+    def investigation_queue(limit: int = Query(20, le=200),
+                            conn: psycopg.Connection = Depends(db)):
+        """The cases selected for investigation, and the funnel that selected them."""
+        identity, identity_funnel = investigations.select_identity_cases(conn, limit)
+        claims, claim_funnel = investigations.select_claim_cases(conn, limit)
+        return QueueOut(funnel={"identity": identity_funnel, "claim": claim_funnel},
+                        cases=[CaseOut(**asdict(c)) for c in identity + claims])
+
+    @app.post("/investigations", response_model=InvestigationOut, status_code=202,
+              responses={503: {"description": "No model credentials: investigation_unavailable"}})
+    def start_investigation(body: InvestigationRequest, background: BackgroundTasks,
+                            conn: psycopg.Connection = Depends(db)):
+        """Start one investigation. Returns at once; follow it with
+        GET /investigations/{id}/events?after=<seq>."""
+        case = Case(body.kind, body.entity_a if body.entity_a is not None else 0,
+                    body.entity_b, body.reconciliation_id)
+        if body.kind == "claim" and body.reconciliation_id is not None:
+            row = conn.execute("SELECT entity_id FROM reconciliations WHERE id = %s",
+                               (body.reconciliation_id,)).fetchone()
+            case = Case("claim", row[0] if row else 0, None, body.reconciliation_id)
+        problem = investigations.validate_case(conn, case)
+        if problem:
+            raise HTTPException(404 if "not found" in problem else 422, problem)
+        try:
+            adapter = adapter_factory()
+        except AdapterUnavailable as error:
+            return unavailable(error)
+        investigation_id = investigations.open_investigation(conn, case, adapter)
+
+        def run() -> None:
+            with psycopg.connect(app.state.database_url) as worker:
+                try:
+                    investigations.investigate(worker, case, adapter,
+                                               investigation_id=investigation_id)
+                except Exception:              # already recorded on the investigation row
+                    log.exception("investigation %s failed", investigation_id)
+
+        background.add_task(run)
+        return investigations.get_investigation(conn, investigation_id)
+
+    @app.get("/investigations", response_model=list[InvestigationOut])
+    def list_investigations(limit: int = Query(50, le=500), offset: int = 0,
+                            conn: psycopg.Connection = Depends(db)):
+        return investigations.list_investigations(conn, limit, offset)
+
+    @app.get("/investigations/{investigation_id}", response_model=InvestigationOut)
+    def get_investigation(investigation_id: int, conn: psycopg.Connection = Depends(db)):
+        investigation = investigations.get_investigation(conn, investigation_id)
+        if investigation is None:
+            raise HTTPException(404, "investigation not found")
+        return investigation
+
+    @app.get("/investigations/{investigation_id}/events",
+             response_model=list[InvestigationEventOut])
+    def get_investigation_events(investigation_id: int, after: int = 0,
+                                 conn: psycopg.Connection = Depends(db)):
+        """The execution trace. Events are stored as the run proceeds, so polling
+        with ?after=<last seq seen> streams a live investigation."""
+        if investigations.get_investigation(conn, investigation_id) is None:
+            raise HTTPException(404, "investigation not found")
+        return investigations.get_events(conn, investigation_id, after)
 
     return app

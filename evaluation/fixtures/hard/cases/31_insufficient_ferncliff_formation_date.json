@@ -1,0 +1,107 @@
+{
+  "case_id": "31_insufficient_ferncliff_formation_date",
+  "category": "insufficient_evidence",
+  "description": "The applicant writes the incorporation date as 6/2/2015; the company's own counsel writes 02/06/2015. Each cites the articles. No registry record is in the file, so February 6 versus June 2 cannot be settled.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "application",
+      "source_system": "loan_portal_v3",
+      "document_date": "2025-06-04",
+      "raw_text": "ONLINE BUSINESS CREDIT APPLICATION — Submission #A-229038\nSection 1. Business\n  Business legal name: Ferncliff Tool & Die, Inc.\n  Tax ID number: 61-1750294\n  Street address: 3811 Crittenden Works Dr\n  City: Louisville   State: KY   ZIP: 40209\n  Primary phone: (502) 555-0193\n  Date business started: 6/2/2015\n  Entity type: Corporation\nSection 2. Request\n  Amount: $350,000\n  Use of funds: wire EDM machine and tooling\nSection 3. Tell us about your business\n  Progressive dies and fixtures for appliance and automotive suppliers. The incorporation date above is off the stamped articles in our minute book."
+    },
+    {
+      "ref": "r2",
+      "source_type": "correspondence",
+      "source_system": "email_gateway",
+      "document_date": "2025-06-11",
+      "raw_text": "From: Priscilla Nakagawa <pnakagawa@hargettlaw.example>\nTo: Business Lending Documentation\nDate: Wed, 11 Jun 2025 14:07\nSubject: Ferncliff Tool & Die, Inc. - entity documents\n\nHello,\n\nMr. Hargett asked me to respond to your request on behalf of our client Ferncliff Tool & Die, Inc. (EIN 61-1750294), 3811 Crittenden Works Dr, Louisville, KY 40209.\n\nPer the copy of the articles in our file, the corporation was incorporated in Kentucky on 02/06/2015. We have ordered a certificate of existence from the Secretary of State and will forward it when it arrives, usually within two weeks.\n\nThe corporation's officers are unchanged from the 2024 annual report.\n\nPriscilla Nakagawa\nParalegal, Hargett Law Office"
+    },
+    {
+      "ref": "r3",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-05-29",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 05-29-2025\nForm Number: 1120-S\nTax Period Ending: Dec. 31, 2024\nTaxpayer Identification Number: 61-1750294\nFERNCLIFF TOOL & DIE INC\n3811 CRITTENDEN WORKS DR\nLOUISVILLE, KY 40209\nGross receipts or sales: $2,115,480.00\nOrdinary business income: $164,227.00"
+    },
+    {
+      "ref": "r4",
+      "source_type": "directory",
+      "source_system": "localpages_feed",
+      "document_date": "2025-03-30",
+      "raw_text": "LISTING RECORD\nname: Ferncliff Tool & Die\ncategory: Tool & Die Makers; Machine Shops\nstreet: 3811 Crittenden Works Dr\ncity_state_zip: Louisville, KY 40209\nphone: (502) 555-0193\nhours: Mon-Fri 6-4:30\ndescription: Founded 2015. Progressive dies, jigs and fixtures, wire EDM.\nowner_verified: yes (2024-11)"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "day_month_conflict_between_two_self_reports",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Date business started: 6/2/2015"
+          },
+          {
+            "ref": "r1",
+            "quote": "The incorporation date above is off the stamped articles in our minute book."
+          },
+          {
+            "ref": "r2",
+            "quote": "Per the copy of the articles in our file, the corporation was incorporated in Kentucky on 02/06/2015."
+          },
+          {
+            "ref": "r4",
+            "quote": "description: Founded 2015. Progressive dies, jigs and fixtures, wire EDM."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 2115480,
+        "scenario": "plain_fact",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Gross receipts or sales: $2,115,480.00"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "3811",
+          "zip": "40209"
+        },
+        "scenario": "plain_fact",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "3811 CRITTENDEN WORKS DR"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

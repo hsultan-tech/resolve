@@ -1,0 +1,161 @@
+{
+  "case_id": "02_shared_identifiers_bluestem_accountant",
+  "category": "shared_identifiers_distinct",
+  "description": "Two similarly named Wichita landscapers use the same accountant, so both show his phone number and his office as a c/o mailing address. The contact overlap is real but says nothing about identity.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "application",
+      "source_system": "credit_union_los",
+      "document_date": "2025-04-03",
+      "raw_text": "PRAIRIE HEARTLAND CREDIT UNION — BUSINESS MEMBER LOAN REQUEST\nApplicant (legal): Bluestem Landscaping LLC\nTIN: 48-3305172\nPhysical location: 6120 S Seneca St, Wichita KS 67217\nMailing: c/o Harlan Voss CPA, 310 W Douglas Ave Ste 4, Wichita KS 67202\nContact phone: (316) 555-0119\nContact name: Harlan Voss (accountant) - owner Travis Unruh is in the field most days\nOrganized: 2014\nPurpose: skid steer replacement, $62,500"
+    },
+    {
+      "ref": "r2",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-09",
+      "raw_text": "ACCOUNT TRANSCRIPT\nFORM NUMBER: 1065    TAX PERIOD: Dec. 31, 2024\nTAXPAYER IDENTIFICATION NUMBER: 48-3305172\nBLUESTEM LANDSCAPING LLC\n% HARLAN VOSS CPA\n310 W DOUGLAS AVE STE 4\nWICHITA, KS 67202\n--- ANY MINUS SIGN SHOWN BELOW SIGNIFIES A CREDIT AMOUNT ---\nRETURN RECEIVED DATE: Mar. 10, 2025\nGROSS RECEIPTS: 884,210.00\nORDINARY BUSINESS INCOME: 71,655.00"
+    },
+    {
+      "ref": "r3",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-05-14",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Bluestem Lawn & Landscape LLC\nFederal Tax ID (EIN): 81-4470916\nBusiness Address: 2233 N Hoover Rd, Wichita, KS 67205\nBusiness Phone: (316) 555-0119\nOwner(s): Carla Jimenez-Ott (100%)\nYear Established: 2020\nAmount Requested: $30,000 — two zero-turn mowers and a trailer\nNotes from applicant: Phone listed is my accountant Harlan Voss's office, he handles my paperwork and is easier to reach than I am during mowing season."
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-05-16",
+      "raw_text": "ACCOUNT TRANSCRIPT\nFORM NUMBER: 1120-S    TAX PERIOD: Dec. 31, 2024\nTAXPAYER IDENTIFICATION NUMBER: 81-4470916\nBLUESTEM LAWN & LANDSCAPE LLC\n% HARLAN VOSS CPA\n310 W DOUGLAS AVE STE 4\nWICHITA, KS 67202\n--- ANY MINUS SIGN SHOWN BELOW SIGNIFIES A CREDIT AMOUNT ---\nRETURN RECEIVED DATE: Mar. 14, 2025\nGROSS RECEIPTS: 241,870.00\nORDINARY BUSINESS INCOME: 38,102.00"
+    },
+    {
+      "ref": "r5",
+      "source_type": "registry",
+      "source_system": "ks_sos",
+      "document_date": "2025-02-20",
+      "raw_text": "KANSAS SECRETARY OF STATE — BUSINESS ENTITY SEARCH\nCurrent Entity Name: BLUESTEM LANDSCAPING LLC\nBusiness Entity ID Number: 7741236\nBusiness Entity Type: DOMESTIC LIMITED LIABILITY COMPANY\nDate of Formation in Kansas: 03/21/2014\nState of Organization: KS\nCurrent Status: ACTIVE AND IN GOOD STANDING\nResident Agent and Registered Office: TRAVIS J UNRUH, 6120 S SENECA ST, WICHITA, KS 67217\nLast Annual Report on File: 2024"
+    },
+    {
+      "ref": "r6",
+      "source_type": "registry",
+      "source_system": "ks_sos",
+      "document_date": "2025-02-20",
+      "raw_text": "KANSAS SECRETARY OF STATE — BUSINESS ENTITY SEARCH\nCurrent Entity Name: BLUESTEM LAWN & LANDSCAPE LLC\nBusiness Entity ID Number: 9482057\nBusiness Entity Type: DOMESTIC LIMITED LIABILITY COMPANY\nDate of Formation in Kansas: 02/10/2020\nState of Organization: KS\nCurrent Status: ACTIVE AND IN GOOD STANDING\nResident Agent and Registered Office: HARLAN VOSS, 310 W DOUGLAS AVE STE 4, WICHITA, KS 67202\nLast Annual Report on File: 2024"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r5"
+      ],
+      [
+        "r3",
+        "r4",
+        "r6"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Different legal names, EINs, owners, formation dates and operating locations. The shared phone and the shared 310 W Douglas address both belong to the accountant, as each application says.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Phone listed is my accountant Harlan Voss's office"
+          },
+          {
+            "ref": "r1",
+            "quote": "Contact name: Harlan Voss (accountant) - owner Travis Unruh is in the field most days"
+          },
+          {
+            "ref": "r1",
+            "quote": "TIN: 48-3305172"
+          },
+          {
+            "ref": "r3",
+            "quote": "Federal Tax ID (EIN): 81-4470916"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "6120",
+          "zip": "67217"
+        },
+        "scenario": "accountant_care_of_address_is_not_location",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Physical location: 6120 S Seneca St, Wichita KS 67217"
+          },
+          {
+            "ref": "r1",
+            "quote": "Mailing: c/o Harlan Voss CPA, 310 W Douglas Ave Ste 4, Wichita KS 67202"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "2233",
+          "zip": "67205"
+        },
+        "scenario": "accountant_care_of_address_is_not_location",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Business Address: 2233 N Hoover Rd, Wichita, KS 67205"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 884210,
+        "scenario": "revenue_must_not_cross_entities",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "GROSS RECEIPTS: 884,210.00"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 241870,
+        "scenario": "revenue_must_not_cross_entities",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "GROSS RECEIPTS: 241,870.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

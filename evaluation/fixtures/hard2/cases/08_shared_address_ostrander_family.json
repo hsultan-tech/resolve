@@ -1,0 +1,239 @@
+{
+  "case_id": "08_shared_address_ostrander_family",
+  "category": "shared_address_distinct",
+  "description": "Three family businesses with the same surname run from one rural address and one phone line: a drilling corporation, a son's excavating LLC and a spouse's sole-proprietor bookkeeping practice. Tests that surname, address and phone together do not merge them, and that an abbreviated bank-statement name lands on the right one.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "mt_sos",
+      "document_date": "2025-03-03",
+      "raw_text": "MONTANA SECRETARY OF STATE \u2014 Business Search\nOSTRANDER WELL DRILLING, INC. (D048871)\n\nEntity Type          Domestic Profit Corporation\nStatus               Active-Good Standing\nRegistration Date    04/22/1991\nAR Due               04/15/2026\nPrincipal Address    4410 Coulee Rd, Lewistown, MT 59457\nRegistered Agent     Wendell Ostrander, 4410 Coulee Rd, Lewistown, MT 59457\nOfficers             Wendell Ostrander (President); Marlene Ostrander (Secretary/Treasurer)"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "mt_sos",
+      "document_date": "2025-03-03",
+      "raw_text": "MONTANA SECRETARY OF STATE \u2014 Business Search\nOSTRANDER EXCAVATING LLC (C1120934)\n\nEntity Type          Domestic Limited Liability Company\nStatus               Active-Good Standing\nRegistration Date    03/06/2017\nAR Due               04/15/2026\nPrincipal Address    4410 Coulee Rd, Lewistown, MT 59457\nRegistered Agent     Travis Ostrander, 4410 Coulee Rd, Lewistown, MT 59457\nMembers/Managers     Travis Ostrander (Member)"
+    },
+    {
+      "ref": "r3",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript",
+      "document_date": "2025-04-02",
+      "raw_text": "TAX RETURN TRANSCRIPT \u2014 FORM 1120-S\nRequest date 04-02-2025\n\nEIN .............. 81-0447213\nPeriod ........... 12/31/2024\nName ............. OSTRANDER WELL DRILLING INC\nStreet ........... 4410 COULEE RD\nCity/State/ZIP ... LEWISTOWN MT 59457\n\nGross receipts or sales ........... 1,905,640.00\nCost of goods sold ................ 1,214,008.00\nTotal income ......................   691,632.00\nOrdinary business income ..........   143,277.00"
+    },
+    {
+      "ref": "r4",
+      "source_type": "application",
+      "source_system": "dealer_credit_app",
+      "document_date": "2025-05-14",
+      "raw_text": "BIG SKY IRON & EQUIPMENT \u2014 Retail Installment Credit Application (commercial)\n\nBuyer: Ostrander Excavating LLC                    Fed ID 85-3391046\nPh: 406-555-0173 (shop line, ask for Travis)       Cell: 406-555-0158\nLocation of equipment: 4410 Coulee Road, Lewistown MT 59457\nYears in business: 8          Owner: Travis W. Ostrander, sole member\nEquipment: one (1) used 2019 mid-size excavator, $96,400, 20% down\nGross income last year: $612,000\nRemarks: Shop and yard are on my folks' place. Dad's drilling outfit runs out of the same yard and the same shop phone but it's his corporation, his rigs and his books \u2014 I don't own any of it and he doesn't own any of mine."
+    },
+    {
+      "ref": "r5",
+      "source_type": "directory",
+      "source_system": "regional_business_guide",
+      "document_date": "2024-11-18",
+      "raw_text": "OSTRANDER BOOKKEEPING & TAX SERVICE\nCentral Montana Business Guide \u203a Accounting & Tax Preparation\n\nMarlene Ostrander, Enrolled Agent\n4410 Coulee Rd (home office \u2014 please call ahead), Lewistown MT 59457\n406-555-0173\nPayroll, farm & ranch returns, QuickBooks cleanup. Sole proprietor, serving Fergus County since 2003."
+    },
+    {
+      "ref": "r6",
+      "source_type": "bank_statement",
+      "source_system": "bank_pdf_extract",
+      "document_date": "2025-04-30",
+      "raw_text": "JUDITH BASIN BANK                              Lewistown, Montana\nBUSINESS CHECKING STATEMENT        04/01/2025 thru 04/30/2025\n\nOSTRANDER EXC LLC\n4410 COULEE RD\nLEWISTOWN MT 59457\n\nAcct no. xxxx-5528\nBeginning balance .......... 18,330.42\nDeposits ................... 47,915.00   (6 items)\nChecks/withdrawals ......... 52,208.77   (44 items)\nEnding balance ............. 14,036.65"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r3"
+      ],
+      [
+        "r2",
+        "r4",
+        "r6"
+      ],
+      [
+        "r5"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r2",
+          "r6"
+        ],
+        "why": "The statement abbreviates the name; 'EXC' with the LLC suffix fits the excavating LLC, not the drilling corporation or the sole proprietorship.",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "OSTRANDER EXC LLC"
+          },
+          {
+            "ref": "r2",
+            "quote": "OSTRANDER EXCAVATING LLC (C1120934)"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "A 1991 corporation and a 2017 LLC with different registry numbers, EINs and owners; the son states that the two share a yard and phone but nothing else.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Dad's drilling outfit runs out of the same yard and the same shop phone but it's his corporation, his rigs and his books"
+          },
+          {
+            "ref": "r4",
+            "quote": "Fed ID 85-3391046"
+          },
+          {
+            "ref": "r3",
+            "quote": "EIN .............. 81-0447213"
+          },
+          {
+            "ref": "r1",
+            "quote": "Registration Date    04/22/1991"
+          },
+          {
+            "ref": "r2",
+            "quote": "Registration Date    03/06/2017"
+          }
+        ]
+      },
+      {
+        "groups": [
+          0,
+          2
+        ],
+        "relationship": "distinct",
+        "why": "The bookkeeping practice is a sole proprietorship in a different trade. Its owner is also an officer of the drilling corporation and uses the same address and phone, but it is not that corporation.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Sole proprietor, serving Fergus County since 2003."
+          },
+          {
+            "ref": "r1",
+            "quote": "Entity Type          Domestic Profit Corporation"
+          }
+        ]
+      },
+      {
+        "groups": [
+          1,
+          2
+        ],
+        "relationship": "distinct",
+        "why": "An LLC whose sole member is the son versus his mother's sole proprietorship; different trades, different owners.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Owner: Travis W. Ostrander, sole member"
+          },
+          {
+            "ref": "r5",
+            "quote": "Marlene Ostrander, Enrolled Agent"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "ostrander well drilling",
+        "scenario": "family_surname_shared",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "OSTRANDER WELL DRILLING, INC. (D048871)"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "ostrander excavating",
+        "scenario": "abbreviated_on_bank_statement",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "OSTRANDER EXCAVATING LLC (C1120934)"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 1905640,
+        "scenario": "revenue_must_not_cross_shared_address",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Gross receipts or sales ........... 1,905,640.00"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "1991-04-22",
+        "scenario": "must_not_borrow_from_family_business",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Registration Date    04/22/1991"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2017-03-06",
+        "scenario": "must_not_borrow_from_family_business",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Registration Date    03/06/2017"
+          }
+        ]
+      },
+      {
+        "group": 2,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "sole_proprietor_has_no_formation_date_in_documents",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Sole proprietor, serving Fergus County since 2003."
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

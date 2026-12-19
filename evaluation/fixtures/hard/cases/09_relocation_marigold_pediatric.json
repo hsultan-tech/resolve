@@ -1,0 +1,116 @@
+{
+  "case_id": "09_relocation_marigold_pediatric",
+  "category": "relocation_no_shared_id",
+  "description": "A therapy clinic moved from New Haven to Hamden. The owner's email to loan servicing names the old suite; the new side has a new phone and no tax ID.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "ct_sots",
+      "document_date": "2021-02-02",
+      "raw_text": "CONNECTICUT SECRETARY OF THE STATE — BUSINESS INQUIRY\nBusiness Name: MARIGOLD PEDIATRIC THERAPY, LLC\nBusiness ID: 1348852\nStatus: Active\nDate Formed: 9/9/2020\nBusiness Type: LLC - Domestic\nBusiness Address: 52 WHITNEY AVE, SUITE 3B, NEW HAVEN, CT 06510\nMailing Address: 52 WHITNEY AVE, SUITE 3B, NEW HAVEN, CT 06510\nAnnual Report Due: 3/31/2021"
+    },
+    {
+      "ref": "r2",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2024-05-06",
+      "raw_text": "ACCOUNT TRANSCRIPT\nFORM NUMBER: 1065    TAX PERIOD: Dec. 31, 2023\nTAXPAYER IDENTIFICATION NUMBER: 85-2906617\nMARIGOLD PEDIATRIC THERAPY LLC\n52 WHITNEY AVE STE 3B\nNEW HAVEN, CT 06510\n--- ANY MINUS SIGN SHOWN BELOW SIGNIFIES A CREDIT AMOUNT ---\nRETURN RECEIVED DATE: Mar. 08, 2024\nGROSS RECEIPTS: 538,904.00\nORDINARY BUSINESS INCOME: 64,211.00"
+    },
+    {
+      "ref": "r3",
+      "source_type": "correspondence",
+      "source_system": "email_gateway",
+      "document_date": "2025-01-27",
+      "raw_text": "From: Odalys Brennan <odalys@marigoldpediatric.example>\nTo: Commercial Loan Servicing\nDate: Mon, 27 Jan 2025 09:14\nSubject: New address for Marigold Pediatric Therapy\n\nHi,\n\nQuick housekeeping note for our file. As of January 13 we are no longer in the 52 Whitney Ave suite in New Haven. The clinic is now at 1890 Dixwell Ave, Hamden, CT 06514, ground floor, with parking, which our families have been asking for since we opened.\n\nPlease send statements to Dixwell Ave going forward. The front desk number changed with the move too, it's below.\n\nThanks,\nOdalys Brennan, OTR/L\nOwner, Marigold Pediatric Therapy, LLC\n1890 Dixwell Ave, Hamden, CT 06514\n(203) 555-0148"
+    },
+    {
+      "ref": "r4",
+      "source_type": "directory",
+      "source_system": "localpages_feed",
+      "document_date": "2025-04-11",
+      "raw_text": "LISTING RECORD\nname: Marigold Pediatric Therapy\ncategory: Occupational Therapists; Speech Therapists\nstreet: 1890 Dixwell Ave\ncity_state_zip: Hamden, CT 06514\nphone: (203) 555-0148\nhours: Mon-Thu 8-6, Fri 8-2\nowner_verified: yes (2025-02)"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r3"
+        ],
+        "why": "The owner's email says the clinic left the 52 Whitney Ave suite in New Haven, which is the registry address, and gives the Hamden address as the new location.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "As of January 13 we are no longer in the 52 Whitney Ave suite in New Haven."
+          },
+          {
+            "ref": "r1",
+            "quote": "Business Address: 52 WHITNEY AVE, SUITE 3B, NEW HAVEN, CT 06510"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r2",
+          "r3"
+        ],
+        "why": "The transcript address is the former suite named in the email; same legal name.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "As of January 13 we are no longer in the 52 Whitney Ave suite in New Haven."
+          },
+          {
+            "ref": "r2",
+            "quote": "52 WHITNEY AVE STE 3B"
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "1890",
+          "zip": "06514"
+        },
+        "scenario": "relocation",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "The clinic is now at 1890 Dixwell Ave, Hamden, CT 06514, ground floor, with parking, which our families have been asking for since we opened."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 538904,
+        "scenario": "revenue_on_old_address_document",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "GROSS RECEIPTS: 538,904.00"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

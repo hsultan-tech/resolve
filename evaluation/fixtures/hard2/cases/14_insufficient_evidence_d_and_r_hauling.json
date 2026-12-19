@@ -1,0 +1,238 @@
+{
+  "case_id": "14_insufficient_evidence_d_and_r_hauling",
+  "category": "insufficient_evidence",
+  "description": "Two separately chartered hauling companies in neighbouring towns both go by the same initials-based short name. A bank statement in that short name, mailed to a P.O. box in a third town, carries no identifier, suffix, person or street address. Tests that the statement is not assigned to either company and its figures are not used for either.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "la_sos",
+      "document_date": "2025-02-25",
+      "raw_text": "Louisiana Secretary of State \u2014 Commercial Division \u2014 business filings search\n\nName                    Type                         City         Status\nD & R HAULING, LLC      Limited Liability Company    LAFAYETTE    Active\n\nCharter Number:        41288306K\nRegistration Date:     6/12/2014\nDomicile Address:      1907 MOSS ST, LAFAYETTE, LA 70501\nMailing Address:       1907 MOSS ST, LAFAYETTE, LA 70501\nAnnual Report Status:  In Good Standing        Last Report Filed: 6/3/2024\nRegistered Agent(s):   DARNELL ROBICHAUX, 1907 MOSS ST, LAFAYETTE, LA 70501\nOfficer(s):            DARNELL ROBICHAUX \u2014 Manager"
+    },
+    {
+      "ref": "r2",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript",
+      "document_date": "2025-04-10",
+      "raw_text": "Tax Return Transcript\nRequest Date: 04-10-2025        Form Number: 1120-S        Tax Period: Dec. 31, 2024\nTaxpayer Identification Number: 46-5127793\n\nD & R HAULING LLC\n1907 MOSS ST\nLAFAYETTE, LA 70501\n\nGross receipts or sales: $688,254.00\nCost of goods sold: $0.00\nTotal income (loss): $688,254.00\nTotal deductions: $641,090.00\nOrdinary business income (loss): $47,164.00"
+    },
+    {
+      "ref": "r3",
+      "source_type": "bank_statement",
+      "source_system": "bank_pdf_extract",
+      "document_date": "2025-03-31",
+      "raw_text": "ACADIANA FIRST BANK\nSTATEMENT OF ACCOUNT \u2014 SMALL BUSINESS CHECKING\n\nD AND R HAULING\nPO BOX 3391\nYOUNGSVILLE LA 70592\n\nStatement period 03/01/2025 to 03/31/2025        Account ******8842\nBeginning balance ............ $6,208.11\nDeposits & other credits ..... $44,370.00\nChecks & other debits ........ $41,925.63\nEnding balance ............... $8,652.48"
+    },
+    {
+      "ref": "r4",
+      "source_type": "directory",
+      "source_system": "web_listing_scrape",
+      "document_date": "2025-01-09",
+      "raw_text": "D&R Hauling\nBroussard, LA \u00b7 Dump truck service / excavating contractor\n118 Garber Rd, Broussard, LA 70518\n(337) 555-0167\nDirt, sand and limestone delivered. House pads, driveways, pond digging.\nOwner: Dwayne Richard"
+    },
+    {
+      "ref": "r5",
+      "source_type": "registry",
+      "source_system": "la_sos",
+      "document_date": "2025-02-25",
+      "raw_text": "Louisiana Secretary of State \u2014 Commercial Division \u2014 business filings search\n\nName                                Type                         City         Status\nD&R HAULING & DIRT WORK, LLC        Limited Liability Company    BROUSSARD    Active\n\nCharter Number:        44710952K\nRegistration Date:     9/21/2020\nDomicile Address:      118 GARBER RD, BROUSSARD, LA 70518\nMailing Address:       PO BOX 771, BROUSSARD, LA 70518\nAnnual Report Status:  In Good Standing        Last Report Filed: 9/9/2024\nRegistered Agent(s):   DWAYNE RICHARD, 118 GARBER RD, BROUSSARD, LA 70518\nOfficer(s):            DWAYNE RICHARD \u2014 Member; RHONDA RICHARD \u2014 Member"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2"
+      ],
+      [
+        "r4",
+        "r5"
+      ],
+      [
+        "r3"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r4",
+          "r5"
+        ],
+        "why": "The listing uses the short trade name only; the Garber Rd address and the owner's name are those of the Broussard LLC, not the Lafayette one.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "118 Garber Rd, Broussard, LA 70518"
+          },
+          {
+            "ref": "r4",
+            "quote": "Owner: Dwayne Richard"
+          },
+          {
+            "ref": "r5",
+            "quote": "Registered Agent(s):   DWAYNE RICHARD, 118 GARBER RD, BROUSSARD, LA 70518"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Two charters with different numbers, registration dates, domicile addresses, agents and officers.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Charter Number:        41288306K"
+          },
+          {
+            "ref": "r5",
+            "quote": "Charter Number:        44710952K"
+          },
+          {
+            "ref": "r1",
+            "quote": "Officer(s):            DARNELL ROBICHAUX \u2014 Manager"
+          },
+          {
+            "ref": "r5",
+            "quote": "Officer(s):            DWAYNE RICHARD \u2014 Member; RHONDA RICHARD \u2014 Member"
+          }
+        ]
+      },
+      {
+        "groups": [
+          0,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "The statement's name equals this LLC's name without the suffix, but the same short name is used by the Broussard company, and the P.O. box is in a town where neither company has an address. No identifier, person or street address ties it to either.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "D AND R HAULING"
+          },
+          {
+            "ref": "r3",
+            "quote": "YOUNGSVILLE LA 70592"
+          },
+          {
+            "ref": "r1",
+            "quote": "Mailing Address:       1907 MOSS ST, LAFAYETTE, LA 70501"
+          }
+        ]
+      },
+      {
+        "groups": [
+          1,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "The Broussard company trades as 'D&R Hauling', which also fits the statement, but its mailing address is a different P.O. box in a different town and nothing else connects them.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "D AND R HAULING"
+          },
+          {
+            "ref": "r5",
+            "quote": "Mailing Address:       PO BOX 771, BROUSSARD, LA 70518"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "d and r hauling",
+        "scenario": "short_name_shared_with_another_company",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "D & R HAULING LLC"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "d and r hauling and dirt work",
+        "scenario": "listing_shortens_the_legal_name",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "D&R HAULING & DIRT WORK, LLC"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 688254,
+        "scenario": "transcript_revenue",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Gross receipts or sales: $688,254.00"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "no_revenue_source_and_unattributable_bank_statement",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Deposits & other credits ..... $44,370.00"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2020-09-21",
+        "scenario": "must_not_borrow_from_namesake",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Registration Date:     9/21/2020"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "1907",
+          "zip": "70501"
+        },
+        "scenario": "unattributed_po_box_must_not_replace_address",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Domicile Address:      1907 MOSS ST, LAFAYETTE, LA 70501"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

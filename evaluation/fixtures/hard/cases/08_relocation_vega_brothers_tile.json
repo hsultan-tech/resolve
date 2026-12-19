@@ -1,0 +1,112 @@
+{
+  "case_id": "08_relocation_vega_brothers_tile",
+  "category": "relocation_no_shared_id",
+  "description": "A tile contractor moved from Phoenix to Tempe. The EIN and phone exist only on the old-address application and listing; the link is a document-history line in a later registry printout.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2022-09-08",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Vega Brothers Tile & Stone LLC\nFederal Tax ID (EIN): 86-1175093\nBusiness Address: 4117 W Clarendon Ave, Phoenix, AZ 85019\nBusiness Phone: (602) 555-0109\nOwner(s): Hector Vega (50%), Ruben Vega (50%)\nYear Established: 2017\nAmount Requested: $45,000 — wet saws and a box truck\nNotes from applicant: Seasonal slowdown in summer, we repay from fall remodel jobs."
+    },
+    {
+      "ref": "r2",
+      "source_type": "directory",
+      "source_system": "web_scrape_v2",
+      "document_date": "2023-03-15",
+      "raw_text": "Vega Brothers Tile & Stone\nTile Contractors - Countertops\n4117 W Clarendon Ave, Phoenix, AZ 85019\n(602) 555-0109\nHours: Mon-Sat 7am-4pm\n\"Showers, backsplashes, natural stone. ROC licensed, bonded and insured.\""
+    },
+    {
+      "ref": "r3",
+      "source_type": "registry",
+      "source_system": "az_acc",
+      "document_date": "2025-04-07",
+      "raw_text": "ARIZONA CORPORATION COMMISSION — eCorp Entity Information\nEntity Name: VEGA BROTHERS TILE & STONE LLC\nEntity ID: L21930467\nEntity Type: Domestic LLC\nEntity Status: Active\nFormation Date: 4/26/2017\nApproval Date: 5/2/2017\nKnown Place of Business: 915 S 52ND ST, TEMPE, AZ 85281\nStatutory Agent: CACTUS WREN REGISTERED AGENTS LLC, 3101 N SAGUARO CENTER DR STE 880, PHOENIX, AZ 85012\nDocument History:\n  03/11/2025  Statement of Change - known place of business changed from 4117 W CLARENDON AVE, PHOENIX, AZ 85019 to 915 S 52ND ST, TEMPE, AZ 85281\n  05/02/2017  Articles of Organization"
+    },
+    {
+      "ref": "r4",
+      "source_type": "bank_statement",
+      "source_system": "statement_ocr",
+      "document_date": "2025-05-31",
+      "raw_text": "SONORAN PLAINS BANK\nBusiness Checking Statement: May 1 - May 31, 2025\nVEGA BROTHERS TILE & STONE LLC\n915 S 52ND ST\nTEMPE AZ 85281\nAcct ****7720\nOpening balance     21,906.44\nDeposits (14)       58,310.00\nWithdrawals (39)    49,772.18\nClosing balance     30,444.26"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r3"
+        ],
+        "why": "The registry's document history records a change of the known place of business from the exact address on the 2022 application to the Tempe address.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "03/11/2025  Statement of Change - known place of business changed from 4117 W CLARENDON AVE, PHOENIX, AZ 85019 to 915 S 52ND ST, TEMPE, AZ 85281"
+          },
+          {
+            "ref": "r1",
+            "quote": "Business Address: 4117 W Clarendon Ave, Phoenix, AZ 85019"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r2",
+          "r3"
+        ],
+        "why": "The directory lists the former address named in the registry's statement of change.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "03/11/2025  Statement of Change - known place of business changed from 4117 W CLARENDON AVE, PHOENIX, AZ 85019 to 915 S 52ND ST, TEMPE, AZ 85281"
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "915",
+          "zip": "85281"
+        },
+        "scenario": "relocation",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Known Place of Business: 915 S 52ND ST, TEMPE, AZ 85281"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2017-04-26",
+        "scenario": "formation_vs_approval_date",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Formation Date: 4/26/2017"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

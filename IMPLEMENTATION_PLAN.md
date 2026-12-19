@@ -27,9 +27,9 @@ B. Generator + truth ─────┴──────────► C. Eval
 |---|---|---|---|
 | 0:00–0:15 | — | ✅ Architecture review, three docs | docs exist |
 | 0:15–1:30 | A + B | ✅ **Vertical slice**: ingest → match → reconcile → API with evidence, on a small synthetic set | `pytest` green against real PostgreSQL (65 tests) |
-| 1:30–2:15 | B + C | 🔜 Generator and evaluation CLI exist (✅, pulled forward). Still to do: harder negatives, free-text notes, court records | metrics JSON produced by a command |
+| 1:30–2:15 | B + C | ✅ Generator and evaluation CLI. ✅ 36 hand-written hard fixtures (free text, court records, injections) with a dev/test split and `evaluation/compare.py` | metrics JSON produced by a command |
 | 2:15–3:00 | A | ✅ Scale run to 550k records measured (pulled forward). ⬜ index review with `EXPLAIN`, trigram index for name search | measured table in the log |
-| 3:00–3:45 | D | ⬜ Investigation harness, tools, verifier gate, fake-LLM tests, real-LLM run if credentials exist | hallucinated-quote test rejects |
+| 3:00–3:45 | D | ✅ Investigation harness, 7 typed tools, verifier gate, injection guard, scripted + Anthropic adapters, API events. ⬜ **real-model run: not done, no credentials** | hallucinated-quote test rejects ✅; obeyed-injection test rejects ✅ |
 | 3:45–5:00 | E | ⬜ React + TypeScript investigation UI: queue, entity view, evidence spans highlighted in raw text | UI drives the live API |
 | 5:00–5:30 | A + C | ⬜ Threshold tuning on dev seed, report on held-out seed | both result sets logged |
 | 5:30–6:00 | all | ⬜ Hardening, README, demo walkthrough, known-limitations list | full test suite green |
@@ -70,3 +70,50 @@ not from the reconciliation rules. So the investigation harness should target
 `possible` match edges first and `UNRESOLVED` value conflicts second, and the
 generator must gain free-text clues ("formerly located at…") before any AI
 measurement is meaningful.
+
+## State after phase 2, and what is next
+
+Done and measured: see `ENGINEERING_LOG.md`, session 2. The open question the
+phase was meant to answer — does a real model add value over the deterministic
+baseline — is **still open**: no credentials were available. What is known:
+the verifier would allow recall 0.544 → 0.781 on held-out cases with zero false
+merges, and admits at most what the adversary arm shows.
+
+**Update, session 3 (2026-12-19).** The question is answered for one run on one
+small held-out sample: the live model raised recall 0.544 → 0.684 with zero
+false merges and no wrong decision in 26 investigations (~$1.90), and abstained
+on 14 truly-same pairs because prompt v1 demands more than the verifier does.
+Items 1, 3 (in progress) and 5 below are done; the order is now:
+
+a. **Validate prompt v2 without touching the old test split.** On dev first
+   (`evaluation.compare --split dev --live --prompt v1,v2`), then once on the
+   new held-out set (`--fixtures hard2 --split all --live --prompt v1,v2`).
+   Adopt v2 only if it adds recall with zero false merges on hard2.
+b. Repeat the live arm (3 runs) to get a spread; one run has no error bar.
+c. Item 2 (claim gate), then item 4 (extraction), each measured on hard2 or newer.
+d. Candidate generation: 1 of 19 split businesses never reached the queue.
+
+**Update after the first measurement on hard2** (scripted arms only): baseline
+recall 0.284, one deterministic false merge, and an oracle ceiling of 0.379.
+11 of 23 split businesses there have no candidate pair. So the order changes:
+the biggest loss is now extraction and candidate generation on unseen document
+styles, ahead of the prompt. Run (a) as planned because it is cheap, but expect
+a small effect on hard2. Then commission a third fixture set with its own dev
+portion, diagnose extraction and blocking on that dev portion only, and
+re-measure on hard2 once. The false merge needs a root cause before any recall work.
+
+Original list:
+
+1. **Run the live arm** (`evaluation.compare --split test --live`); record
+   precision, recall, false merges, abstentions, latency, tokens and estimated
+   cost next to the scripted brackets. Expect it to land between baseline and
+   oracle; anything outside that range is a bug.
+2. **Tighten the claim gate** (the one wrong value admitted): require the cited
+   source to be at least as authoritative for the attribute as the best source
+   behind the rejected candidates, and route accepted claim resolutions to human
+   review. Re-measure on new fixtures, not these.
+3. **New held-out fixtures by a different author** before any further engine
+   change; the current test split has now been looked at in aggregate.
+4. Extraction: registered-agent and care-of addresses are still read as business
+   addresses when they carry a business-address label.
+5. React UI over `/investigations/*` and `/entities/{id}/graph`.

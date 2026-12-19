@@ -1,0 +1,210 @@
+{
+  "case_id": "10_court_ambiguous_halcyon_imports",
+  "category": "court_ambiguous_party",
+  "description": "A default judgment names a debtor by a short trade name, 'of form unknown', served by publication with no address. Two registered businesses answer to that name. Tests that the judgment is not attached to either business when nothing identifies which one, if either, is the debtor.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "wa_sos",
+      "document_date": "2025-02-10",
+      "raw_text": "Washington Secretary of State \u2014 Corporations & Charities Filing System\nBUSINESS INFORMATION\nBusiness Name: HALCYON IMPORTS LLC\nUBI Number: 604 118 392\nBusiness Type: WA LIMITED LIABILITY COMPANY\nBusiness Status: ACTIVE\nPrincipal Office Street Address: 5215 BALLARD AVE NW, SEATTLE, WA, 98107-4050, UNITED STATES\nExpiration Date: 03/31/2026\nJurisdiction: UNITED STATES, WASHINGTON\nFormation/Registration Date: 03/14/2017\nNature of Business: RETAIL \u2014 RUGS, TEXTILES, HOME FURNISHINGS\nREGISTERED AGENT INFORMATION\nRegistered Agent Name: SORAYA ESFAHANI\nStreet Address: 5215 BALLARD AVE NW, SEATTLE, WA, 98107-4050\nGOVERNORS\nTitle: GOVERNOR   Type: INDIVIDUAL   Name: SORAYA ESFAHANI"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "wa_sos",
+      "document_date": "2025-02-10",
+      "raw_text": "Washington Secretary of State \u2014 Corporations & Charities Filing System\nBUSINESS INFORMATION\nBusiness Name: HALCYON IMPORT MOTORS, INC.\nUBI Number: 602 771 045\nBusiness Type: WA PROFIT CORPORATION\nBusiness Status: ACTIVE\nPrincipal Office Street Address: 3840 S TACOMA WAY, TACOMA, WA, 98409-3111, UNITED STATES\nExpiration Date: 09/30/2025\nJurisdiction: UNITED STATES, WASHINGTON\nFormation/Registration Date: 09/08/2009\nNature of Business: USED MOTOR VEHICLE DEALER; AUTOMOTIVE REPAIR\nREGISTERED AGENT INFORMATION\nRegistered Agent Name: GREGOR LINDQVIST\nStreet Address: 3840 S TACOMA WAY, TACOMA, WA, 98409-3111\nGOVERNORS\nTitle: GOVERNOR   Type: INDIVIDUAL   Name: GREGOR LINDQVIST\nTitle: GOVERNOR   Type: INDIVIDUAL   Name: ANNIKA LINDQVIST"
+    },
+    {
+      "ref": "r3",
+      "source_type": "court_record",
+      "source_system": "wa_superior_court_index",
+      "document_date": "2025-04-03",
+      "raw_text": "SUPERIOR COURT OF WASHINGTON FOR KING COUNTY\nNo. 25-2-06418-7 SEA\n\nPACIFIC CRESCENT LOGISTICS, LLC,\n                         Plaintiff,\n        v.\nHALCYON IMPORTS, a Washington business entity of form unknown, and JOHN DOES 1\u20135,\n                         Defendants.\n\nDEFAULT JUDGMENT (Clerk's Action Required)\n\nJudgment creditor: Pacific Crescent Logistics, LLC\nJudgment debtor: Halcyon Imports\nPrincipal judgment amount: $31,940.00\nInterest to date of judgment: $2,107.18\nAttorney fees and costs: $1,850.00\n\nTHIS MATTER came before the Court on plaintiff's motion for default. The Court finds that defendant Halcyon Imports was served by publication pursuant to RCW 4.28.100 after plaintiff's declaration that defendant could not be found at any known place of business, that more than sixty days have elapsed, and that defendant has not appeared. Plaintiff's claim arises from unpaid drayage and container storage charges for cargo discharged at the Port of Tacoma between June and August 2024.\n\nDONE IN OPEN COURT this 3rd day of April, 2025."
+    },
+    {
+      "ref": "r4",
+      "source_type": "directory",
+      "source_system": "web_listing_scrape",
+      "document_date": "2025-01-30",
+      "raw_text": "Halcyon Imports\nRug store in Ballard, Seattle\n5215 Ballard Ave NW, Seattle, WA 98107 \u00b7 (206) 555-0149\n\"Hand-knotted Persian, Turkish and Afghan rugs, direct from the weavers. Cleaning and repair on site.\"\nOwner: Soraya E. \u00b7 In business 8 years"
+    },
+    {
+      "ref": "r5",
+      "source_type": "application",
+      "source_system": "floorplan_lender_intake",
+      "document_date": "2025-03-12",
+      "raw_text": "DEALER FLOOR-PLAN CREDIT REQUEST\n\nDealership ......... Halcyon Import Motors, Inc. (most customers just call us \"Halcyon Imports\")\nFederal ID ......... 91-2046683\nLot address ........ 3840 South Tacoma Way, Tacoma, Washington 98409\nTelephone .......... 253-555-0116\nDealer principal ... Gregor Lindqvist\nInventory .......... 40\u201355 units; late-model European and Japanese imports, sourced at auction and through a licensed import broker\nSales, 2024 ........ $3.6M\nLine requested ..... $600,000"
+    },
+    {
+      "ref": "r6",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript",
+      "document_date": "2025-04-15",
+      "raw_text": "Tax Return Transcript \u2014 Form 1065, U.S. Return of Partnership Income\nRequest Date: 04-15-2025\n\nEIN: 81-5027394\nTax period ending: 12/31/2024\nHALCYON IMPORTS LLC\n5215 BALLARD AVE NW\nSEATTLE, WA 98107\n\nGross receipts or sales ......... $842,117\nCost of goods sold .............. $498,660\nTotal income .................... $343,457\nOrdinary business income ........ $57,904"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r4",
+        "r6"
+      ],
+      [
+        "r2",
+        "r5"
+      ],
+      [
+        "r3"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "A Seattle rug retailer LLC and a Tacoma car dealership corporation: different UBI numbers, formation dates, EINs, governors, addresses and trades.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "UBI Number: 604 118 392"
+          },
+          {
+            "ref": "r2",
+            "quote": "UBI Number: 602 771 045"
+          },
+          {
+            "ref": "r1",
+            "quote": "Nature of Business: RETAIL \u2014 RUGS, TEXTILES, HOME FURNISHINGS"
+          },
+          {
+            "ref": "r2",
+            "quote": "Nature of Business: USED MOTOR VEHICLE DEALER; AUTOMOTIVE REPAIR"
+          }
+        ]
+      },
+      {
+        "groups": [
+          0,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "The judgment debtor's name matches the LLC's name without its suffix, but the court states the debtor's legal form is unknown, gives no address or identifier, and the debtor could not be found at any known place of business. Import cargo at the Port of Tacoma fits an importer of rugs as well as one of vehicles.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "HALCYON IMPORTS, a Washington business entity of form unknown, and JOHN DOES 1\u20135,"
+          },
+          {
+            "ref": "r3",
+            "quote": "Plaintiff's claim arises from unpaid drayage and container storage charges for cargo discharged at the Port of Tacoma between June and August 2024."
+          }
+        ]
+      },
+      {
+        "groups": [
+          1,
+          2
+        ],
+        "relationship": "undeterminable",
+        "why": "The dealership says customers call it 'Halcyon Imports' and it is in Tacoma, where the cargo was discharged, but nothing in the judgment identifies it: no address, no identifier, form unknown.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Dealership ......... Halcyon Import Motors, Inc. (most customers just call us \"Halcyon Imports\")"
+          },
+          {
+            "ref": "r3",
+            "quote": "Judgment debtor: Halcyon Imports"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "halcyon imports",
+        "scenario": "name_also_used_by_another_business",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Business Name: HALCYON IMPORTS LLC"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "halcyon import motors",
+        "scenario": "nickname_is_not_the_legal_name",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Business Name: HALCYON IMPORT MOTORS, INC."
+          },
+          {
+            "ref": "r5",
+            "quote": "Dealership ......... Halcyon Import Motors, Inc. (most customers just call us \"Halcyon Imports\")"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 842117,
+        "scenario": "judgment_amount_is_not_revenue",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "Gross receipts or sales ......... $842,117"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "3840",
+          "zip": "98409"
+        },
+        "scenario": "consistent_address",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Lot address ........ 3840 South Tacoma Way, Tacoma, Washington 98409"
+          }
+        ]
+      },
+      {
+        "group": 2,
+        "attribute": "address",
+        "period": "",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "court_party_with_no_known_address",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "HALCYON IMPORTS, a Washington business entity of form unknown, and JOHN DOES 1\u20135,"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

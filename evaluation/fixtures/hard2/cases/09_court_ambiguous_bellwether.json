@@ -1,0 +1,186 @@
+{
+  "case_id": "09_court_ambiguous_bellwether",
+  "category": "court_ambiguous_party",
+  "description": "A debt suit names its defendant only by a truncated name that fits two differently located contractors. The docket's service entry identifies the registered agent and street served. Tests that the court record is attached to the right business using that detail, and not to the other or to both.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "nm_sos",
+      "document_date": "2025-01-27",
+      "raw_text": "New Mexico Secretary of State \u2014 Corporations and Business Services\nEntity Details\n\nEntity Name:                   BELLWETHER CONSTRUCTION GROUP, INC.\nBusiness ID#:                  2187443\nEntity Type:                   Domestic Profit Corporation\nStatus:                        Active\nStanding:                      Good Standing\nDate of Incorporation in NM:   10/01/2007\nPrincipal Place of Business:   3301 Candelaria Rd NE, Albuquerque, NM 87107\nRegistered Agent:              Ines M. Carvalho\nAgent Physical Address:        3301 Candelaria Rd NE, Albuquerque, NM 87107\nDirectors:                     Ines M. Carvalho; Paul Etsitty"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "nm_sos",
+      "document_date": "2025-01-27",
+      "raw_text": "New Mexico Secretary of State \u2014 Corporations and Business Services\nEntity Details\n\nEntity Name:                   BELLWETHER CONCRETE & MASONRY LLC\nBusiness ID#:                  5630918\nEntity Type:                   Domestic Limited Liability Company\nStatus:                        Active\nStanding:                      Good Standing\nDate of Organization in NM:    02/26/2019\nPrincipal Place of Business:   1466 Jackie Rd SE, Rio Rancho, NM 87124\nRegistered Agent:              Tobias Reyes\nAgent Physical Address:        1466 Jackie Rd SE, Rio Rancho, NM 87124\nOrganizer:                     Tobias Reyes"
+    },
+    {
+      "ref": "r3",
+      "source_type": "court_record",
+      "source_system": "nm_courts_case_lookup",
+      "document_date": "2025-03-19",
+      "raw_text": "STATE OF NEW MEXICO \u00b7 COUNTY OF BERNALILLO \u00b7 SECOND JUDICIAL DISTRICT COURT\nCase Detail \u2014 D-202-CV-2025-01874\nCaption: SANDIA CREST LUMBER SUPPLY CO. v. BELLWETHER CONSTR.\nCase type: Contract/Debt & Money Due        Filed: 02/11/2025        Judge: Hon. A. Trujillo-Baca\n\nPARTIES\n  Plaintiff   SANDIA CREST LUMBER SUPPLY CO.        Atty: R. Maestas\n  Defendant   BELLWETHER CONSTR.                    Atty: (none entered)\n\nREGISTER OF ACTIONS\n  02/11/2025  OPN: COMPLAINT \u2014 open account, framing lumber and trusses delivered May\u2013Sept 2024; amount claimed $48,216.77 plus interest\n  02/14/2025  SUMMONS ISSUED\n  02/27/2025  SUMMONS RETURN \u2014 served 02/24/2025 by process server upon I. Carvalho, registered agent for defendant, at 3301 Candelaria NE, Albuquerque\n  03/19/2025  NTC: NOTICE OF INTENT TO SEEK DEFAULT"
+    },
+    {
+      "ref": "r4",
+      "source_type": "application",
+      "source_system": "surety_agency_intake",
+      "document_date": "2025-04-08",
+      "raw_text": "Contractor Surety Bond Application \u2014 Rio Grande Surety Agency\n\nPrincipal (exact legal name): Bellwether Concrete & Masonry LLC\nNM CID license: 402257 (GS-16, GS-4)       FEIN: 84-2219650\nOffice: 1466 Jackie Road SE, Rio Rancho, New Mexico 87124       Tel 505-555-0134\nOwner: Tobias Reyes, 100%\nLargest job completed: $212,000 (retaining walls, Enchanted Hills subdivision)\nHave you, or any business you own, been sued in the last 5 years?   [ ] Yes   [X] No\nAre you related to or affiliated with any other contractor?          [ ] Yes   [X] No\nAnnual volume (2024): $740,000"
+    },
+    {
+      "ref": "r5",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript",
+      "document_date": "2025-04-21",
+      "raw_text": "United States Department of the Treasury \u2014 Internal Revenue Service\nReturn Transcript\n\nTIN 85-0397741 | FORM 1120 | TAX YEAR 2024 (period ending 12-31-2024)\nBELLWETHER CONSTRUCTION GROUP INC\n3301 CANDELARIA RD NE\nALBUQUERQUE NM 87107\n\nGross receipts or sales                 $6,318,904\nCost of goods sold                      $5,140,227\nGross profit                            $1,178,677\nTaxable income                          $201,356"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r3",
+        "r5"
+      ],
+      [
+        "r2",
+        "r4"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r3"
+        ],
+        "why": "The caption's truncated party name fits both contractors, but the summons was served on I. Carvalho as the defendant's registered agent at 3301 Candelaria NE, which is the agent and address of the construction corporation only.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "served 02/24/2025 by process server upon I. Carvalho, registered agent for defendant, at 3301 Candelaria NE, Albuquerque"
+          },
+          {
+            "ref": "r1",
+            "quote": "Registered Agent:              Ines M. Carvalho"
+          },
+          {
+            "ref": "r1",
+            "quote": "Agent Physical Address:        3301 Candelaria Rd NE, Albuquerque, NM 87107"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Different legal names, entity types, business IDs, formation dates, EINs, owners and cities; the masonry LLC declares no affiliation with any other contractor and no lawsuits.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Are you related to or affiliated with any other contractor?          [ ] Yes   [X] No"
+          },
+          {
+            "ref": "r1",
+            "quote": "Business ID#:                  2187443"
+          },
+          {
+            "ref": "r2",
+            "quote": "Business ID#:                  5630918"
+          },
+          {
+            "ref": "r4",
+            "quote": "FEIN: 84-2219650"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "bellwether construction group",
+        "scenario": "court_caption_truncates_name",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Entity Name:                   BELLWETHER CONSTRUCTION GROUP, INC."
+          },
+          {
+            "ref": "r3",
+            "quote": "Caption: SANDIA CREST LUMBER SUPPLY CO. v. BELLWETHER CONSTR."
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "bellwether concrete and masonry",
+        "scenario": "near_namesake",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Entity Name:                   BELLWETHER CONCRETE & MASONRY LLC"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 6318904,
+        "scenario": "amount_claimed_in_suit_is_not_revenue",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Gross receipts or sales                 $6,318,904"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "3301",
+          "zip": "87107"
+        },
+        "scenario": "court_record_gives_partial_address",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Principal Place of Business:   3301 Candelaria Rd NE, Albuquerque, NM 87107"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2019-02-26",
+        "scenario": "must_not_borrow_from_namesake",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Date of Organization in NM:    02/26/2019"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

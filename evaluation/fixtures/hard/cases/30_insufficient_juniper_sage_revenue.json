@@ -1,0 +1,112 @@
+{
+  "case_id": "30_insufficient_juniper_sage_revenue",
+  "category": "insufficient_evidence",
+  "description": "The FY2024 return has not been filed. The only FY2024 revenue figures are a self-reported dashboard number and deposits into one bank account, which disagree by more than $200,000. FY2023 is on the transcript and is easy to mistake for the current year.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-05-22",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Juniper & Sage Wellness Spa LLC\nFederal Tax ID (EIN): 85-0497713\nBusiness Address: 128 Old Pecos Way, Santa Fe, NM 87505\nBusiness Phone: (505) 555-0147\nOwner(s): Delphine Archuleta (100%)\nYear Established: 2019\nAnnual Gross Revenue (most recent year): $640,000\nAmount Requested: $80,000 — two treatment rooms and a sauna\nNotes from applicant: 2024 taxes are on extension, our bookkeeper left in January. The revenue number above is from our booking software's dashboard."
+    },
+    {
+      "ref": "r2",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-06-02",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 06-02-2025\nTaxpayer Identification Number: 85-0497713\nJUNIPER & SAGE WELLNESS SPA LLC\n128 OLD PECOS WAY\nSANTA FE, NM 87505\nForm Number: 1120-S   Tax Period Ending: Dec. 31, 2024\n  ** No record of return filed **\n  Extension of time to file (Form 7004) received Mar. 14, 2025; extended due date Sep. 15, 2025\nForm Number: 1120-S   Tax Period Ending: Dec. 31, 2023\n  Gross receipts or sales: $455,912.00\n  Ordinary business income: $31,740.00"
+    },
+    {
+      "ref": "r3",
+      "source_type": "bank_statement",
+      "source_system": "statement_ocr",
+      "document_date": "2025-01-10",
+      "raw_text": "SANGRE DE CRISTO FEDERAL CREDIT UNION\nBusiness Share Draft - Year-End Summary 2024\nJUNIPER & SAGE WELLNESS SPA LLC\n128 OLD PECOS WAY\nSANTA FE NM 87505\nThis summary covers account ending 2291 only.\nBalance 01/01/2024                       12,640.02\nTotal deposits and credits 2024         412,306.55\nTotal withdrawals and debits 2024       405,118.90\nBalance 12/31/2024                       19,827.67"
+    },
+    {
+      "ref": "r4",
+      "source_type": "registry",
+      "source_system": "nm_sos",
+      "document_date": "2025-05-23",
+      "raw_text": "NEW MEXICO SECRETARY OF STATE — CORPORATIONS AND BUSINESS SERVICES\nEntity Name: JUNIPER & SAGE WELLNESS SPA LLC\nBusiness ID#: 5847731\nEntity Type: Domestic Limited Liability Company\nStatus: Active\nStanding: Good Standing\nDate of Organization in NM: 08/26/2019\nPeriod of Duration: Perpetual\nPrincipal Place of Business in New Mexico: 128 Old Pecos Way, Santa Fe, NM 87505\nOrganizer: Delphine Archuleta"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "unfiled_return_self_report_vs_partial_bank_data",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Annual Gross Revenue (most recent year): $640,000"
+          },
+          {
+            "ref": "r1",
+            "quote": "The revenue number above is from our booking software's dashboard."
+          },
+          {
+            "ref": "r2",
+            "quote": "  ** No record of return filed **"
+          },
+          {
+            "ref": "r3",
+            "quote": "Total deposits and credits 2024         412,306.55"
+          },
+          {
+            "ref": "r3",
+            "quote": "This summary covers account ending 2291 only."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 455912,
+        "scenario": "prior_year_on_same_transcript",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "  Gross receipts or sales: $455,912.00"
+          },
+          {
+            "ref": "r2",
+            "quote": "Form Number: 1120-S   Tax Period Ending: Dec. 31, 2023"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2019-08-26",
+        "scenario": "plain_fact",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Date of Organization in NM: 08/26/2019"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

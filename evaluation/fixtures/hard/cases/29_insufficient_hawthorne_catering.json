@@ -1,0 +1,128 @@
+{
+  "case_id": "29_insufficient_hawthorne_catering",
+  "category": "insufficient_evidence",
+  "description": "A 'Hawthorne Catering LLC' registered in Kansas City, Missouri in 2018 and a 2025 applicant of the same name in Kansas City, Kansas might be one business that crossed the state line, or two. No identifier, person, phone or statement connects them.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "mo_sos",
+      "document_date": "2021-03-22",
+      "raw_text": "MISSOURI SECRETARY OF STATE — BUSINESS ENTITY DETAILS\nName: Hawthorne Catering LLC\nType: Limited Liability Company\nCharter No.: LC001588204\nDomesticity: Domestic\nHome State: MO\nStatus: Active\nDate Formed: 2/27/2018\nDuration: Perpetual\nRegistered Agent: Show-Me Registered Agents Inc., 221 Bolivar Sq, Jefferson City, MO 65101\nPrincipal Office Address: 3907 Summit Row, Kansas City, MO 64111\nPrinted: 03/22/2021"
+    },
+    {
+      "ref": "r2",
+      "source_type": "directory",
+      "source_system": "web_scrape_v2",
+      "document_date": "2024-09-18",
+      "raw_text": "Hawthorne Catering\nCaterers - Event Planning\n3907 Summit Row, Kansas City, MO 64111\n(816) 555-0129\nHours: not provided\nListing unclaimed.\nUser note (Jul 2024): \"This business may have closed.\" Not verified."
+    },
+    {
+      "ref": "r3",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-05-13",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Hawthorne Catering LLC\nFederal Tax ID (EIN): 93-2715508\nBusiness Address: 815 Minnesota Ave, Kansas City, KS 66101\nBusiness Phone: (913) 555-0161\nOwner(s): Renata Okoye (100%)\nYear Established:\nAmount Requested: $42,000 — commissary kitchen equipment and a refrigerated van\nNotes from applicant: Weddings and corporate events across the metro. Booked most weekends through October."
+    },
+    {
+      "ref": "r4",
+      "source_type": "bank_statement",
+      "source_system": "statement_ocr",
+      "document_date": "2025-04-30",
+      "raw_text": "KAW VALLEY COMMUNITY BANK\nBusiness Checking - 04/01/2025 to 04/30/2025\nHAWTHORNE CATERING LLC\n815 MINNESOTA AVE\nKANSAS CITY KS 66101\nAccount ending 2750\nBeginning balance     6,930.18\nDeposits (19)        37,415.00\nWithdrawals (44)     33,208.61\nEnding balance       11,136.57"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2"
+      ],
+      [
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "undeterminable",
+        "why": "Identical name and the same metro area, but different states, addresses and phones, no tax ID or person on the Missouri side, and no statement of a move, a start year or a state of organization on the Kansas side. Could be a relocation or an unrelated namesake.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Principal Office Address: 3907 Summit Row, Kansas City, MO 64111"
+          },
+          {
+            "ref": "r3",
+            "quote": "Business Address: 815 Minnesota Ave, Kansas City, KS 66101"
+          },
+          {
+            "ref": "r3",
+            "quote": "Year Established:"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "four_year_old_registry_vs_unverified_closure_report",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Status: Active"
+          },
+          {
+            "ref": "r1",
+            "quote": "Printed: 03/22/2021"
+          },
+          {
+            "ref": "r2",
+            "quote": "User note (Jul 2024): \"This business may have closed.\" Not verified."
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "815",
+          "zip": "66101"
+        },
+        "scenario": "plain_fact_must_not_absorb_other_set",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Business Address: 815 Minnesota Ave, Kansas City, KS 66101"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": false,
+        "true_value": null,
+        "scenario": "must_not_borrow_2018_date_from_possible_namesake",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Year Established:"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

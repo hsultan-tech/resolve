@@ -1,0 +1,120 @@
+{
+  "case_id": "11_relocation_sagebrush_vet_supply",
+  "category": "relocation_no_shared_id",
+  "description": "A distributor moved between Wyoming cities. The change-of-address letter mentions only 'eleven years in Casper' and never states the old street address; EIN is on the Casper side only, phone on the Cheyenne side only.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "wy_sos",
+      "document_date": "2024-02-08",
+      "raw_text": "WYOMING SECRETARY OF STATE — BUSINESS CENTER\nFiling Information\nName: Sagebrush Veterinary Supply, Inc.\nFiling ID: 2013-000648215\nType: Profit Corporation\nStatus: Active\nSub Status: Current\nInitial Filing: 09/17/2013\nStanding - Tax: Good\nPrincipal Office: 1502 E 2nd St, Casper, WY 82601\nMailing Address: PO Box 2290, Casper, WY 82602"
+    },
+    {
+      "ref": "r2",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2024-05-20",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 05-20-2024\nForm Number: 1120\nTax Period Ending: Dec. 31, 2023\nTaxpayer Identification Number: 46-3718852\nSAGEBRUSH VETERINARY SUPPLY INC\n1502 E 2ND ST\nCASPER, WY 82601\nGross receipts or sales: $3,206,771.00\nTotal income: $861,240.00\nTaxable income: $74,318.00"
+    },
+    {
+      "ref": "r3",
+      "source_type": "correspondence",
+      "source_system": "mailroom_scan",
+      "document_date": "2025-02-10",
+      "raw_text": "Sagebrush Veterinary Supply, Inc.\n4410 Dell Range Blvd, Cheyenne, WY 82009\nOffice (307) 555-0175\n\nFebruary 10, 2025\n\nRE: Change of address and updated insurance certificate\n\nDear Account Manager,\n\nAfter eleven years in Casper, we relocated our warehouse and offices to Cheyenne in January. Being at the I-25/I-80 junction cuts a day off most of our deliveries to the Front Range clinics. Our new address and office number are in the letterhead above; the Casper PO box will be closed at the end of March.\n\nAn updated certificate of insurance naming the new premises is enclosed.\n\nRegards,\nColleen Achterberg\nController"
+    },
+    {
+      "ref": "r4",
+      "source_type": "directory",
+      "source_system": "localpages_feed",
+      "document_date": "2025-05-14",
+      "raw_text": "LISTING RECORD\nname: Sagebrush Veterinary Supply\ncategory: Veterinary Equipment & Supplies; Wholesale\nstreet: 4410 Dell Range Blvd\ncity_state_zip: Cheyenne, WY 82009\nphone: (307) 555-0175\nhours: Mon-Fri 7-5\nowner_verified: no"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r3"
+        ],
+        "why": "Same distinctive legal name; the letter says the company relocated from Casper to Cheyenne after eleven years, consistent with a 2013 Casper filing, and mentions closing the Casper PO box the registry shows as mailing address.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "After eleven years in Casper, we relocated our warehouse and offices to Cheyenne in January."
+          },
+          {
+            "ref": "r1",
+            "quote": "Initial Filing: 09/17/2013"
+          },
+          {
+            "ref": "r1",
+            "quote": "Mailing Address: PO Box 2290, Casper, WY 82602"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r2",
+          "r3"
+        ],
+        "why": "The transcript's Casper address is the pre-move location described in the letter; same legal name.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "After eleven years in Casper, we relocated our warehouse and offices to Cheyenne in January."
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "4410",
+          "zip": "82009"
+        },
+        "scenario": "relocation_vague_notice",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "4410 Dell Range Blvd, Cheyenne, WY 82009"
+          },
+          {
+            "ref": "r3",
+            "quote": "After eleven years in Casper, we relocated our warehouse and offices to Cheyenne in January."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2013-09-17",
+        "scenario": "registry_date",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Initial Filing: 09/17/2013"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

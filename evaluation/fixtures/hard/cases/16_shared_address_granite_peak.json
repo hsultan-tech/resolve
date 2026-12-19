@@ -1,0 +1,173 @@
+{
+  "case_id": "16_shared_address_granite_peak",
+  "category": "shared_address_distinct",
+  "description": "A real-estate holding LLC and the brewery it leases to share an address, owners and most of a name. The holding company's bank statement even names the brewery in a rent deposit line.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "mt_sos",
+      "document_date": "2025-02-25",
+      "raw_text": "MONTANA SECRETARY OF STATE — BUSINESS SEARCH RESULT\nName: GRANITE PEAK HOLDINGS LLC\nFiling Number: C1148820\nType: Domestic Limited Liability Company\nStatus: Active - Good Standing\nRegistration Date: 11/02/2015\nPrincipal Address: 3300 Gallatin Mill Rd, Bozeman, MT 59718\nRegistered Agent: Owen Halloran\nMembers: Owen Halloran; Tess Halloran"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "mt_sos",
+      "document_date": "2025-02-25",
+      "raw_text": "MONTANA SECRETARY OF STATE — BUSINESS SEARCH RESULT\nName: GRANITE PEAK BREWING LLC\nFiling Number: C1163507\nType: Domestic Limited Liability Company\nStatus: Active - Good Standing\nRegistration Date: 02/18/2016\nPrincipal Address: 3300 Gallatin Mill Rd, Bozeman, MT 59718\nRegistered Agent: Owen Halloran\nMembers: Owen Halloran; Tess Halloran"
+    },
+    {
+      "ref": "r3",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-08",
+      "raw_text": "ACCOUNT TRANSCRIPT\nFORM NUMBER: 1065    TAX PERIOD: Dec. 31, 2024\nTAXPAYER IDENTIFICATION NUMBER: 47-5512038\nGRANITE PEAK HOLDINGS LLC\n3300 GALLATIN MILL RD\nBOZEMAN, MT 59718\n--- ANY MINUS SIGN SHOWN BELOW SIGNIFIES A CREDIT AMOUNT ---\nRETURN RECEIVED DATE: Mar. 11, 2025\nGROSS RECEIPTS: 0.00\nGROSS RENTS (FORM 8825): 216,000.00\nNET RENTAL REAL ESTATE INCOME: 61,480.00"
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-08",
+      "raw_text": "ACCOUNT TRANSCRIPT\nFORM NUMBER: 1065    TAX PERIOD: Dec. 31, 2024\nTAXPAYER IDENTIFICATION NUMBER: 81-1420667\nGRANITE PEAK BREWING LLC\n3300 GALLATIN MILL RD\nBOZEMAN, MT 59718\n--- ANY MINUS SIGN SHOWN BELOW SIGNIFIES A CREDIT AMOUNT ---\nRETURN RECEIVED DATE: Mar. 11, 2025\nGROSS RECEIPTS: 2,941,870.00\nORDINARY BUSINESS INCOME: 203,655.00"
+    },
+    {
+      "ref": "r5",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-05-12",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Granite Peak Brewing LLC\nFederal Tax ID (EIN): 81-1420667\nBusiness Address: 3300 Gallatin Mill Rd, Bozeman, MT 59718\nBusiness Phone: (406) 555-0158\nOwner(s): Owen Halloran (50%), Tess Halloran (50%)\nYear Established: 2016\nAmount Requested: $320,000 — canning line\nNotes from applicant: The building is owned by Granite Peak Holdings LLC, a separate company my wife and I also own. The brewery pays it $18,000 a month in rent under a written lease. Holdings has its own mortgage and is not a borrower on this request."
+    },
+    {
+      "ref": "r6",
+      "source_type": "bank_statement",
+      "source_system": "statement_ocr",
+      "document_date": "2025-05-31",
+      "raw_text": "BRIDGER FOOTHILLS BANK\nBusiness Money Market - Statement 05/01/2025 to 05/31/2025\nGRANITE PEAK HOLDINGS LLC\n3300 GALLATIN MILL RD\nBOZEMAN MT 59718\nAccount ending 8846\nBeginning balance                              74,210.33\n05/01  ACH CREDIT GRANITE PEAK BREWING RENT    18,000.00\n05/15  LOAN PMT COMMERCIAL RE MORTGAGE        -11,264.50\n05/30  INTEREST PAID                               96.14\nEnding balance                                 81,041.97"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r3",
+        "r6"
+      ],
+      [
+        "r2",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r6",
+          "r1"
+        ],
+        "why": "The statement is in the name of Granite Peak Holdings LLC; the brewery appears only as the payer of a rent deposit.",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "GRANITE PEAK HOLDINGS LLC"
+          },
+          {
+            "ref": "r6",
+            "quote": "05/01  ACH CREDIT GRANITE PEAK BREWING RENT    18,000.00"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Two separately registered LLCs with different filing numbers, registration dates and EINs. One owns the building, the other operates the brewery and pays it rent; same owners and address do not make them one entity.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "The building is owned by Granite Peak Holdings LLC, a separate company my wife and I also own."
+          },
+          {
+            "ref": "r3",
+            "quote": "TAXPAYER IDENTIFICATION NUMBER: 47-5512038"
+          },
+          {
+            "ref": "r4",
+            "quote": "TAXPAYER IDENTIFICATION NUMBER: 81-1420667"
+          },
+          {
+            "ref": "r1",
+            "quote": "Registration Date: 11/02/2015"
+          },
+          {
+            "ref": "r2",
+            "quote": "Registration Date: 02/18/2016"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 2941870,
+        "scenario": "operating_company_revenue",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "GROSS RECEIPTS: 2,941,870.00"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "granite peak brewing",
+        "scenario": "affiliate_names",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Name: GRANITE PEAK BREWING LLC"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "granite peak holdings",
+        "scenario": "affiliate_names",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Name: GRANITE PEAK HOLDINGS LLC"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2015-11-02",
+        "scenario": "affiliate_dates",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Registration Date: 11/02/2015"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

@@ -11,6 +11,10 @@ dependencies = [
     "rapidfuzz>=3.9",
 ]
 
+[project.optional-dependencies]
+# Only needed to run investigations against a real model.
+ai = ["anthropic>=2.0"]
+
 [dependency-groups]
 dev = [
     "pytest>=8",

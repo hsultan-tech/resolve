@@ -1,0 +1,161 @@
+{
+  "case_id": "12_ownership_bellweather_hardware",
+  "category": "ownership_change",
+  "description": "A hardware store was sold in an asset sale. The buyer's new LLC trades under the old name at the same address with the same phone number; the seller's corporation was then dissolved.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "vt_sos",
+      "document_date": "2025-05-06",
+      "raw_text": "VERMONT SECRETARY OF STATE — CORPORATIONS DIVISION\nBusiness Name: BELLWEATHER HARDWARE, INC.\nBusiness ID: 0098241\nBusiness Type: Domestic Profit Corporation\nBusiness Status: Dissolved\nDate of Incorporation / Registration Date: 03/05/1996\nDissolution Date: 12/20/2024 (Voluntary - Articles of Dissolution)\nPrincipal Office Address: 207 MAIN ST, BRATTLEBORO, VT, 05301\nPrincipals: RUSSELL TOLLIVER - President, Director"
+    },
+    {
+      "ref": "r2",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2024-06-11",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 06-11-2024\nForm Number: 1120-S\nTax Period Ending: Dec. 31, 2023\nTaxpayer Identification Number: 03-0351877\nBELLWEATHER HARDWARE INC\n207 MAIN ST\nBRATTLEBORO, VT 05301\nGross receipts or sales: $1,086,449.00\nOrdinary business income: $52,117.00"
+    },
+    {
+      "ref": "r3",
+      "source_type": "registry",
+      "source_system": "vt_sos",
+      "document_date": "2025-05-06",
+      "raw_text": "VERMONT SECRETARY OF STATE — CORPORATIONS DIVISION\nBusiness Name: BELLWEATHER HARDWARE & SUPPLY LLC\nBusiness ID: 0412766\nBusiness Type: Domestic Limited Liability Company\nBusiness Status: Active\nDate of Incorporation / Registration Date: 08/12/2024\nPrincipal Office Address: 207 MAIN ST, BRATTLEBORO, VT, 05301\nPrincipals: SIMONE ACHEBE - Member"
+    },
+    {
+      "ref": "r4",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-05-19",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Bellweather Hardware & Supply LLC\nDBA: Bellweather Hardware\nFederal Tax ID (EIN): 99-1836402\nBusiness Address: 207 Main St, Brattleboro, VT 05301\nBusiness Phone: (802) 555-0121\nOwner(s): Simone Achebe (100%)\nYear Established: 2024\nAmount Requested: $150,000 — seasonal inventory line\nNotes from applicant: I bought the store's inventory, fixtures and name from Russell Tolliver's corporation (Bellweather Hardware, Inc.) under an asset purchase agreement that closed September 30, 2024. My LLC is a new company with its own EIN; we did not take over the old corporation or its debts. The store has been at this address since 1996 and we kept the staff and the phone number."
+    },
+    {
+      "ref": "r5",
+      "source_type": "directory",
+      "source_system": "web_scrape_v2",
+      "document_date": "2024-02-10",
+      "raw_text": "Bellweather Hardware\nHardware Stores - Paint - Lawn & Garden\n207 Main St, Brattleboro, VT 05301\n(802) 555-0121\nMon-Sat 7:30-6, Sun 9-3\nOwner: Russ Tolliver\n\"Family-run since 1996. Key cutting, screen repair, propane exchange.\""
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r5"
+      ],
+      [
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r5"
+        ],
+        "why": "The listing was captured in February 2024, before the LLC existed, and names Russ Tolliver, the president of the corporation, as owner.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Owner: Russ Tolliver"
+          },
+          {
+            "ref": "r1",
+            "quote": "Principals: RUSSELL TOLLIVER - President, Director"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "successor",
+        "why": "The LLC was registered in August 2024 with its own EIN and bought the corporation's assets and trade name; the corporation was dissolved in December 2024. Two legal entities, predecessor and successor, at one address.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "I bought the store's inventory, fixtures and name from Russell Tolliver's corporation (Bellweather Hardware, Inc.) under an asset purchase agreement that closed September 30, 2024."
+          },
+          {
+            "ref": "r4",
+            "quote": "My LLC is a new company with its own EIN; we did not take over the old corporation or its debts."
+          },
+          {
+            "ref": "r1",
+            "quote": "Dissolution Date: 12/20/2024 (Voluntary - Articles of Dissolution)"
+          },
+          {
+            "ref": "r3",
+            "quote": "Date of Incorporation / Registration Date: 08/12/2024"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "dissolved",
+        "scenario": "predecessor_dissolved_after_sale",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Business Status: Dissolved"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "successor_must_not_inherit_dissolution",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Business Status: Active"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2024-08-12",
+        "scenario": "successor_must_not_inherit_1996_date",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Date of Incorporation / Registration Date: 08/12/2024"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "bellweather hardware and supply",
+        "scenario": "successor_similar_name",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Business Name: BELLWEATHER HARDWARE & SUPPLY LLC"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

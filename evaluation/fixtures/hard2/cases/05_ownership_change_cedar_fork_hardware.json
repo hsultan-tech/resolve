@@ -1,0 +1,194 @@
+{
+  "case_id": "05_ownership_change_cedar_fork_hardware",
+  "category": "ownership_change",
+  "description": "A hardware store's LLC was sold by purchase of its membership interests: new owners, new registered agent, a new trade name and an 'Est. 2024' listing, but the same legal entity and tax ID. Tests that a change of owners alone does not split an entity or reset its formation date.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "tn_sos",
+      "document_date": "2023-09-12",
+      "raw_text": "Tennessee Secretary of State \u2014 Division of Business Services\nFiling Information\n\nName:              Cedar Fork Hardware, LLC\nSOS Control #:     000614275\nEntity Type:       Limited Liability Company - Domestic\nFormation Locale:  TENNESSEE\nDate Formed:       02/17/2009\nStatus:            Active\nFiscal Year Close: 12\nMember Count:      1\nManaged By:        Member Managed\nPrincipal Address: 208 E Main St, Jonesborough, TN 37659-1304\nRegistered Agent:  HAROLD T BRANTLEY, 208 E Main St, Jonesborough, TN 37659"
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "tn_sos",
+      "document_date": "2025-03-28",
+      "raw_text": "STATE OF TENNESSEE \u2014 LIMITED LIABILITY COMPANY ANNUAL REPORT\nFiling year ending 12/2024                         Filed electronically 03/28/2025\n\nSOS Control Number: 000614275\nName and principal office:\n   CEDAR FORK HARDWARE, LLC\n   208 E MAIN ST\n   JONESBOROUGH, TN 37659\n(1) Changes to registered agent:  NEW AGENT \u2014 ANJALI R MENON, 208 E MAIN ST, JONESBOROUGH, TN 37659\n(2) This LLC is member managed. Members:\n        ANJALI R MENON      208 E MAIN ST, JONESBOROUGH, TN\n        VIKRAM S MENON      208 E MAIN ST, JONESBOROUGH, TN\n(3) Number of members on the date of filing: 2\n(4) This LLC has not been prohibited from doing business in Tennessee."
+    },
+    {
+      "ref": "r3",
+      "source_type": "correspondence",
+      "source_system": "email_gateway",
+      "document_date": "2024-07-08",
+      "raw_text": "From: Anjali Menon <anjali@cedarforkhardware.example>\nTo: accounts@appalachianwholesale.example\nSent: Monday, July 8, 2024 4:51 PM\nSubject: Cedar Fork Hardware \u2014 change of ownership, nothing changes on your end\n\nHi Tasha,\n\nQuick heads-up for your files. My husband and I closed on our purchase of Harold Brantley's membership interest in Cedar Fork Hardware, LLC on July 1. We bought the company itself, not just the inventory, so the LLC, its tax ID, its account with you (#CF-2291) and its resale certificate all stay exactly as they are. Harold is staying on through the fall to show us the ropes.\n\nOnly change: please send statements to my attention instead of Harold's.\n\nThanks!\nAnjali\nCedar Fork Hardware \u00b7 208 E. Main St., Jonesborough TN \u00b7 (423) 555-0105"
+    },
+    {
+      "ref": "r4",
+      "source_type": "directory",
+      "source_system": "web_listing_scrape",
+      "document_date": "2025-02-02",
+      "raw_text": "Cedar Fork Hardware & Garden\nNEW OWNERS! Formerly Brantley's Cedar Fork Hardware\n208 East Main Street, Jonesborough, TN 37659\n\u260e 423-555-0105\nEst. 2024 \u00b7 Hardware store \u00b7 Garden center\n\"Under new ownership since summer 2024 \u2014 same friendly counter, now with a full garden center out back.\""
+    },
+    {
+      "ref": "r5",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript",
+      "document_date": "2024-05-20",
+      "raw_text": "Form 1120-S Tax Return Transcript\nRequest Date: 05-20-2024     Tracking Number: 104558213067\n\nEIN: 62-1830457\nTax Period Ending: Dec. 31, 2023\n\nCEDAR FORK HARDWARE LLC\n208 E MAIN ST\nJONESBOROUGH, TN 37659\n\nGross receipts or sales: $1,318,662.00\nReturns and allowances: $9,480.00\nCost of goods sold: $861,224.00\nTotal income (loss): $447,958.00\nOrdinary business income (loss): $71,306.00"
+    },
+    {
+      "ref": "r6",
+      "source_type": "application",
+      "source_system": "community_bank_los",
+      "document_date": "2025-04-15",
+      "raw_text": "BUSINESS LINE OF CREDIT APPLICATION \u2014 Section A: About the Business\n\nLegal name of borrower        Cedar Fork Hardware, LLC\nTrade name, if different      Cedar Fork Hardware & Garden\nTaxpayer ID number            62-1830457\nStreet address                208 E Main St, Jonesborough, Tennessee 37659\nDate business established     2009\nDate current owners acquired  07/01/2024 (purchase of 100% of membership interests from H. Brantley)\nOwners                        Anjali R. Menon 50%, Vikram S. Menon 50%\nPrior-year revenue            FY2024: $1,402,000 (internally prepared)\nRequested                     $75,000 revolving line for seasonal garden inventory"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r4"
+        ],
+        "why": "The listing uses a new trade name, says 'new owners' and 'Est. 2024'; the application shows that trade name belongs to the same LLC, and the buyer's email says the company itself was bought.",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "Trade name, if different      Cedar Fork Hardware & Garden"
+          },
+          {
+            "ref": "r3",
+            "quote": "We bought the company itself, not just the inventory, so the LLC, its tax ID, its account with you (#CF-2291) and its resale certificate all stay exactly as they are."
+          },
+          {
+            "ref": "r4",
+            "quote": "NEW OWNERS! Formerly Brantley's Cedar Fork Hardware"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r1",
+          "r2"
+        ],
+        "why": "The pre-sale registry record names the former owner as agent and one member; the later annual report names two different people. Same control number: one LLC before and after the sale.",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "SOS Control Number: 000614275"
+          },
+          {
+            "ref": "r1",
+            "quote": "SOS Control #:     000614275"
+          },
+          {
+            "ref": "r6",
+            "quote": "Date current owners acquired  07/01/2024 (purchase of 100% of membership interests from H. Brantley)"
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "cedar fork hardware",
+        "scenario": "new_trade_name_is_not_the_legal_name",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "Legal name of borrower        Cedar Fork Hardware, LLC"
+          },
+          {
+            "ref": "r6",
+            "quote": "Trade name, if different      Cedar Fork Hardware & Garden"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2009-02-17",
+        "scenario": "new_owner_established_date_is_not_formation",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Date Formed:       02/17/2009"
+          },
+          {
+            "ref": "r4",
+            "quote": "Est. 2024 \u00b7 Hardware store \u00b7 Garden center"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2023",
+        "determinable": true,
+        "true_value": 1318662,
+        "scenario": "revenue_under_prior_owner_same_entity",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Gross receipts or sales: $1,318,662.00"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "continues_after_sale",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Status:            Active"
+          },
+          {
+            "ref": "r2",
+            "quote": "(4) This LLC has not been prohibited from doing business in Tennessee."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "208",
+          "zip": "37659"
+        },
+        "scenario": "unchanged_address",
+        "key_evidence": [
+          {
+            "ref": "r6",
+            "quote": "Street address                208 E Main St, Jonesborough, Tennessee 37659"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

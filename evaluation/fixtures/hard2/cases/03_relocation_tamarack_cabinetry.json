@@ -1,0 +1,195 @@
+{
+  "case_id": "03_relocation_tamarack_cabinetry",
+  "category": "relocation_no_shared_id",
+  "description": "A cabinet shop moved from Wausau to Schofield and changed phone numbers. The old-address registry and chamber records carry no EIN; the move is established by a prose relocation letter and by a forwarding notice printed on a bank statement.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "wi_dfi",
+      "document_date": "2022-06-15",
+      "raw_text": "Wisconsin Department of Financial Institutions\nCorporate Records \u2014 Search Result Detail\n\nTAMARACK HOLLOW CABINETRY, INC.\nEntity ID                    T038417\nRegistered Effective Date    11/03/2008\nPeriod of Existence          PER\nStatus                       Incorporated/Qualified/Registered\nStatus Date                  11/03/2008\nEntity Type                  Domestic Business\nAnnual Report Requirements   Business Corporations are required to file an Annual Report under s.180.1622 WI Statutes.\nRegistered Agent Office\n     BJORN ESKILDSEN\n     312 MILL ST\n     WAUSAU , WI 54403\nPrincipal Office\n     312 MILL ST\n     WAUSAU , WI 54403"
+    },
+    {
+      "ref": "r2",
+      "source_type": "directory",
+      "source_system": "chamber_directory",
+      "document_date": "2023-02-20",
+      "raw_text": "WAUSAU AREA CHAMBER \u2014 MEMBER DIRECTORY (print edition, 2023)\n\nTamarack Hollow Cabinetry ........ p. 41\nCustom kitchens, built-ins, millwork. Showroom by appointment.\n312 Mill Street, Wausau 54403 \u00b7 tel. 715-555-0138\nMember since 2010. Contact: Bjorn Eskildsen"
+    },
+    {
+      "ref": "r3",
+      "source_type": "correspondence",
+      "source_system": "mail_scan",
+      "document_date": "2024-08-01",
+      "raw_text": "TAMARACK HOLLOW CABINETRY\nfine cabinetry & architectural millwork\n\nAugust 1, 2024\n\nTo our customers, suppliers and friends:\n\nAfter sixteen years in the old feed mill downtown we have outgrown it. Over the last two weekends in July we moved the entire shop \u2014 saws, spray booth, showroom and all \u2014 to a new building in Schofield. As of today, please send everything, including invoices and deliveries, to:\n\n        9040 County Road J, Schofield, Wisconsin 54476\n\nNothing else about the company has changed: same ownership, same crew, same corporation. The Mill Street building has been sold and we no longer receive mail there. Our old telephone line did not come with us; the new shop number is 715-555-0171.\n\nWith thanks for your patience during the move,\n\nBjorn Eskildsen\nPresident, Tamarack Hollow Cabinetry, Inc."
+    },
+    {
+      "ref": "r4",
+      "source_type": "bank_statement",
+      "source_system": "bank_pdf_extract",
+      "document_date": "2024-09-30",
+      "raw_text": "RIVER PINERY STATE BANK                        Statement of Account\nMember FDIC                                    Sept 1 \u2013 Sept 30, 2024\n\nTAMARACK HOLLOW CABINETRY INC\n9040 COUNTY ROAD J\nSCHOFIELD WI 54476\n\nBusiness Analysis Checking ....7716\n\n*** NOTICE: The mailing address on this account was changed at the customer's request on 08/05/2024. Prior address of record: 312 MILL ST, WAUSAU WI 54403. If you did not request this change, contact us immediately. ***\n\nOpening balance     $112,480.16\nCredits (23)        $198,304.75\nDebits (88)         $201,117.02\nClosing balance     $109,667.89"
+    },
+    {
+      "ref": "r5",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript",
+      "document_date": "2025-03-11",
+      "raw_text": "Tax Return Transcript                                   39-1984526  1120S  202412  TAMA\nRequest Date: 03-11-2025\n\nNAME: TAMARACK HOLLOW CABINETRY INC\nADDR: 9040 COUNTY ROAD J\n      SCHOFIELD, WI 54476\n\nTAX PERIOD ENDING ............... 12/31/2024\nGROSS RECEIPTS OR SALES ......... $2,641,905\nLESS RETURNS AND ALLOWANCES ..... $18,220\nCOST OF GOODS SOLD .............. $1,507,331\nGROSS PROFIT .................... $1,116,354\nORDINARY BUSINESS INCOME ........ $204,870"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r4"
+        ],
+        "why": "Same corporate name; the bank statement at the Schofield address prints the prior address of record, which is the registry's Mill St address.",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Prior address of record: 312 MILL ST, WAUSAU WI 54403."
+          },
+          {
+            "ref": "r1",
+            "quote": "TAMARACK HOLLOW CABINETRY, INC."
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r2",
+          "r3"
+        ],
+        "why": "The letter, signed by the same contact person, says the shop left the Mill Street building for Schofield and that the old phone line was not kept.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "The Mill Street building has been sold and we no longer receive mail there."
+          },
+          {
+            "ref": "r3",
+            "quote": "Our old telephone line did not come with us; the new shop number is 715-555-0171."
+          },
+          {
+            "ref": "r2",
+            "quote": "312 Mill Street, Wausau 54403 \u00b7 tel. 715-555-0138"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r1",
+          "r5"
+        ],
+        "why": "Registry (old address, no EIN) and transcript (new address, EIN) share only the name; the relocation letter and the bank's forwarding notice connect the two addresses.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Nothing else about the company has changed: same ownership, same crew, same corporation."
+          },
+          {
+            "ref": "r4",
+            "quote": "Prior address of record: 312 MILL ST, WAUSAU WI 54403."
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "9040",
+          "zip": "54476"
+        },
+        "scenario": "relocation_registry_address_is_stale",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "9040 County Road J, Schofield, Wisconsin 54476"
+          },
+          {
+            "ref": "r4",
+            "quote": "9040 COUNTY ROAD J"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2008-11-03",
+        "scenario": "registry_date",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Registered Effective Date    11/03/2008"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 2641905,
+        "scenario": "revenue_on_new_address_record_only",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "GROSS RECEIPTS OR SALES ......... $2,641,905"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "tamarack hollow cabinetry",
+        "scenario": "consistent_name",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "TAMARACK HOLLOW CABINETRY, INC."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "business_status",
+        "period": "",
+        "determinable": true,
+        "true_value": "active",
+        "scenario": "state_specific_status_wording",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Status                       Incorporated/Qualified/Registered"
+          },
+          {
+            "ref": "r3",
+            "quote": "Nothing else about the company has changed: same ownership, same crew, same corporation."
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

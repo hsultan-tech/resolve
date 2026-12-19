@@ -1,0 +1,120 @@
+{
+  "case_id": "06_relocation_copperline_coffee",
+  "category": "relocation_no_shared_id",
+  "description": "A roaster moved across Asheville and changed phone numbers. Old-address records carry no EIN; the only bridge is the name plus one sentence in the new application's notes naming the old street address.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "nc_sos",
+      "document_date": "2022-01-20",
+      "raw_text": "North Carolina Secretary of State — Business Registration Search Results\nLegal Name: Copperline Coffee Roasters LLC\nSosId: 2190457\nStatus: Current-Active\nDate Formed: 5/17/2021\nCitizenship: Domestic\nAnnual Report Status: Current\nRegistered Office / Principal Office:\n  88 Depot St\n  Asheville, NC 28801"
+    },
+    {
+      "ref": "r2",
+      "source_type": "directory",
+      "source_system": "web_scrape_v2",
+      "document_date": "2024-06-09",
+      "raw_text": "Copperline Coffee Roasters\nCoffee Roasters - Cafe\n88 Depot St, Asheville, NC 28801\n(828) 555-0131\nOpen daily 7am-3pm\n\"Small-batch roaster in the River Arts District. Pour-overs, bags to go, wholesale inquiries welcome.\"\nLast verified by listing owner: Nov 2023"
+    },
+    {
+      "ref": "r3",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-05-02",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Copperline Coffee Roasters LLC\nFederal Tax ID (EIN): 86-3971204\nBusiness Address: 1420 Sweeten Creek Rd, Asheville, NC 28803\nBusiness Phone: (828) 555-0186\nOwner(s): Imogen Tafoya (50%), Luis Tafoya (50%)\nYear Established: 2021\nAmount Requested: $110,000 — second roaster and packaging line\nNotes from applicant: We moved the roastery and cafe from 88 Depot St to the Sweeten Creek building in March 2025 when our lease ended. New landlord, new phone lines, the old number is disconnected. State paperwork may still show Depot St until our annual report goes in."
+    },
+    {
+      "ref": "r4",
+      "source_type": "bank_statement",
+      "source_system": "statement_ocr",
+      "document_date": "2025-05-31",
+      "raw_text": "MOUNTAIN LAUREL COMMUNITY BANK\nBusiness Checking — Statement Period 05/01/2025 through 05/31/2025\nCOPPERLINE COFFEE ROASTERS LLC\n1420 SWEETEN CREEK RD\nASHEVILLE NC 28803\nAccount ending 4417\nBeginning balance            $38,214.09\nDeposits and credits (41)    $61,880.52\nChecks and debits (67)       $57,302.77\nEnding balance               $42,791.84"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r3"
+        ],
+        "why": "Same legal name; the application says the business moved from 88 Depot St, the address the registry shows, and warns that state paperwork still shows the old address.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "We moved the roastery and cafe from 88 Depot St to the Sweeten Creek building in March 2025 when our lease ended."
+          },
+          {
+            "ref": "r1",
+            "quote": "88 Depot St"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r2",
+          "r3"
+        ],
+        "why": "The directory's address is the stated former address and its phone is the one the application says is disconnected.",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "New landlord, new phone lines, the old number is disconnected."
+          },
+          {
+            "ref": "r2",
+            "quote": "88 Depot St, Asheville, NC 28801"
+          }
+        ]
+      }
+    ],
+    "pairs": [],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "1420",
+          "zip": "28803"
+        },
+        "scenario": "relocation",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Business Address: 1420 Sweeten Creek Rd, Asheville, NC 28803"
+          },
+          {
+            "ref": "r3",
+            "quote": "We moved the roastery and cafe from 88 Depot St to the Sweeten Creek building in March 2025 when our lease ended."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2021-05-17",
+        "scenario": "registry_date",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Date Formed: 5/17/2021"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

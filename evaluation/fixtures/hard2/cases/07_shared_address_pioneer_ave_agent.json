@@ -1,0 +1,225 @@
+{
+  "case_id": "07_shared_address_pioneer_ave_agent",
+  "category": "shared_address_distinct",
+  "description": "Two unrelated Wyoming companies list the same commercial registered agent's suite as principal office and mailing address. Tests that an identical official address (and agent) does not merge entities, and that the agent's suite is not taken for the place where a company operates when the company says otherwise.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "registry",
+      "source_system": "wy_sos",
+      "document_date": "2025-02-20",
+      "raw_text": "Wyoming Secretary of State \u2014 Business Division\nFiling ID: 2022-001084417\n\nName:                 Lodestar Freight Brokerage LLC\nType:                 Limited Liability Company - Domestic\nStatus:               Active        Sub Status: Current\nStanding - Tax:       Good          Standing - RA: Good\nInitial Filing:       01/18/2022\nPrincipal Office:     1712 Pioneer Ave Ste 500, Cheyenne, WY 82001\nMailing Address:      1712 Pioneer Ave Ste 500, Cheyenne, WY 82001\nRegistered Agent:     Prairie Seal Registered Agents, Inc.\n                      1712 Pioneer Ave Ste 500, Cheyenne, WY 82001\nParties:              Organizer \u2014 Prairie Seal Registered Agents, Inc."
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "wy_sos",
+      "document_date": "2025-02-20",
+      "raw_text": "Wyoming Secretary of State \u2014 Business Division\nFiling ID: 2018-000803356\n\nName:                 Quillfeather Paper Goods, Inc.\nType:                 Profit Corporation - Domestic\nStatus:               Active        Sub Status: Current\nStanding - Tax:       Good          Standing - RA: Good\nInitial Filing:       06/04/2018\nPrincipal Office:     1712 Pioneer Ave Ste 500, Cheyenne, WY 82001\nMailing Address:      1712 Pioneer Ave Ste 500, Cheyenne, WY 82001\nRegistered Agent:     Prairie Seal Registered Agents, Inc.\n                      1712 Pioneer Ave Ste 500, Cheyenne, WY 82001\nParties:              President \u2014 Henrietta Okonkwo-Bales, 204 Main St, Lander, WY 82520"
+    },
+    {
+      "ref": "r3",
+      "source_type": "bank_statement",
+      "source_system": "bank_pdf_extract",
+      "document_date": "2025-04-30",
+      "raw_text": "FRONTIER PLAINS BANK & TRUST\nBusiness Money Market \u2014 April 2025\n\nLODESTAR FREIGHT BROKERAGE LLC\nC/O PRAIRIE SEAL REGISTERED AGENTS\n1712 PIONEER AVE STE 500\nCHEYENNE WY 82001\n\nAccount: ...6021\n04/01 Opening balance             $240,118.90\n      Deposits / credits (9)      $318,400.00\n      Withdrawals / debits (31)   $301,772.14\n04/30 Closing balance             $256,746.76"
+    },
+    {
+      "ref": "r4",
+      "source_type": "tax_transcript",
+      "source_system": "irs_transcript",
+      "document_date": "2025-03-25",
+      "raw_text": "Business Tax Return Transcript (Form 1120)\nRequested 03/25/2025\n\nTaxpayer identification number ..... 83-0461925\nTax period ......................... January 1, 2024 \u2013 December 31, 2024\nName and address on return:\n   QUILLFEATHER PAPER GOODS INC\n   1712 PIONEER AVE STE 500\n   CHEYENNE WY 82001\n\nGross receipts or sales ............ $587,430\nCost of goods sold ................. $262,018\nTotal income ....................... $325,902\nTaxable income before NOL .......... $24,766"
+    },
+    {
+      "ref": "r5",
+      "source_type": "application",
+      "source_system": "factoring_onboarding",
+      "document_date": "2025-05-06",
+      "raw_text": "Freight Factoring Facility \u2014 Client Onboarding Questionnaire\n\nCompany: Lodestar Freight Brokerage LLC          MC#: 1390442\nEIN: 88-2057319\nWhere do your people actually work? \u2014 88 Garfield St, Laramie, WY 82070. That is our only office (four dispatchers and me).\nWhy does your paperwork say Cheyenne? \u2014 That's our registered agent. They formed the LLC for us and forward our mail. Half the companies in Wyoming seem to use that suite; we don't know any of the others.\nPhone: 307-555-0156\nOwner / guarantor: Desmond Achterberg\nMonthly invoice volume: approx. $310,000"
+    },
+    {
+      "ref": "r6",
+      "source_type": "directory",
+      "source_system": "web_listing_scrape",
+      "document_date": "2025-03-09",
+      "raw_text": "Quillfeather Paper Goods\nStationery shop & letterpress studio\n204 Main St, Lander, WY 82520\n(307) 555-0111 \u00b7 hello@quillfeather.example\nWed\u2013Sat 10\u20135\n\"Letterpress cards, wedding suites, fountain pens. Printed in the back room, sold in the front.\""
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r3",
+        "r5"
+      ],
+      [
+        "r2",
+        "r4",
+        "r6"
+      ]
+    ],
+    "hard_links": [
+      {
+        "refs": [
+          "r1",
+          "r5"
+        ],
+        "why": "Same LLC name; the questionnaire gives a Laramie office and explains that the Cheyenne address on the paperwork is the registered agent's.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Why does your paperwork say Cheyenne? \u2014 That's our registered agent."
+          },
+          {
+            "ref": "r5",
+            "quote": "Company: Lodestar Freight Brokerage LLC"
+          }
+        ]
+      },
+      {
+        "refs": [
+          "r2",
+          "r6"
+        ],
+        "why": "The shop listing has no identifier and a Lander address; the registry gives the corporation's president at that same Lander street address.",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "President \u2014 Henrietta Okonkwo-Bales, 204 Main St, Lander, WY 82520"
+          },
+          {
+            "ref": "r6",
+            "quote": "204 Main St, Lander, WY 82520"
+          }
+        ]
+      }
+    ],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Different names, entity types, filing IDs, formation dates, EINs and lines of business. The only thing in common is a commercial registered agent's suite used as an address of record.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Half the companies in Wyoming seem to use that suite; we don't know any of the others."
+          },
+          {
+            "ref": "r1",
+            "quote": "Filing ID: 2022-001084417"
+          },
+          {
+            "ref": "r2",
+            "quote": "Filing ID: 2018-000803356"
+          },
+          {
+            "ref": "r5",
+            "quote": "EIN: 88-2057319"
+          },
+          {
+            "ref": "r4",
+            "quote": "Taxpayer identification number ..... 83-0461925"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "lodestar freight brokerage",
+        "scenario": "consistent_name",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Name:                 Lodestar Freight Brokerage LLC"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "legal_name",
+        "period": "",
+        "determinable": true,
+        "true_value": "quillfeather paper goods",
+        "scenario": "consistent_name",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Name:                 Quillfeather Paper Goods, Inc."
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "88",
+          "zip": "82070"
+        },
+        "scenario": "registered_agent_suite_is_not_where_the_business_is",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "88 Garfield St, Laramie, WY 82070. That is our only office (four dispatchers and me)."
+          },
+          {
+            "ref": "r5",
+            "quote": "Why does your paperwork say Cheyenne? \u2014 That's our registered agent."
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 587430,
+        "scenario": "revenue_must_not_cross_shared_address",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Gross receipts or sales ............ $587,430"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2022-01-18",
+        "scenario": "must_not_borrow_from_co_tenant",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "Initial Filing:       01/18/2022"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2018-06-04",
+        "scenario": "must_not_borrow_from_co_tenant",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Initial Filing:       06/04/2018"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

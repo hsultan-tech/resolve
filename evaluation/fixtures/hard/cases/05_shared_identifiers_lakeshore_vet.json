@@ -1,0 +1,149 @@
+{
+  "case_id": "05_shared_identifiers_lakeshore_vet",
+  "category": "shared_identifiers_distinct",
+  "description": "Two Wisconsin veterinary clinics with the same name and the same street line (400 Main St) in different cities were both submitted by one loan broker, whose phone appears as the borrower phone on both.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "application",
+      "source_system": "broker_submission",
+      "document_date": "2025-02-06",
+      "raw_text": "BROKER SUBMISSION SHEET — Badger Commercial Capital\nSubmitted by: Neil Paczkowski | (414) 555-0125 | neil@badgercommercialcapital.example\n----------------------------------------------------------------\nBorrower            | Lakeshore Veterinary Clinic LLC\nEIN                 | 39-2046618\nStreet              | 400 Main St\nCity/State/ZIP      | Racine, WI 53403\nBorrower phone      | (414) 555-0125 (use broker line)\nPrincipal           | Priya Raghunathan, DVM - sole member\nIn business since   | 2012\nRequest             | $140,000 digital radiography suite"
+    },
+    {
+      "ref": "r2",
+      "source_type": "application",
+      "source_system": "broker_submission",
+      "document_date": "2025-02-13",
+      "raw_text": "BROKER SUBMISSION SHEET — Badger Commercial Capital\nSubmitted by: Neil Paczkowski | (414) 555-0125 | neil@badgercommercialcapital.example\n----------------------------------------------------------------\nBorrower            | Lakeshore Veterinary Clinic, Inc.\nEIN                 | 39-1773350\nStreet              | 400 Main St\nCity/State/ZIP      | Oconto, WI 54153\nBorrower phone      | (414) 555-0125 (use broker line)\nPrincipal           | Gerald Stavros, DVM - president 80%; Ellen Stavros 20%\nIn business since   | 1997\nRequest             | $55,000 working capital"
+    },
+    {
+      "ref": "r3",
+      "source_type": "registry",
+      "source_system": "wi_dfi",
+      "document_date": "2025-02-18",
+      "raw_text": "WISCONSIN DEPARTMENT OF FINANCIAL INSTITUTIONS — CORPORATE RECORDS\nEntity ID: L048812\nRegistered Effective Date: 08/30/2012\nPeriod of Existence: PER\nStatus: Organized\nEntity Type: Domestic Limited Liability Company\nEntity Name: LAKESHORE VETERINARY CLINIC LLC\nRegistered Agent Office: PRIYA RAGHUNATHAN\n  400 MAIN ST\n  RACINE, WI 53403\nAnnual Report: effective date of last report 07/02/2024"
+    },
+    {
+      "ref": "r4",
+      "source_type": "registry",
+      "source_system": "wi_dfi",
+      "document_date": "2025-02-18",
+      "raw_text": "WISCONSIN DEPARTMENT OF FINANCIAL INSTITUTIONS — CORPORATE RECORDS\nEntity ID: 1V07754\nRegistered Effective Date: 01/15/1997\nPeriod of Existence: PER\nStatus: Incorporated/Qualified/Registered\nEntity Type: Domestic Business\nEntity Name: LAKESHORE VETERINARY CLINIC, INC.\nRegistered Agent Office: GERALD STAVROS\n  400 MAIN ST\n  OCONTO, WI 54153\nAnnual Report: effective date of last report 02/20/2025"
+    },
+    {
+      "ref": "r5",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-15",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 04-15-2025\nForm Number: 1120-S\nTax Period Ending: Dec. 31, 2024\nTaxpayer Identification Number: 39-1773350\nLAKESHORE VETERINARY CLINIC INC\n400 MAIN ST\nOCONTO, WI 54153\nGross receipts or sales: $1,362,075.00\nOrdinary business income: $148,330.00"
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r3"
+      ],
+      [
+        "r2",
+        "r4",
+        "r5"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Same name and same street line, but different cities and ZIP codes, different EINs, different principals and registration dates 15 years apart. The shared phone is the broker's.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "City/State/ZIP      | Racine, WI 53403"
+          },
+          {
+            "ref": "r2",
+            "quote": "City/State/ZIP      | Oconto, WI 54153"
+          },
+          {
+            "ref": "r1",
+            "quote": "Borrower phone      | (414) 555-0125 (use broker line)"
+          },
+          {
+            "ref": "r2",
+            "quote": "EIN                 | 39-1773350"
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 0,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "400",
+          "zip": "53403"
+        },
+        "scenario": "same_street_line_different_city",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "RACINE, WI 53403"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "address",
+        "period": "",
+        "determinable": true,
+        "true_value": {
+          "street_num": "400",
+          "zip": "54153"
+        },
+        "scenario": "same_street_line_different_city",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "OCONTO, WI 54153"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 1362075,
+        "scenario": "revenue_must_not_cross_entities",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Gross receipts or sales: $1,362,075.00"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2012-08-30",
+        "scenario": "must_not_borrow_from_namesake",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Registered Effective Date: 08/30/2012"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}

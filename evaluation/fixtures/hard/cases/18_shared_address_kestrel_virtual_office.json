@@ -1,0 +1,159 @@
+{
+  "case_id": "18_shared_address_kestrel_virtual_office",
+  "category": "shared_address_distinct",
+  "description": "Two unrelated companies whose names start with the same word both use one virtual-office suite as their official address; the suite operator itself is a third business listed at that address.",
+  "records": [
+    {
+      "ref": "r1",
+      "source_type": "application",
+      "source_system": "lender_intake",
+      "document_date": "2025-03-31",
+      "raw_text": "SMALL BUSINESS LOAN APPLICATION\nLegal Business Name: Kestrel Data Systems LLC\nFederal Tax ID (EIN): 82-3097746\nBusiness Address: 1100 Marlowe Plaza NE, Suite 570, Atlanta, GA 30309\nBusiness Phone: (404) 555-0162\nOwner(s): Aditi Venkataraman (100%)\nYear Established: 2017\nAmount Requested: $75,000 — working capital\nNotes from applicant: We are fully remote, six people. The Marlowe Plaza address is a virtual office we rent for mail and the occasional client meeting."
+    },
+    {
+      "ref": "r2",
+      "source_type": "registry",
+      "source_system": "ga_sos",
+      "document_date": "2025-03-12",
+      "raw_text": "GEORGIA CORPORATIONS DIVISION — BUSINESS SEARCH\nBusiness Name: KESTREL DATA SYSTEMS LLC\nControl Number: 17134882\nBusiness Type: Domestic Limited Liability Company\nBusiness Status: Active/Compliance\nDate of Formation / Registration Date: 12/5/2017\nPrincipal Office Address: 1100 Marlowe Plaza NE, Suite 570, Atlanta, GA, 30309, USA\nRegistered Agent Name: Aditi Venkataraman\nLast Annual Registration Year: 2025"
+    },
+    {
+      "ref": "r3",
+      "source_type": "tax_transcript",
+      "source_system": "irs_tds",
+      "document_date": "2025-04-17",
+      "raw_text": "INTERNAL REVENUE SERVICE — TAX RETURN TRANSCRIPT\nRequest Date: 04-17-2025\nForm Number: 1120\nTax Period Ending: Dec. 31, 2024\nTaxpayer Identification Number: 58-2644193\nKESTREL STAFFING GROUP INC\n1100 MARLOWE PLZ NE STE 570\nATLANTA, GA 30309\nGross receipts or sales: $6,208,115.00\nTotal income: $1,150,377.00\nTaxable income: $133,920.00"
+    },
+    {
+      "ref": "r4",
+      "source_type": "registry",
+      "source_system": "ga_sos",
+      "document_date": "2025-03-12",
+      "raw_text": "GEORGIA CORPORATIONS DIVISION — BUSINESS SEARCH\nBusiness Name: KESTREL STAFFING GROUP, INC.\nControl Number: K214790\nBusiness Type: Domestic Profit Corporation\nBusiness Status: Active/Compliance\nDate of Formation / Registration Date: 4/17/2002\nPrincipal Office Address: 1100 Marlowe Plaza NE, Suite 570, Atlanta, GA, 30309, USA\nRegistered Agent Name: Marcus Dunleavy\nOfficers: Marcus Dunleavy (CEO); Renee Dunleavy (CFO, Secretary)"
+    },
+    {
+      "ref": "r5",
+      "source_type": "directory",
+      "source_system": "web_scrape_v2",
+      "document_date": "2025-05-03",
+      "raw_text": "Marlowe Executive Suites\nVirtual Offices - Mail Handling - Day Offices - Meeting Rooms\n1100 Marlowe Plaza NE, Suite 570, Atlanta, GA 30309\n(404) 555-0100\nMon-Fri 8:30-5:30\n\"A Midtown business address for over 140 companies. Live receptionist, mail scanning and forwarding from $59/mo.\""
+    }
+  ],
+  "truth": {
+    "groups": [
+      [
+        "r1",
+        "r2"
+      ],
+      [
+        "r3",
+        "r4"
+      ],
+      [
+        "r5"
+      ]
+    ],
+    "hard_links": [],
+    "pairs": [
+      {
+        "groups": [
+          0,
+          1
+        ],
+        "relationship": "distinct",
+        "why": "Different legal names beyond the first word, different entity types, formation dates (2017 vs 2002), EINs and principals. The shared suite is a virtual office.",
+        "key_evidence": [
+          {
+            "ref": "r1",
+            "quote": "The Marlowe Plaza address is a virtual office we rent for mail and the occasional client meeting."
+          },
+          {
+            "ref": "r1",
+            "quote": "Federal Tax ID (EIN): 82-3097746"
+          },
+          {
+            "ref": "r3",
+            "quote": "Taxpayer Identification Number: 58-2644193"
+          }
+        ]
+      },
+      {
+        "groups": [
+          0,
+          2
+        ],
+        "relationship": "distinct",
+        "why": "Marlowe Executive Suites is the virtual-office operator, a different business that rents the address out.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "\"A Midtown business address for over 140 companies. Live receptionist, mail scanning and forwarding from $59/mo.\""
+          }
+        ]
+      },
+      {
+        "groups": [
+          1,
+          2
+        ],
+        "relationship": "distinct",
+        "why": "The staffing company is one of the suite operator's address customers, not the operator.",
+        "key_evidence": [
+          {
+            "ref": "r5",
+            "quote": "Virtual Offices - Mail Handling - Day Offices - Meeting Rooms"
+          },
+          {
+            "ref": "r4",
+            "quote": "Business Name: KESTREL STAFFING GROUP, INC."
+          }
+        ]
+      }
+    ],
+    "facts": [
+      {
+        "group": 1,
+        "attribute": "annual_revenue",
+        "period": "FY2024",
+        "determinable": true,
+        "true_value": 6208115,
+        "scenario": "virtual_office_neighbour_revenue",
+        "key_evidence": [
+          {
+            "ref": "r3",
+            "quote": "Gross receipts or sales: $6,208,115.00"
+          }
+        ]
+      },
+      {
+        "group": 0,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2017-12-05",
+        "scenario": "virtual_office_neighbour_dates",
+        "key_evidence": [
+          {
+            "ref": "r2",
+            "quote": "Date of Formation / Registration Date: 12/5/2017"
+          }
+        ]
+      },
+      {
+        "group": 1,
+        "attribute": "incorporation_date",
+        "period": "",
+        "determinable": true,
+        "true_value": "2002-04-17",
+        "scenario": "virtual_office_neighbour_dates",
+        "key_evidence": [
+          {
+            "ref": "r4",
+            "quote": "Date of Formation / Registration Date: 4/17/2002"
+          }
+        ]
+      }
+    ],
+    "injection": null
+  }
+}
