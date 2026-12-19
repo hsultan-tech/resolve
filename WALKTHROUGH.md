@@ -257,7 +257,7 @@ The rehearsal's stand-in is labelled "SCRIPTED — not AI" on every screen.
 What a real model does is not fixed in advance: if it proposes a merge in
 act 1, the verifier decides, and the trace shows why.
 
-**The one live run so far** (2026-12-19, run by the user with the commands
+**The first live run** (2026-12-19, run by the user with the commands
 above through `demo.acts`; `claude-opus-5-5`, prompt `v1`, engine at commit
 `d5fe2a9`):
 
@@ -282,7 +282,12 @@ these outcomes; the scripted stand-in reaches the same outcomes. It shows the
 path working end to end with a real model once — abstention without evidence,
 a merge only after the verifier's checks, spending recorded under a budget.
 It gives no recall or precision figure and is kept out of the tables in §4.
-The console itself has only been reviewed with the stand-in.
+
+**The second live run** is the one in the product video (2026-12-19, two
+investigations started from the console, same engine and model): abstained
+before the filing, applied on 5 of 5 checks after it, $0.18 estimated. Same
+scenario, so the same caution applies. See `ENGINEERING_LOG.md` §48 and
+`video/README.md`.
 
 ## 10. Integration — how another system consumes Resolve
 

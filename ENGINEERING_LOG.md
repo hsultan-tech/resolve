@@ -440,7 +440,7 @@ The full run was started on the pre-session code: no progress lines, no `--out`,
 and each arm truncated the tables of the one before it, so the live traces would
 have been destroyed when the scripted-oracle arm began. A read-only observer
 (autocommit `SELECT`s only, over the server's socket;
-`/private/tmp/claude-501/s/811767743632/scratchpad/watch/watch.py`) copied the
+`<scratchpad>/watch/watch.py`) copied the
 investigation rows and events out while the live arm ran. It captured **26 of
 27 investigations complete**; the last one (the single value conflict) was still
 running when the tables were truncated and is **not** in the numbers below.
@@ -448,7 +448,7 @@ Entity-resolution numbers are unaffected by that case; published-fact counts
 could differ by one fact from the table printed in the user's terminal.
 
 Scored offline against the same fixtures and seed
-(`/private/tmp/claude-501/s/811767743632/scratchpad/rescue.py`; the replayed
+(`<scratchpad>/rescue.py`; the replayed
 merges reproduce the captured final grouping exactly — asserted), stored with
 all 26 traces in `evaluation/results/live_test_2026-12-19_0215_rescued.json`.
 
@@ -648,7 +648,7 @@ format). 16 cases (2 per category), 90 records, digest `132dff03cb0cee1e`.
 What I know about its contents: the author's hand-back table (file name,
 category, record count, number of groups, whether the partition is decidable)
 and the aggregates below. I have not opened a case file or the author's
-generator scripts (`/private/tmp/claude-501/s/811767743632/scratchpad/fx2/`).
+generator scripts (`<scratchpad>/fx2/`).
 The project `CLAUDE.md` was injected into the author's context by the harness
 (it describes the layout and rules, not the matching logic). Still synthetic.
 
@@ -1221,3 +1221,47 @@ its per-run costs add up to the recorded total). `.venv/bin/python -m pytest`
     file only because the server was still running and they were read out
     afterwards; a later `demo.load` would have deleted them. The saved files
     do not record the engine commit themselves.
+
+## 2026-12-19 — Session 6: demonstration video and release preparation
+
+### 48. Live demonstration recorded through the console (not a benchmark)
+
+The user authorised at most two paid investigations for a product video. They
+were started by `video/capture.py`, which drives the guided view in a browser,
+against a fresh demo database (`demo.serve --adapter live`, port 8792, budget
+$1.00):
+
+```bash
+python video/capture.py --ui http://localhost:5191 --out out/capture --expect live --confirm-live
+```
+
+One take, nothing retried. Model `claude-opus-5-5`, adapter `anthropic`:
+
+| # | step | outcome | tool calls | quotes cited | latency | est. cost |
+|---|---|---|---|---|---|---|
+| 1 | identity question, before the filing | **abstained** | 12 | 0 | 10.3 s | $0.087476 |
+| — | `POST /records`, the change-of-office filing | stored as record 13 | — | — | — | no model |
+| 2 | the same question again | **applied**, 5 of 5 verifier checks | 13 | 4 | 11.6 s | $0.092716 |
+
+Total $0.180192 (`GET /investigations/usage`; a list-price estimate). Both runs
+are stored in `evaluation/results/demo_video_2026-12-19_1830.json`. `resolve/`,
+`demo/` and `integration/` are identical to commit `d5fe2a9`
+(`git diff --stat d5fe2a9 70af386 -- resolve demo integration synth` is empty).
+
+This is the same scenario as §46 and everything in §47 applies to it: the
+outcomes were the designed ones, nothing is scored, and it gives no recall or
+precision. It does settle item 49: the console has now been used with a real
+model. The result files of this recording are not part of
+`frontend/public/measured.json`.
+
+The selectors and timing were rehearsed first against the SCRIPTED stand-in on
+a separate throwaway database; none of that footage is in the video. In the
+video, time is shortened only while the model works (1.5x and 1.65x), and the
+shots say so.
+
+### 49. Release check
+
+No key, credential, email address or home path was found in any file of any
+commit. Three temporary-directory paths in this log were replaced
+by `<scratchpad>`. `README.md` was rewritten: it still said the demonstration had
+not been run with a real model.

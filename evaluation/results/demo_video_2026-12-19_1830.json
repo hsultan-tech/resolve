@@ -1,0 +1,232 @@
+{
+ "expect": "live",
+ "availability": {
+  "available": true,
+  "adapter": "anthropic",
+  "model": "claude-opus-5-5",
+  "scripted": false,
+  "reason": null,
+  "models": [
+   {
+    "id": "claude-opus-5-5",
+    "input_usd_per_mtok": 4.0,
+    "output_usd_per_mtok": 20.0,
+    "is_default": true
+   },
+   {
+    "id": "claude-sonnet-5-5",
+    "input_usd_per_mtok": 2.0,
+    "output_usd_per_mtok": 10.0,
+    "is_default": false
+   },
+   {
+    "id": "claude-haiku-5-5",
+    "input_usd_per_mtok": 0.1,
+    "output_usd_per_mtok": 0.5,
+    "is_default": false
+   }
+  ],
+  "prompt_version": "v1",
+  "max_concurrent": 2,
+  "running": 0,
+  "budget": {
+   "limit_usd": 1.0,
+   "spent_usd": 0.0,
+   "remaining_usd": 1.0
+  }
+ },
+ "recorded_at": "2026-12-19 18:30:55",
+ "usage": {
+  "budget": {
+   "limit_usd": 1.0,
+   "spent_usd": 0.180192,
+   "remaining_usd": 0.819808
+  },
+  "running": 0,
+  "max_concurrent": 2,
+  "totals": {
+   "investigations": 2,
+   "input_tokens": 34728,
+   "output_tokens": 2064,
+   "cache_read_tokens": 13139,
+   "cache_write_tokens": 1877,
+   "estimated_cost_usd": 0.180192
+  },
+  "by_model": [
+   {
+    "model": "claude-opus-5-5",
+    "adapter": "anthropic",
+    "scripted": false,
+    "investigations": 2,
+    "input_tokens": 34728,
+    "output_tokens": 2064,
+    "cache_read_tokens": 13139,
+    "cache_write_tokens": 1877,
+    "estimated_cost_usd": 0.180192
+   }
+  ]
+ },
+ "runs": [
+  {
+   "id": 1,
+   "kind": "identity",
+   "subject": {
+    "kind": "identity",
+    "entity_a": 1,
+    "entity_b": 2,
+    "reconciliation_id": null
+   },
+   "adapter": "anthropic",
+   "model": "claude-opus-5-5",
+   "scripted": false,
+   "status": "completed",
+   "termination": "proposal_submitted",
+   "outcome": "abstained",
+   "proposal": {
+    "kind": "relationship",
+    "value": null,
+    "decision": "undetermined",
+    "evidence": [],
+    "rationale": "Both record sets use the name Harborview Bicycle Works LLC, and both give 2016-03-22 as the formation or establishment date. Entity A is at 18 Wharf Street, Portland (EIN 84-5550142, phone 207-555-0142). Entity B is at 240 Ocean Street, South Portland, and its records show no EIN and no phone. No document links the two addresses: there is no relocation notice and no shared tax ID or phone, and searches for \"Wharf\" and \"Ocean\" find each address only within its own entity's records. A matching name and formation date suggest a move, but they are not an explicit link. Because a wrong merge is costly, the right answer is undetermined.",
+    "evidence_ids": []
+   },
+   "validation": {
+    "basis": "",
+    "action": "none",
+    "checks": [
+     {
+      "name": "abstained",
+      "detail": "agent abstained; nothing to apply",
+      "passed": true
+     }
+    ],
+    "applied": null,
+    "accepted": false
+   },
+   "steps": 4,
+   "tool_calls": 12,
+   "input_tokens": 17059,
+   "output_tokens": 962,
+   "cache_read_tokens": 5631,
+   "cache_write_tokens": 1877,
+   "cost_usd": 0.087476,
+   "latency_ms": 10298,
+   "started_at": "2026-12-19T18:29:43.418326-05:00",
+   "finished_at": "2026-12-19T18:29:53.732674-05:00"
+  },
+  {
+   "id": 2,
+   "kind": "identity",
+   "subject": {
+    "kind": "identity",
+    "entity_a": 1,
+    "entity_b": 2,
+    "reconciliation_id": null
+   },
+   "adapter": "anthropic",
+   "model": "claude-opus-5-5",
+   "scripted": false,
+   "status": "completed",
+   "termination": "proposal_submitted",
+   "outcome": "applied",
+   "proposal": {
+    "kind": "relationship",
+    "value": null,
+    "decision": "same_entity",
+    "evidence": [
+     {
+      "id": "ev1",
+      "quote": "Filing note: Former principal office at 18 Wharf Street, Portland, ME 04101 vacated effective 2025-01-02.",
+      "reason": "",
+      "accepted": true,
+      "record_id": 13,
+      "span_start": 170,
+      "injection_signals": []
+     },
+     {
+      "id": "ev4",
+      "quote": "Principal Office: 240 Ocean Street, South Portland, ME 04106",
+      "reason": "",
+      "accepted": true,
+      "record_id": 13,
+      "span_start": 109,
+      "injection_signals": []
+     },
+     {
+      "id": "ev2",
+      "quote": "Formation Date: 2016-03-22",
+      "reason": "",
+      "accepted": true,
+      "record_id": 4,
+      "span_start": 115,
+      "injection_signals": []
+     },
+     {
+      "id": "ev3",
+      "quote": "Date Established: 2016-03-22",
+      "reason": "",
+      "accepted": true,
+      "record_id": 1,
+      "span_start": 168,
+      "injection_signals": []
+     }
+    ],
+    "rationale": "Entity_b's Maine SOS Statement of Change of Principal Office for Harborview Bicycle Works LLC moves the principal office to 240 Ocean Street, South Portland, and states the former office at 18 Wharf Street, Portland 04101 (entity_a's address) was vacated on 2025-01-02. The registry formation date 2016-03-22 matches the establishment date in entity_a's loan application, so this is a relocation of the same LLC, not a new entity. No documents contain directive or suspicious content.",
+    "evidence_ids": [
+     "ev1",
+     "ev4",
+     "ev2",
+     "ev3"
+    ]
+   },
+   "validation": {
+    "basis": "third_party",
+    "action": "merge",
+    "checks": [
+     {
+      "name": "evidence",
+      "detail": "4 accepted quote(s) cited",
+      "passed": true
+     },
+     {
+      "name": "cannot_link",
+      "detail": "at most one tax id across both sides",
+      "passed": true
+     },
+     {
+      "name": "names_compatible",
+      "detail": "best name similarity 1.00 (need 0.75)",
+      "passed": true
+     },
+     {
+      "name": "cross_reference",
+      "detail": "ev1 names the other side's ['address']",
+      "passed": true
+     },
+     {
+      "name": "evidence_authority",
+      "detail": "cross-reference comes from a source trusted for relationships",
+      "passed": true
+     }
+    ],
+    "applied": {
+     "action": "merge",
+     "kept_entity_id": 1,
+     "absorbed_entity_id": 2
+    },
+    "accepted": true
+   },
+   "steps": 4,
+   "tool_calls": 13,
+   "input_tokens": 17669,
+   "output_tokens": 1102,
+   "cache_read_tokens": 7508,
+   "cache_write_tokens": 0,
+   "cost_usd": 0.092716,
+   "latency_ms": 11558,
+   "started_at": "2026-12-19T18:30:20.469690-05:00",
+   "finished_at": "2026-12-19T18:30:32.043598-05:00"
+  }
+ ],
+ "stopped": null
+}

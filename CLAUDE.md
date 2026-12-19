@@ -71,6 +71,7 @@ a throwaway server. Never point a test or an evaluation at the serving DB.
 | `evaluation/fixtures/dev2/cases/` | second **development** set (10 cases, varied layouts): read it, tune on it | no |
 | `evaluation/summary.py` | saved reports → `frontend/public/measured.json`; aggregates and provenance only; `ENGINES` maps each report to its engine version; `DEMONSTRATIONS` lists live demo runs, kept apart from the evaluation sets | no |
 | `demo/` | hand-written demo scenario (a reconciliation and a counter-example that must stay open), loader, server, terminal runner (`acts.py`), and a rule-based SCRIPTED stand-in; not an evaluation; `resolve/` must not import it | writes the serving DB, or its own with `--pgdata` (wipes it) |
+| `video/` | records and assembles the product video from the running app; output in `out/` (not in Git); see `video/README.md` | HTTP only |
 | `integration/` | an external system's view: a standard-library HTTP client and an example consumer service. **Imports nothing from `resolve/`** | HTTP only |
 | `evaluation/load_fixtures.py`, `show_run.py` | fill the **serving** DB for the UI: fixture documents, or a saved run restored exactly | writes the serving DB (wipes it) |
 | `evaluation/results/` | saved reports; live ones contain full traces of held-out documents | no |
@@ -137,6 +138,7 @@ a throwaway server. Never point a test or an evaluation at the serving DB.
     hand-written scenario, nothing scored) lives under `live_demonstrations`
     in the summary: never quote it as recall or precision, never put it in a
     benchmark table, and never call it a model evaluation of the current engine.
+    The same holds for `demo_video_*.json` (two investigations, the product video).
 17. **Stored documents are immutable; one writer at a time.** The same
     `(source_system, external_id)` with other text is refused (409), because
     evidence spans point into the stored text. Every function that changes

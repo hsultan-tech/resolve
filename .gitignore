@@ -9,3 +9,5 @@ dist/
 data/
 frontend/node_modules
 frontend/dist
+out/
+.DS_Store
