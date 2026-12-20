@@ -19,19 +19,14 @@ Resolve answers three questions, and shows the source text behind each answer:
 
 When the evidence is not enough, it says so and changes nothing.
 
-![The guided investigation workspace: seven documents from five source types consolidated into one business profile, with the registry passage that connected them](frontend/screenshots/guided-live-model-verified.jpg)
-
-*The guided workspace, showing the stored result of a live model run on
-synthetic documents. The quoted filing is what allowed the two identities to
-be joined.*
-
 > **Status: a prototype, tested on synthetic data only.** It has never seen a
 > real application, bank document or court record, and it is not production-ready.
 
 ## Demonstration
 
-<!-- VIDEO LINK: replace the next line with [Watch the demonstration](https://...) -->
-**Video: link to be added.**
+[![Watch the Resolve demo: seven documents consolidated into one business profile, with the registry passage that connected them](frontend/screenshots/guided-live-model-verified.jpg)](https://drive.google.com/file/d/1xroDeeI1DvUf4aU6e4jG9rnWwZz5Ff6-/view?usp=sharing)
+
+**[Watch the demo (1:39)](https://drive.google.com/file/d/1xroDeeI1DvUf4aU6e4jG9rnWwZz5Ff6-/view?usp=sharing)**
 
 A bicycle shop appears as two identities, at an old address and a new one.
 
