@@ -9,9 +9,8 @@ step on screen comes from an API call. There is no mock data in this app.
 
 ```bash
 # from the repository root, once
-uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python fastapi uvicorn "psycopg[binary]" pydantic rapidfuzz pytest httpx pgserver anthropic
-cd frontend && npm install          # Node 18+
+uv sync --extra ai                  # Python 3.12 and locked dependencies, in .venv
+cd frontend && npm ci               # Node 18+
 ```
 
 No PostgreSQL to install: the API starts an embedded one under `~/.cache/resolve/`.

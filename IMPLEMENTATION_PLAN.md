@@ -1,5 +1,9 @@
 # Resolve — Six-Hour Implementation Plan
 
+> **Kept as history.** The timeline below is the original plan, and its status
+> marks were not updated after the second session. Later sections record how the
+> plan changed. For the current state read `README.md` and `WALKTHROUGH.md`.
+
 Status legend: ✅ done · 🔜 next · ⬜ not started. Actual outcomes and measurements
 are recorded in `ENGINEERING_LOG.md`, not here.
 

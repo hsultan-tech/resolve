@@ -61,7 +61,7 @@ store, no agent framework, no ORM.
 | Merge guards | `matching.py`, `config.py` | What agreement may not do alone: no anchor; identifier shared by look-alike companies; conflicting legal form; conflicting registration. Each demotes a match to *possible*. | The observed false merges were all "same phone/address, similar name, different legal entity". |
 | Clustering | `clustering.py` | Union-find, strongest edge first, refusing any union that would put two tax ids or two registrations in one cluster. | Transitive closure alone fuses companies through one bad link. |
 | Reconciliation | `reconcile.py` | Per attribute: authority of the source × recency (document dates only), a margin to win, a taxonomy of contradictions. Three verdicts; abstentions are never coerced. | Same input, same output, no wall clock. |
-| Investigation | `investigate/` | A bounded tool loop: seven typed read tools, one proposal. Document text reaches the model only as `untrusted_document_text`; an injection guard flags instruction-like text. | Small enough to read in one sitting; provider-independent through a four-member adapter protocol. |
+| Investigation | `investigate/` | A bounded tool loop: seven typed tools (five that read or check, two that file a proposal) and one proposal per run. Document text reaches the model only as `untrusted_document_text`; an injection guard flags instruction-like text. | Small enough to read in one sitting; provider-independent through a four-member adapter protocol. |
 | Verification | `investigate/verify.py` | A merge needs: a verbatim quote, no tax-id conflict, compatible names, a quote on one side that contains the other side's address/phone/tax id, from a source trusted for relationships. | The model supplies judgment, the verifier supplies grounding. Neither is sufficient alone. |
 
 ## 4. Traditional reconciliation vs. selective AI investigation — measured
@@ -167,7 +167,7 @@ hold-out for the current engine.
 | | measured |
 |---|---|
 | Deterministic pipeline | ~7,600 records resolved in 0.47 s; 550,000 records ingested at ≈ 8,900 records/s (session 1) |
-| Incremental ingest | about 3 ms per record: p50 2.4–3.3 ms, p95 3.5–6.3 ms over six runs of 500 records (1.9 / 2.4 ms before the merge guards) |
+| Incremental ingest | p50 11.0 ms, p95 12.4 ms over 500 records in the saved run (`frontend/public/scale.json`). Earlier runs of the same engine printed p50 2.4–3.3 ms; that figure no longer reproduces, and the cause is not known (`ENGINEERING_LOG.md` §50) |
 | Storage | one PostgreSQL database; embedded for development |
 | Model | only on open questions: ≈ $0.07 and ≈ 14 s per investigation with `claude-opus-5-5` at medium effort |
 | Limits | 8 turns, 20 tool calls, 80,000 tokens, 180 s per run; $5.00 per database; 2 runs at once |

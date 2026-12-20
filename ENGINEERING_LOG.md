@@ -1265,3 +1265,33 @@ No key, credential, email address or home path was found in any file of any
 commit. Three temporary-directory paths in this log were replaced
 by `<scratchpad>`. `README.md` was rewritten: it still said the demonstration had
 not been run with a real model.
+
+## 2026-12-19 — Session 7: repository release (documentation only)
+
+No engine, prompt, verifier, scenario or interface file was changed, and no
+model was called.
+
+### 50. Reproducibility check from a clean clone
+
+- `uv.lock` and `.python-version` were added. Until now the Python dependencies
+  were unpinned. `uv sync --extra ai`, then `.venv/bin/python -m pytest` → 206
+  passed. Without `--extra ai` three tests fail, because they import the
+  Anthropic SDK. `npm ci && npm run build` passes.
+- The rehearsal was run from the clone with the commands in `README.md` (on
+  other ports, with its own database): one abstention, one verified merge, two
+  abstentions, nothing spent.
+- `python -m evaluation.run --entities 2000 --seed 7 --holdout 500`, three runs:
+  precision 1.000, recall 0.965691, 0 false-merge pairs, reconciliation
+  precision 0.99915, coverage 0.897297. Identical to `scale.json`.
+- **The incremental latency in the documentation did not reproduce.** The same
+  three runs printed p50 11.27 / 11.32 / 11.34 ms and p95 12.42 / 12.88 /
+  12.85 ms. The saved run in `scale.json` says 11.04 / 12.42 ms, while
+  `WALKTHROUGH.md` and `ARCHITECTURE.md` still said "about 3 ms" (§41). It is
+  not a regression between the last two engines: two runs each of `890132b` and
+  `d5fe2a9` printed p50 11.22, 11.19 and 11.25, 11.40 ms. Other processes were
+  running on the machine. The cause was not found; both documents now give the
+  saved figure.
+- `npm audit` reports two advisories (one moderate, one critical) in the
+  development server (`vite` 5 and its `esbuild`), none in what is shipped to
+  the browser. The fix is a major version upgrade, which was not made here. The
+  development server listens on localhost only.
